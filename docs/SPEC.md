@@ -1,9 +1,11 @@
-# Spec — NFL Safe Parlay Indicator v1 (DRAFT, awaiting Tudor's approval)
+# Spec — NFL Safe Parlay Indicator v1
 
 Sibling of the NBA Safe Parlay Indicator. Everything not changed here works exactly as in the NBA
 spec (fill walk, fee, edge, p_adj, flags, pick log). Sections below follow the NBA spec's order.
 Facts are marked **[verified 2026-12-05]** with their source, or **[unverified]** when they still
-need checking in the build's first step.
+need checking. Field-level details and the calls behind them: `docs/DATA_SOURCES.md`.
+NBA reference: `~/Developer/safe-parlay-indicator` (Statz client `src/spi/sources/statz.py`,
+gateway pacing `src/spi/sources/polymarket.py`).
 
 ## Goal
 Show, on one page, every NFL player prop currently listed on **Polymarket US** where:
@@ -28,7 +30,7 @@ user to pick legs himself. Single legs only: no combos, no trading, no stored ke
 | CAR | `football_player_rushing_attempts` | `carries` |
 | REC YDS | `football_player_receiving_yards` | `receiving_yards` |
 | REC | `football_player_receptions` | `receptions` |
-| SCRIM YDS | `football_player_scrimmage_yards` | `rushing_yards` + `receiving_yards` (summed per game) |
+| SCRIM YDS | `football_player_scrimmage_yards` | `rushing_yards` + `receiving_yards` (summed per game); **listed on some games only** (3 markets on HOU–PIT, none on BAL–HOU) |
 | ANY TD | `football_player_touchdowns` | `touchdowns` (rushing + receiving) |
 
 Out of scope for v1, listed in "Skipped" with the reason: fantasy points PPR (needs fumbles, 2-pt
@@ -55,23 +57,37 @@ rules text, and docs.polymarket.us/faqs/sports-faqs.
 - **Overtime** counts. **Postponed** beyond 48 h of the original kickoff → last fair market price.
 - **Anytime TD** counts touchdowns "excluding passing touchdowns": rushing, receiving and any
   return or fumble-recovery TD. Statz's `touchdowns` grid is rushing + receiving only, so a return
-  TD is a hit on Polymarket but a miss in our history (rare; shown as a known gap).
+  TD is a hit on Polymarket but a miss in our history (rare; shown as a known gap). Statz's own
+  tool schema defines `touchdowns` as "Rushing and receiving touchdowns" [verified 2026-12-05 from
+  the definition; not yet seen on a game with a return TD].
 - Market closes 11:59 PM ET on game day; payout "usually within 25 min of market closing".
 - Volume: about 2,500–4,000 player threshold markets on a full Sunday. Each event payload is ~3–4 MB.
-- **[unverified]** Which event-payload field is the YES best ask. Each side has `price` and
-  `quote.value` (e.g. Yes 0.56 / quote 0.60). Confirm against `/book` the way the NBA build did;
-  `/book` stays the source of truth for fills.
+- **YES best ask = market `bestAskQuote.value`** (= the Yes side's `quote.value`); YES best bid =
+  `bestBidQuote.value`, absent when there is no bid. Matched `/book` on 6 of 6 markets. The Yes
+  side's `price` is the best **bid**, falling back to the ask when there is no bid, so it is never
+  used as a price. `/book` stays the source of truth for fills.
+- `outcomePrices` is a JSON-encoded string (parse twice). Event slugs use the ET game date
+  (`nfl-dal-sea-2026-12-07` kicks off 01:15 UTC on Dec 8).
+- **Gateway rate limit** (shared by all endpoints): 429 after ~6–11 calls in 2–3 s, `Retry-After: 10`
+  (NBA measurement).
 
 ## Pipeline (each refresh)
 1. **Props.** Fetch open NFL events from Polymarket US (public market-data API, no key) for one
    **NFL week**. Default week = the earliest week with a game not yet kicked off. A week picker
    overrides it, and a **day filter** (Thu / Sat / Sun / Mon, default all) narrows the board.
-   Games already started are skipped (in-game prices aren't comparable). One event call per game
-   (honoring 429 `Retry-After` as in the NBA build); keep only the in-scope `sportsMarketType`s.
+   Games already started are skipped (in-game prices aren't comparable). Games come from
+   `GET /v2/leagues/nfl/events?limit=50` (upcoming games only, moneyline market only; no week
+   number, so the week comes from Statz `get_upcoming_games`), then one
+   `GET /v1/events/slug/{slug}` per game for its props; keep only the in-scope `sportsMarketType`s.
+   A game with no market of a stat (e.g. no SCRIM YDS) simply has no legs for it.
    Normalize each to a `Prop`: `player_name, team (from the market side's team), opponent, game_id,
    kickoff, stat, line (value needed, e.g. 20 for "20+"), yes_best_ask, yes_best_bid, spread,
    market_url, rules_text, dnp_rule`. Order books (`/book`) only for legs that pass the filters,
-   exactly as in the NBA spec.
+   as in the NBA spec (one at a time, best legs first, 5 s timeout, 3 retries, 60 s run cap).
+   **Gateway calls are spaced out:** at least `GATEWAY_MIN_INTERVAL` (config, default 0.35 s, about
+   8 calls per 3 s) between any two gateway requests, `/book` and event calls alike, since they share
+   one limit. On a 429 every caller still pauses for its `Retry-After` (capped at 10 s), as in the NBA
+   app. A week of ~15 games plus ~40 books is then about 20 s of pricing without hitting a 429.
 2. **Match** each prop to a Statz player row by name + team (handle "Jr.", initials like "C.J.",
    "DK"). Unmatched props go to a collapsible "Unmatched" section. Statz's team grid hides players
    with fewer than 5 games for that team, so a rookie or newly signed player shows as
@@ -79,25 +95,32 @@ rules text, and docs.polymarket.us/faqs/sports-faqs.
 3. **Stats.** Statz NFL has **no per-player game-log tool** (the NBA connector has one). Game
    history comes from `get_team_game_by_game(team, stat, last=15)`: a grid of every player's figure
    in each of the team's last 15 games (regular season and playoffs, across seasons), with a blank
-   for a game he didn't play and 0 for a game he played with nothing recorded. Sub-values give
-   targets, carries or attempts per game.
+   for a game he didn't play and 0 for a game he played with nothing recorded [verified 2026-12-05:
+   WRs with no carries show 0]. A player with no figure anywhere in the window has **no row** in that
+   grid (a QB in the receiving grid). Values can be negative (rec yds). Sub-values give carries
+   (rushing grids) or targets (receiving grids) per game; count grids have none.
    - Calls: one per (team, stat) needed by that week's props, at most 2 × 10 per game.
    - **Cache** each grid on disk keyed by (team, stat, team's last game id). A grid only changes
      after that team plays, so the full set (~250 calls) is fetched once per week, and later
      refreshes reuse it.
    - Injuries: `get_injuries(team)` for the teams on the slate, every refresh (not cached).
    - Games, kickoffs and win probabilities: `get_upcoming_games(week)`, once per refresh.
-   - Projections: `get_player(player)` "next game" projection (rec, rec yds, rush yds, TDs; pass
-     yds for QBs [unverified]) only for legs that pass the filters; `projection?` where missing.
+   - Projections: `get_player(player)` "next game" projection (rec, rec yds, rush yds, TDs; for QBs
+     pass yds, pass TD, INT [verified 2026-12-05]) only for legs that pass the filters. There is **no
+     completions or attempts projection**, so COMP / ATT legs always show `projection?`.
    - All Statz access lives in `sources/statz_nfl.py`, so a switch to the fallback touches one file.
 4. **Analytics** per prop (below).
 5. **Filter + rank + render.**
 
 **How the app gets Statz data.** An MCP connector serves Claude, not a running web app. The app
 calls the Statz NFL MCP server itself, as an MCP client over HTTP (Python `mcp` SDK), the same way
-the NBA app's `sources/statz.py` calls Statz NBA. The NBA open item applies here too: Statz's terms
+the NBA app's `src/spi/sources/statz.py` calls Statz NBA. [verified 2026-12-05] That client works
+unchanged against **`https://statz.ai/nfl/mcp`** with no key (server `statz-nfl` 1.0.0; results in
+`structured_content`). `https://statz.ai/mcp` is the Statz soccer server, not NFL. Responses carry
+`x-ratelimit-limit: 1200` (window not stated). The NBA open item applies here too: Statz's terms
 on scripted use of the MCP endpoint are unclear (Tudor is asking support@statz.ai). In a public
-repo, no token or private endpoint detail is committed.
+repo, no token or private endpoint detail is committed, and Statz test fixtures are synthetic
+(invented players and numbers in the real JSON shape), as in the NBA repo.
 
 **Fallback source:** `nflreadpy` (nflverse, PyPI, v0.1.5; successor of the archived `nfl_data_py`).
 Free per-player weekly stats for every game and season, plus **snap counts**, which would answer
@@ -109,10 +132,9 @@ updates after games rather than live [unverified: exact lag].
 Let the player's games played, newest first, within his team's last 15 games be `x_1..x_n` (n ≤ 15),
 and `T` the value needed.
 
-**Games played only.** A blank cell = didn't play (doesn't break or extend a streak). Because a blank
-can also mean "no figure" for a player who played without touching the stat, a game counts as
-played if the player has a non-blank cell in **any** grid fetched for his team that week
-[unverified: confirm in step 1 that a WR with 0 carries shows 0, not blank, in the rushing grid].
+**Games played only.** A blank cell = didn't play (doesn't break or extend a streak). A game counts
+as played if the player has a non-blank cell in **any** grid fetched for his team that week
+(a 0 is a game played [verified 2026-12-05]; a missing row says nothing either way).
 For SCRIM YDS a game is played if either grid has a value; blanks count as 0 in the sum.
 "Games missed in window" (team games he didn't play) is a display column only.
 
@@ -203,7 +225,9 @@ Same layout as the NBA app, plain functional styling until Tudor directs the loo
 ## Pick log (v1.1)
 As the NBA spec (`data/picks.csv`, gitignored; same fields; no double logging), with NFL settlement:
 - **Primary: Polymarket's own settlement** via `GET /v1/markets/{slug}/settlement` (Get Market
-  Settlement) [unverified: confirm it is public without a key]. 1.00 = hit, 0.00 = miss, anything
+  Settlement), public without a key [verified 2026-12-05: `{"slug", "settlement": 1}` on BAL–HOU].
+  Cheaper: one event call on the finished game gives every market's `status` and `outcomePrices`.
+  No void seen yet, so its exact value is [unverified]. 1.00 = hit, 0.00 = miss, anything
   else = void at last fair market price (P&L recorded at that price minus cost).
 - **Fallback when that isn't available:** Statz grid. Value present → hit/miss on it. Blank →
   **stays pending** with "did he play?", never guessed: a blank can be a special-teams-only snap,
