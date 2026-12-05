@@ -37,3 +37,16 @@ FEE_TIERS = {
 }
 FEE_TIER = "Tier 1 (< $10k 30-day volume)"  # the user's tier
 STAKE = 20.0  # dollars per leg: the fill walks the ask book for this stake
+
+# --- UI defaults (SPEC.md "Filters", always on) ---
+MIN_STREAK = 8          # games played in a row at the line, across seasons
+MIN_STREAK_SEASON = 4   # ... of which at least this many this season
+MAX_PRICE = 0.95        # applies to the best ask alone
+
+# --- optional filters (SPEC.md "Filters"); toggles default off ---
+USAGE_MIN_RATIO = 0.75  # unstable if last-3 average attempts / carries / targets < this x window average
+SHORT_WEEK_DAYS = 4     # short week: kickoff within this many days of the team's previous game
+BLOWOUT_WIN_PROB = 80.0  # percent; either side's Statz win probability
+YARD_STATS = ("PASS YDS", "RUSH YDS", "REC YDS", "SCRIM YDS")
+PROJECTION_MARGIN = {s: 10.0 if s in YARD_STATS else 1.0 for s in STATS}  # hide if projection < line + this
+INJURY_HIDE = ("Questionable", "Doubtful", "Out", "Reserve")  # "Reserve" = any reserve list (IR, PUP, NFI)
