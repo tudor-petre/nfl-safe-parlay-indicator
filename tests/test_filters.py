@@ -46,6 +46,13 @@ def test_projection_short_per_stat_margin():
     assert f.projection_short(None, 3, margin=1) is None and f.projection_short(float("nan"), 3, margin=1) is None
 
 
+def test_td_legs_use_a_zero_margin():
+    assert config.PROJECTION_MARGIN["ANY TD"] == config.PROJECTION_MARGIN["PASS TD"] == 0
+    assert config.PROJECTION_MARGIN["INT"] == 1  # interceptions aren't TD legs
+    assert f.projection_short(0.8, 1, margin=config.PROJECTION_MARGIN["ANY TD"]) is True  # projected under 1 TD
+    assert f.projection_short(1.9, 1, margin=config.PROJECTION_MARGIN["PASS TD"]) is False
+
+
 def test_injury_flag_covers_reserve_lists():
     hide = config.INJURY_HIDE
     assert f.injury_flagged("Questionable", False, hide) and f.injury_flagged("Injured reserve", True, hide)

@@ -202,7 +202,9 @@ streak rules favour the bottom rungs of each ladder, which are usually priced ab
 - **Short week** (replaces back-to-back): flag/hide players whose team plays on ≤ 4 days' rest
   (e.g. Thursday after Sunday).
 - **Blowout risk:** flag/hide if either side's Statz win probability ≥ 80%.
-- **Projection check:** hide if Statz projection < `T` + tolerance (yds: 10, counts: 1).
+- **Projection check:** hide if Statz projection < `T` + tolerance (yds: 10, TDs (PASS TD, ANY TD): 0,
+  other counts: 1). TDs use 0 because a +1 tolerance would need a projected 2+ TDs for a 1+ leg,
+  which flagged nearly every TD leg (week 13, 2026).
 - **Hide injury-listed players** (statuses editable; default Questionable / Doubtful / Out / reserve
   lists; the injury column itself stays visible).
 - **One leg per game** (display grouping only): highlight the best-edge leg per game.

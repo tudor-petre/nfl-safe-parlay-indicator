@@ -48,5 +48,7 @@ USAGE_MIN_RATIO = 0.75  # unstable if last-3 average attempts / carries / target
 SHORT_WEEK_DAYS = 4     # short week: kickoff within this many days of the team's previous game
 BLOWOUT_WIN_PROB = 80.0  # percent; either side's Statz win probability
 YARD_STATS = ("PASS YDS", "RUSH YDS", "REC YDS", "SCRIM YDS")
-PROJECTION_MARGIN = {s: 10.0 if s in YARD_STATS else 1.0 for s in STATS}  # hide if projection < line + this
+TD_STATS = ("PASS TD", "ANY TD")
+# hide if projection < line + this: yards +10, TDs 0 (a projection of 2+ TDs is rare), other counts +1
+PROJECTION_MARGIN = {s: 10.0 if s in YARD_STATS else 0.0 if s in TD_STATS else 1.0 for s in STATS}
 INJURY_HIDE = ("Questionable", "Doubtful", "Out", "Reserve")  # "Reserve" = any reserve list (IR, PUP, NFI)
