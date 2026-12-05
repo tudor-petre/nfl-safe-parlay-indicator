@@ -1,0 +1,351 @@
+{
+ "tool": "get_team_game_by_game",
+ "args": {
+  "team": "HOU",
+  "stat": "passing_yards",
+  "last": 15
+ },
+ "isError": false,
+ "structuredContent": {
+  "title": "Houston Texans Passing yards - game by game",
+  "subtitle": "Last 15 games · 2025-2026 seasons",
+  "panels": [
+   {
+    "key": "passing_yards",
+    "title": "Passing yards",
+    "subtitle": "",
+    "layout": "grid",
+    "unit": "count",
+    "columns": [
+     {
+      "key": "1029",
+      "label": "W12",
+      "date": "2026-11-29",
+      "sub": "BAL",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/bal.png",
+      "venue": "H",
+      "result": "W",
+      "score": "9-8",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/1029/ravens-at-texans?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "1006",
+      "label": "W11",
+      "date": "2026-11-20",
+      "sub": "IND",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/ind.png",
+      "venue": "H",
+      "result": "L",
+      "score": "22-27",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/1006/colts-at-texans?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "995",
+      "label": "W10",
+      "date": "2026-11-15",
+      "sub": "CLE",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/cle.png",
+      "venue": "A",
+      "result": "W",
+      "score": "27-11",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/995/texans-at-browns?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "986",
+      "label": "W9",
+      "date": "2026-11-08",
+      "sub": "LAC",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/lac.png",
+      "venue": "A",
+      "result": "L",
+      "score": "16-28",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/986/texans-at-chargers?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "957",
+      "label": "W7",
+      "date": "2026-10-25",
+      "sub": "NYG",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/nyg.png",
+      "venue": "H",
+      "result": "W",
+      "score": "20-19",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/957/giants-at-texans?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "936",
+      "label": "W6",
+      "date": "2026-10-18",
+      "sub": "JAX",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/jax.png",
+      "venue": "A",
+      "result": "L",
+      "score": "29-31",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/936/texans-at-jaguars?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "922",
+      "label": "W5",
+      "date": "2026-10-11",
+      "sub": "TEN",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/ten.png",
+      "venue": "A",
+      "result": "L",
+      "score": "9-38",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/922/texans-at-titans?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "913",
+      "label": "W4",
+      "date": "2026-10-04",
+      "sub": "DAL",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/dal.png",
+      "venue": "H",
+      "result": "W",
+      "score": "34-33",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/913/cowboys-at-texans?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "892",
+      "label": "W3",
+      "date": "2026-09-27",
+      "sub": "IND",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/ind.png",
+      "venue": "A",
+      "result": "L",
+      "score": "32-38",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/892/texans-at-colts?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "880",
+      "label": "W2",
+      "date": "2026-09-20",
+      "sub": "CIN",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/cin.png",
+      "venue": "H",
+      "result": "W",
+      "score": "29-8",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/880/bengals-at-texans?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "865",
+      "label": "W1",
+      "date": "2026-09-13",
+      "sub": "BUF",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/buf.png",
+      "venue": "H",
+      "result": "W",
+      "score": "34-25",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/865/bills-at-texans?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "851",
+      "label": "DIV '25",
+      "date": "2026-01-18",
+      "sub": "NE",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/ne.png",
+      "venue": "A",
+      "result": "W",
+      "score": "27-6",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/851/texans-at-patriots?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "848",
+      "label": "WC '25",
+      "date": "2026-01-13",
+      "sub": "PIT",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "venue": "A",
+      "result": "L",
+      "score": "11-13",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/848/texans-at-steelers?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "834",
+      "label": "W18 '25",
+      "date": "2026-01-04",
+      "sub": "IND",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/ind.png",
+      "venue": "H",
+      "result": "W",
+      "score": "25-12",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/834/colts-at-texans?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "814",
+      "label": "W17 '25",
+      "date": "2025-12-27",
+      "sub": "LAC",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/lac.png",
+      "venue": "A",
+      "result": "W",
+      "score": "33-16",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/814/texans-at-chargers?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     }
+    ],
+    "total": {
+     "label": "Texans total",
+     "avg": 261.73,
+     "values": [
+      345,
+      233,
+      206,
+      171,
+      204,
+      449,
+      316,
+      325,
+      224,
+      330,
+      365,
+      87,
+      276,
+      262,
+      133
+     ]
+    },
+    "rows": [
+     {
+      "name": "Rowan Pike",
+      "detail": "QB · 15 games",
+      "image": "https://example.com/synthetic-headshots/rowan-pike-102.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/rowan-pike-102?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 15,
+      "avg": 259.87,
+      "cells": [
+       {
+        "v": 345,
+        "sub": "56 att"
+       },
+       {
+        "v": 233,
+        "sub": "39 att"
+       },
+       {
+        "v": 206,
+        "sub": "23 att"
+       },
+       {
+        "v": 162,
+        "sub": "40 att"
+       },
+       {
+        "v": 204,
+        "sub": "14 att"
+       },
+       {
+        "v": 449,
+        "sub": "42 att"
+       },
+       {
+        "v": 316,
+        "sub": "43 att"
+       },
+       {
+        "v": 325,
+        "sub": "16 att"
+       },
+       {
+        "v": 224,
+        "sub": "33 att"
+       },
+       {
+        "v": 330,
+        "sub": "43 att"
+       },
+       {
+        "v": 365,
+        "sub": "46 att"
+       },
+       {
+        "v": 87,
+        "sub": "75 att"
+       },
+       {
+        "v": 276,
+        "sub": "37 att"
+       },
+       {
+        "v": 243,
+        "sub": "30 att"
+       },
+       {
+        "v": 133,
+        "sub": "44 att"
+       }
+      ]
+     },
+     {
+      "name": "Hollis Larkin",
+      "detail": "QB · 2 games",
+      "image": "https://example.com/synthetic-headshots/hollis-larkin-110.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/hollis-larkin-110?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 2,
+      "avg": 14.0,
+      "cells": [
+       null,
+       null,
+       null,
+       {
+        "v": 9,
+        "sub": "2 att"
+       },
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       {
+        "v": 19,
+        "sub": "6 att"
+       },
+       null
+      ]
+     }
+    ],
+    "hidden": {
+     "count": 0,
+     "min_games": null,
+     "fewer": 0,
+     "more": 0
+    }
+   }
+  ],
+  "note": "Small figures are attempts. A blank is a game the player did not play or has no figure for; 0 means he played and recorded none.",
+  "link": {
+   "label": "See the Houston Texans on Statz",
+   "url": "https://statz.ai/nfl/teams/houston-texans/passing-yards?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+  }
+ },
+ "content": [
+  {
+   "type": "text",
+   "text": "Synthetic fixture: text rendering omitted.",
+   "annotations": null,
+   "meta": null
+  }
+ ]
+}

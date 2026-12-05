@@ -1,0 +1,399 @@
+{
+ "tool": "get_upcoming_games",
+ "args": {},
+ "isError": false,
+ "structuredContent": {
+  "title": "NFL Games - Week 13",
+  "subtitle": "NFL · 2026 · win probability and projected score are Statz model projections",
+  "panels": [
+   {
+    "key": "games",
+    "title": "Week 13",
+    "subtitle": "Number shown: the more likely winner's Statz win probability",
+    "unit": "percent",
+    "rows": [
+     {
+      "rank": 1,
+      "name": "Kansas City Chiefs at Los Angeles Rams",
+      "detail": "Final: KC 6, LAR 10",
+      "kickoff": null,
+      "value": null,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/lar.png",
+      "url": "https://statz.ai/nfl/games/1035/chiefs-at-rams?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1035,
+      "home": {
+       "team": "Los Angeles Rams",
+       "abbreviation": "LAR",
+       "slug": "los-angeles-rams",
+       "score": 10,
+       "projected_points": 22.2,
+       "win_probability": 75.1
+      },
+      "away": {
+       "team": "Kansas City Chiefs",
+       "abbreviation": "KC",
+       "slug": "kansas-city-chiefs",
+       "score": 6,
+       "projected_points": 27.9,
+       "win_probability": 24.9
+      }
+     },
+     {
+      "rank": 2,
+      "name": "Detroit Lions at Atlanta Falcons",
+      "detail": "Statz projected score: DET 24.0, ATL 15.2",
+      "kickoff": "2026-12-06T18:00:00+00:00",
+      "value": 66.3,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/det.png",
+      "url": "https://statz.ai/nfl/games/1036/lions-at-falcons?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1036,
+      "home": {
+       "team": "Atlanta Falcons",
+       "abbreviation": "ATL",
+       "slug": "atlanta-falcons",
+       "score": null,
+       "projected_points": 15.2,
+       "win_probability": 33.7
+      },
+      "away": {
+       "team": "Detroit Lions",
+       "abbreviation": "DET",
+       "slug": "detroit-lions",
+       "score": null,
+       "projected_points": 24.0,
+       "win_probability": 66.3
+      }
+     },
+     {
+      "rank": 3,
+      "name": "Jacksonville Jaguars at Chicago Bears",
+      "detail": "Statz projected score: JAX 25.2, CHI 25.3",
+      "kickoff": "2026-12-06T18:00:00+00:00",
+      "value": 77.9,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/jax.png",
+      "url": "https://statz.ai/nfl/games/1037/jaguars-at-bears?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1037,
+      "home": {
+       "team": "Chicago Bears",
+       "abbreviation": "CHI",
+       "slug": "chicago-bears",
+       "score": null,
+       "projected_points": 25.3,
+       "win_probability": 22.1
+      },
+      "away": {
+       "team": "Jacksonville Jaguars",
+       "abbreviation": "JAX",
+       "slug": "jacksonville-jaguars",
+       "score": null,
+       "projected_points": 25.2,
+       "win_probability": 77.9
+      }
+     },
+     {
+      "rank": 4,
+      "name": "Cincinnati Bengals at Cleveland Browns",
+      "detail": "Statz projected score: CIN 21.8, CLE 23.9",
+      "kickoff": "2026-12-06T18:00:00+00:00",
+      "value": 63.2,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/cin.png",
+      "url": "https://statz.ai/nfl/games/1038/bengals-at-browns?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1038,
+      "home": {
+       "team": "Cleveland Browns",
+       "abbreviation": "CLE",
+       "slug": "cleveland-browns",
+       "score": null,
+       "projected_points": 23.9,
+       "win_probability": 36.8
+      },
+      "away": {
+       "team": "Cincinnati Bengals",
+       "abbreviation": "CIN",
+       "slug": "cincinnati-bengals",
+       "score": null,
+       "projected_points": 21.8,
+       "win_probability": 63.2
+      }
+     },
+     {
+      "rank": 5,
+      "name": "Washington Commanders at Tennessee Titans",
+      "detail": "Statz projected score: WSH 21.2, TEN 17.8",
+      "kickoff": "2026-12-06T18:00:00+00:00",
+      "value": 71.6,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/wsh.png",
+      "url": "https://statz.ai/nfl/games/1039/commanders-at-titans?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1039,
+      "home": {
+       "team": "Tennessee Titans",
+       "abbreviation": "TEN",
+       "slug": "tennessee-titans",
+       "score": null,
+       "projected_points": 17.8,
+       "win_probability": 28.4
+      },
+      "away": {
+       "team": "Washington Commanders",
+       "abbreviation": "WSH",
+       "slug": "washington-commanders",
+       "score": null,
+       "projected_points": 21.2,
+       "win_probability": 71.6
+      }
+     },
+     {
+      "rank": 6,
+      "name": "Green Bay Packers at New Orleans Saints",
+      "detail": "Statz projected score: GB 14.5, NO 17.1",
+      "kickoff": "2026-12-06T18:00:00+00:00",
+      "value": 58.1,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/gb.png",
+      "url": "https://statz.ai/nfl/games/1040/packers-at-saints?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1040,
+      "home": {
+       "team": "New Orleans Saints",
+       "abbreviation": "NO",
+       "slug": "new-orleans-saints",
+       "score": null,
+       "projected_points": 17.1,
+       "win_probability": 41.9
+      },
+      "away": {
+       "team": "Green Bay Packers",
+       "abbreviation": "GB",
+       "slug": "green-bay-packers",
+       "score": null,
+       "projected_points": 14.5,
+       "win_probability": 58.1
+      }
+     },
+     {
+      "rank": 7,
+      "name": "San Francisco 49ers at New York Giants",
+      "detail": "Statz projected score: SF 17.0, NYG 17.2",
+      "kickoff": "2026-12-06T18:00:00+00:00",
+      "value": 73.7,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/sf.png",
+      "url": "https://statz.ai/nfl/games/1041/49ers-at-giants?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1041,
+      "home": {
+       "team": "New York Giants",
+       "abbreviation": "NYG",
+       "slug": "new-york-giants",
+       "score": null,
+       "projected_points": 17.2,
+       "win_probability": 26.3
+      },
+      "away": {
+       "team": "San Francisco 49ers",
+       "abbreviation": "SF",
+       "slug": "san-francisco-49ers",
+       "score": null,
+       "projected_points": 17.0,
+       "win_probability": 73.7
+      }
+     },
+     {
+      "rank": 8,
+      "name": "Los Angeles Chargers at Tampa Bay Buccaneers",
+      "detail": "Statz projected score: LAC 19.8, TB 20.2",
+      "kickoff": "2026-12-06T18:00:00+00:00",
+      "value": 78.5,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/tb.png",
+      "url": "https://statz.ai/nfl/games/1042/chargers-at-buccaneers?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1042,
+      "home": {
+       "team": "Tampa Bay Buccaneers",
+       "abbreviation": "TB",
+       "slug": "tampa-bay-buccaneers",
+       "score": null,
+       "projected_points": 20.2,
+       "win_probability": 78.5
+      },
+      "away": {
+       "team": "Los Angeles Chargers",
+       "abbreviation": "LAC",
+       "slug": "los-angeles-chargers",
+       "score": null,
+       "projected_points": 19.8,
+       "win_probability": 21.5
+      }
+     },
+     {
+      "rank": 9,
+      "name": "Miami Dolphins at Denver Broncos",
+      "detail": "Statz projected score: MIA 16.3, DEN 20.1",
+      "kickoff": "2026-12-06T21:05:00+00:00",
+      "value": 60.6,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/den.png",
+      "url": "https://statz.ai/nfl/games/1043/dolphins-at-broncos?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1043,
+      "home": {
+       "team": "Denver Broncos",
+       "abbreviation": "DEN",
+       "slug": "denver-broncos",
+       "score": null,
+       "projected_points": 20.1,
+       "win_probability": 60.6
+      },
+      "away": {
+       "team": "Miami Dolphins",
+       "abbreviation": "MIA",
+       "slug": "miami-dolphins",
+       "score": null,
+       "projected_points": 16.3,
+       "win_probability": 39.4
+      }
+     },
+     {
+      "rank": 10,
+      "name": "Philadelphia Eagles at Arizona Cardinals",
+      "detail": "Statz projected score: PHI 16.5, ARI 19.1",
+      "kickoff": "2026-12-06T21:05:00+00:00",
+      "value": 70.7,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/ari.png",
+      "url": "https://statz.ai/nfl/games/1044/eagles-at-cardinals?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1044,
+      "home": {
+       "team": "Arizona Cardinals",
+       "abbreviation": "ARI",
+       "slug": "arizona-cardinals",
+       "score": null,
+       "projected_points": 19.1,
+       "win_probability": 70.7
+      },
+      "away": {
+       "team": "Philadelphia Eagles",
+       "abbreviation": "PHI",
+       "slug": "philadelphia-eagles",
+       "score": null,
+       "projected_points": 16.5,
+       "win_probability": 29.3
+      }
+     },
+     {
+      "rank": 11,
+      "name": "Carolina Panthers at Minnesota Vikings",
+      "detail": "Statz projected score: CAR 26.1, MIN 19.9",
+      "kickoff": "2026-12-06T21:25:00+00:00",
+      "value": 66.1,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/min.png",
+      "url": "https://statz.ai/nfl/games/1045/panthers-at-vikings?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1045,
+      "home": {
+       "team": "Minnesota Vikings",
+       "abbreviation": "MIN",
+       "slug": "minnesota-vikings",
+       "score": null,
+       "projected_points": 19.9,
+       "win_probability": 33.9
+      },
+      "away": {
+       "team": "Carolina Panthers",
+       "abbreviation": "CAR",
+       "slug": "carolina-panthers",
+       "score": null,
+       "projected_points": 26.1,
+       "win_probability": 66.1
+      }
+     },
+     {
+      "rank": 12,
+      "name": "Buffalo Bills at New England Patriots",
+      "detail": "Statz projected score: BUF 15.9, NE 30.9",
+      "kickoff": "2026-12-06T21:25:00+00:00",
+      "value": 67.7,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/buf.png",
+      "url": "https://statz.ai/nfl/games/1046/bills-at-patriots?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1046,
+      "home": {
+       "team": "New England Patriots",
+       "abbreviation": "NE",
+       "slug": "new-england-patriots",
+       "score": null,
+       "projected_points": 30.9,
+       "win_probability": 67.7
+      },
+      "away": {
+       "team": "Buffalo Bills",
+       "abbreviation": "BUF",
+       "slug": "buffalo-bills",
+       "score": null,
+       "projected_points": 15.9,
+       "win_probability": 32.3
+      }
+     },
+     {
+      "rank": 13,
+      "name": "Houston Texans at Pittsburgh Steelers",
+      "detail": "Statz projected score: HOU 20.9, PIT 15.0",
+      "kickoff": "2026-12-07T01:20:00+00:00",
+      "value": 52.9,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/games/1047/texans-at-steelers?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1047,
+      "home": {
+       "team": "Pittsburgh Steelers",
+       "abbreviation": "PIT",
+       "slug": "pittsburgh-steelers",
+       "score": null,
+       "projected_points": 15.0,
+       "win_probability": 52.9
+      },
+      "away": {
+       "team": "Houston Texans",
+       "abbreviation": "HOU",
+       "slug": "houston-texans",
+       "score": null,
+       "projected_points": 20.9,
+       "win_probability": 47.1
+      }
+     },
+     {
+      "rank": 14,
+      "name": "Dallas Cowboys at Seattle Seahawks",
+      "detail": "Statz projected score: DAL 17.5, SEA 14.1",
+      "kickoff": "2026-12-08T01:15:00+00:00",
+      "value": 55.8,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/sea.png",
+      "url": "https://statz.ai/nfl/games/1048/cowboys-at-seahawks?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1048,
+      "home": {
+       "team": "Seattle Seahawks",
+       "abbreviation": "SEA",
+       "slug": "seattle-seahawks",
+       "score": null,
+       "projected_points": 14.1,
+       "win_probability": 44.2
+      },
+      "away": {
+       "team": "Dallas Cowboys",
+       "abbreviation": "DAL",
+       "slug": "dallas-cowboys",
+       "score": null,
+       "projected_points": 17.5,
+       "win_probability": 55.8
+      }
+     }
+    ]
+   }
+  ],
+  "link": {
+   "label": "See the schedule on Statz",
+   "url": "https://statz.ai/nfl/schedule?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+  },
+  "timezone": {
+   "zone": "America/New_York",
+   "label": "ET"
+  }
+ },
+ "content": [
+  {
+   "type": "text",
+   "text": "Synthetic fixture: text rendering omitted.",
+   "annotations": null,
+   "meta": null
+  }
+ ]
+}

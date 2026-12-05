@@ -1,0 +1,831 @@
+{
+ "tool": "get_team_game_by_game",
+ "args": {
+  "team": "HOU",
+  "stat": "carries",
+  "last": 15
+ },
+ "isError": false,
+ "structuredContent": {
+  "title": "Houston Texans Carries - game by game",
+  "subtitle": "Last 15 games · 2025-2026 seasons",
+  "panels": [
+   {
+    "key": "carries",
+    "title": "Carries",
+    "subtitle": "",
+    "layout": "grid",
+    "unit": "count",
+    "columns": [
+     {
+      "key": "1029",
+      "label": "W12",
+      "date": "2026-11-29",
+      "sub": "BAL",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/bal.png",
+      "venue": "H",
+      "result": "L",
+      "score": "3-29",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/1029/ravens-at-texans?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "1006",
+      "label": "W11",
+      "date": "2026-11-20",
+      "sub": "IND",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/ind.png",
+      "venue": "H",
+      "result": "L",
+      "score": "4-5",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/1006/colts-at-texans?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "995",
+      "label": "W10",
+      "date": "2026-11-15",
+      "sub": "CLE",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/cle.png",
+      "venue": "A",
+      "result": "L",
+      "score": "28-31",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/995/texans-at-browns?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "986",
+      "label": "W9",
+      "date": "2026-11-08",
+      "sub": "LAC",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/lac.png",
+      "venue": "A",
+      "result": "W",
+      "score": "14-9",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/986/texans-at-chargers?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "957",
+      "label": "W7",
+      "date": "2026-10-25",
+      "sub": "NYG",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/nyg.png",
+      "venue": "H",
+      "result": "L",
+      "score": "36-38",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/957/giants-at-texans?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "936",
+      "label": "W6",
+      "date": "2026-10-18",
+      "sub": "JAX",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/jax.png",
+      "venue": "A",
+      "result": "L",
+      "score": "7-19",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/936/texans-at-jaguars?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "922",
+      "label": "W5",
+      "date": "2026-10-11",
+      "sub": "TEN",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/ten.png",
+      "venue": "A",
+      "result": "L",
+      "score": "12-38",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/922/texans-at-titans?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "913",
+      "label": "W4",
+      "date": "2026-10-04",
+      "sub": "DAL",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/dal.png",
+      "venue": "H",
+      "result": "L",
+      "score": "4-28",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/913/cowboys-at-texans?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "892",
+      "label": "W3",
+      "date": "2026-09-27",
+      "sub": "IND",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/ind.png",
+      "venue": "A",
+      "result": "W",
+      "score": "30-28",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/892/texans-at-colts?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "880",
+      "label": "W2",
+      "date": "2026-09-20",
+      "sub": "CIN",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/cin.png",
+      "venue": "H",
+      "result": "W",
+      "score": "29-24",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/880/bengals-at-texans?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "865",
+      "label": "W1",
+      "date": "2026-09-13",
+      "sub": "BUF",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/buf.png",
+      "venue": "H",
+      "result": "L",
+      "score": "17-24",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/865/bills-at-texans?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "851",
+      "label": "DIV '25",
+      "date": "2026-01-18",
+      "sub": "NE",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/ne.png",
+      "venue": "A",
+      "result": "W",
+      "score": "9-5",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/851/texans-at-patriots?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "848",
+      "label": "WC '25",
+      "date": "2026-01-13",
+      "sub": "PIT",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "venue": "A",
+      "result": "L",
+      "score": "15-20",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/848/texans-at-steelers?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "834",
+      "label": "W18 '25",
+      "date": "2026-01-04",
+      "sub": "IND",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/ind.png",
+      "venue": "H",
+      "result": "L",
+      "score": "23-36",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/834/colts-at-texans?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "814",
+      "label": "W17 '25",
+      "date": "2025-12-27",
+      "sub": "LAC",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/lac.png",
+      "venue": "A",
+      "result": "L",
+      "score": "15-35",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/814/texans-at-chargers?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     }
+    ],
+    "total": {
+     "label": "Texans total",
+     "avg": 24.67,
+     "values": [
+      29,
+      46,
+      18,
+      23,
+      29,
+      18,
+      20,
+      14,
+      22,
+      15,
+      23,
+      23,
+      30,
+      31,
+      29
+     ]
+    },
+    "rows": [
+     {
+      "name": "Cyrus Dunmore",
+      "detail": "RB · 7 games",
+      "image": "https://example.com/synthetic-headshots/cyrus-dunmore-100.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/cyrus-dunmore-100?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 7,
+      "avg": 14.29,
+      "cells": [
+       {
+        "v": 16,
+        "sub": null
+       },
+       {
+        "v": 40,
+        "sub": null
+       },
+       null,
+       null,
+       null,
+       null,
+       {
+        "v": 5,
+        "sub": null
+       },
+       {
+        "v": 5,
+        "sub": null
+       },
+       {
+        "v": 12,
+        "sub": null
+       },
+       {
+        "v": 6,
+        "sub": null
+       },
+       {
+        "v": 16,
+        "sub": null
+       },
+       null,
+       null,
+       null,
+       null
+      ]
+     },
+     {
+      "name": "Abel Thorne",
+      "detail": "RB · 14 games",
+      "image": "https://example.com/synthetic-headshots/abel-thorne-101.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/abel-thorne-101?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 14,
+      "avg": 13.43,
+      "cells": [
+       {
+        "v": 9,
+        "sub": null
+       },
+       null,
+       {
+        "v": 13,
+        "sub": null
+       },
+       {
+        "v": 20,
+        "sub": null
+       },
+       {
+        "v": 25,
+        "sub": null
+       },
+       {
+        "v": 14,
+        "sub": null
+       },
+       {
+        "v": 7,
+        "sub": null
+       },
+       {
+        "v": 5,
+        "sub": null
+       },
+       {
+        "v": 4,
+        "sub": null
+       },
+       {
+        "v": 5,
+        "sub": null
+       },
+       {
+        "v": 5,
+        "sub": null
+       },
+       {
+        "v": 18,
+        "sub": null
+       },
+       {
+        "v": 28,
+        "sub": null
+       },
+       {
+        "v": 14,
+        "sub": null
+       },
+       {
+        "v": 21,
+        "sub": null
+       }
+      ]
+     },
+     {
+      "name": "Rowan Pike",
+      "detail": "QB · 15 games",
+      "image": "https://example.com/synthetic-headshots/rowan-pike-102.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/rowan-pike-102?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 15,
+      "avg": 3.0,
+      "cells": [
+       {
+        "v": 3,
+        "sub": null
+       },
+       {
+        "v": 6,
+        "sub": null
+       },
+       {
+        "v": 3,
+        "sub": null
+       },
+       {
+        "v": 3,
+        "sub": null
+       },
+       {
+        "v": 1,
+        "sub": null
+       },
+       {
+        "v": 1,
+        "sub": null
+       },
+       {
+        "v": 7,
+        "sub": null
+       },
+       {
+        "v": 3,
+        "sub": null
+       },
+       {
+        "v": 3,
+        "sub": null
+       },
+       {
+        "v": 3,
+        "sub": null
+       },
+       {
+        "v": 1,
+        "sub": null
+       },
+       {
+        "v": 3,
+        "sub": null
+       },
+       {
+        "v": 1,
+        "sub": null
+       },
+       {
+        "v": 1,
+        "sub": null
+       },
+       {
+        "v": 6,
+        "sub": null
+       }
+      ]
+     },
+     {
+      "name": "Ansel Pemberton",
+      "detail": "RB · 6 games",
+      "image": "https://example.com/synthetic-headshots/ansel-pemberton-103.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/ansel-pemberton-103?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 6,
+      "avg": 2.5,
+      "cells": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 15,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       }
+      ]
+     },
+     {
+      "name": "Jonah Kettering",
+      "detail": "WR · 5 games",
+      "image": "https://example.com/synthetic-headshots/jonah-kettering-104.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/jonah-kettering-104?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 5,
+      "avg": 0.6,
+      "cells": [
+       {
+        "v": 1,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 1,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 1,
+        "sub": null
+       },
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ]
+     },
+     {
+      "name": "Lars Okafor",
+      "detail": "WR · 11 games",
+      "image": "https://example.com/synthetic-headshots/lars-okafor-105.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/lars-okafor-105?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 11,
+      "avg": 0.45,
+      "cells": [
+       null,
+       null,
+       null,
+       null,
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 1,
+        "sub": null
+       },
+       {
+        "v": 1,
+        "sub": null
+       },
+       {
+        "v": 1,
+        "sub": null
+       },
+       {
+        "v": 1,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 1,
+        "sub": null
+       }
+      ]
+     },
+     {
+      "name": "Silas Varga",
+      "detail": "TE · 14 games",
+      "image": "https://example.com/synthetic-headshots/silas-varga-106.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/silas-varga-106?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 14,
+      "avg": 0.43,
+      "cells": [
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       null,
+       {
+        "v": 1,
+        "sub": null
+       },
+       {
+        "v": 2,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 2,
+        "sub": null
+       },
+       {
+        "v": 1,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       }
+      ]
+     },
+     {
+      "name": "Milo Vance",
+      "detail": "WR · 15 games",
+      "image": "https://example.com/synthetic-headshots/milo-vance-107.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/milo-vance-107?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 15,
+      "avg": 0.27,
+      "cells": [
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 1,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 2,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 1,
+        "sub": null
+       }
+      ]
+     },
+     {
+      "name": "Pax Redfern",
+      "detail": "RB · 7 games",
+      "image": "https://example.com/synthetic-headshots/pax-redfern-108.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/pax-redfern-108?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 7,
+      "avg": 0.29,
+      "cells": [
+       null,
+       null,
+       {
+        "v": 1,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       {
+        "v": 1,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       }
+      ]
+     },
+     {
+      "name": "Ezra Hale",
+      "detail": "WR · 11 games",
+      "image": "https://example.com/synthetic-headshots/ezra-hale-109.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/ezra-hale-109?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 11,
+      "avg": 0.18,
+      "cells": [
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 1,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       {
+        "v": 0,
+        "sub": null
+       },
+       null,
+       null,
+       {
+        "v": 1,
+        "sub": null
+       },
+       null,
+       {
+        "v": 0,
+        "sub": null
+       },
+       null,
+       {
+        "v": 0,
+        "sub": null
+       }
+      ]
+     }
+    ],
+    "hidden": {
+     "count": 4,
+     "min_games": 5,
+     "fewer": 4,
+     "more": 0
+    }
+   }
+  ],
+  "note": "A blank is a game the player did not play or has no figure for; 0 means he played and recorded none. 4 players with fewer than 5 games not shown.",
+  "link": {
+   "label": "See the Houston Texans on Statz",
+   "url": "https://statz.ai/nfl/teams/houston-texans/stats?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+  }
+ },
+ "content": [
+  {
+   "type": "text",
+   "text": "Synthetic fixture: text rendering omitted.",
+   "annotations": null,
+   "meta": null
+  }
+ ]
+}

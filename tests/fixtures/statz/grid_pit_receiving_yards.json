@@ -1,0 +1,891 @@
+{
+ "tool": "get_team_game_by_game",
+ "args": {
+  "team": "PIT",
+  "stat": "receiving_yards",
+  "last": 15
+ },
+ "isError": false,
+ "structuredContent": {
+  "title": "Pittsburgh Steelers Receiving yards - game by game",
+  "subtitle": "Last 15 games · 2025-2026 seasons",
+  "panels": [
+   {
+    "key": "receiving_yards",
+    "title": "Receiving yards",
+    "subtitle": "",
+    "layout": "grid",
+    "unit": "count",
+    "columns": [
+     {
+      "key": "1023",
+      "label": "W12",
+      "date": "2026-11-27",
+      "sub": "DEN",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/den.png",
+      "venue": "H",
+      "result": "L",
+      "score": "22-36",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/1023/broncos-at-steelers?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "1016",
+      "label": "W11",
+      "date": "2026-11-22",
+      "sub": "PHI",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/phi.png",
+      "venue": "A",
+      "result": "L",
+      "score": "33-35",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/1016/steelers-at-eagles?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "1004",
+      "label": "W10",
+      "date": "2026-11-16",
+      "sub": "CIN",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/cin.png",
+      "venue": "A",
+      "result": "W",
+      "score": "17-10",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/1004/steelers-at-bengals?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "969",
+      "label": "W8",
+      "date": "2026-11-01",
+      "sub": "CLE",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/cle.png",
+      "venue": "H",
+      "result": "W",
+      "score": "28-13",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/969/browns-at-steelers?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "950",
+      "label": "W7",
+      "date": "2026-10-25",
+      "sub": "NO",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/no.png",
+      "venue": "A",
+      "result": "W",
+      "score": "26-17",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/950/steelers-at-saints?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "943",
+      "label": "W6",
+      "date": "2026-10-18",
+      "sub": "TB",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/tb.png",
+      "venue": "A",
+      "result": "W",
+      "score": "32-17",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/943/steelers-at-buccaneers?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "927",
+      "label": "W5",
+      "date": "2026-10-11",
+      "sub": "IND",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/ind.png",
+      "venue": "H",
+      "result": "L",
+      "score": "30-32",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/927/colts-at-steelers?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "904",
+      "label": "W4",
+      "date": "2026-10-02",
+      "sub": "CLE",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/cle.png",
+      "venue": "A",
+      "result": "L",
+      "score": "16-18",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/904/steelers-at-browns?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "895",
+      "label": "W3",
+      "date": "2026-09-27",
+      "sub": "CIN",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/cin.png",
+      "venue": "H",
+      "result": "W",
+      "score": "24-22",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/895/bengals-at-steelers?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "876",
+      "label": "W2",
+      "date": "2026-09-20",
+      "sub": "NE",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/ne.png",
+      "venue": "A",
+      "result": "W",
+      "score": "29-26",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/876/steelers-at-patriots?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "862",
+      "label": "W1",
+      "date": "2026-09-13",
+      "sub": "ATL",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/atl.png",
+      "venue": "H",
+      "result": "L",
+      "score": "13-36",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/862/falcons-at-steelers?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "848",
+      "label": "WC '25",
+      "date": "2026-01-13",
+      "sub": "HOU",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "venue": "H",
+      "result": "W",
+      "score": "37-15",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/848/texans-at-steelers?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "842",
+      "label": "W18 '25",
+      "date": "2026-01-05",
+      "sub": "BAL",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/bal.png",
+      "venue": "H",
+      "result": "L",
+      "score": "10-12",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/842/ravens-at-steelers?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "818",
+      "label": "W17 '25",
+      "date": "2025-12-28",
+      "sub": "CLE",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/cle.png",
+      "venue": "A",
+      "result": "W",
+      "score": "26-10",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/818/steelers-at-browns?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     },
+     {
+      "key": "807",
+      "label": "W16 '25",
+      "date": "2025-12-21",
+      "sub": "DET",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/det.png",
+      "venue": "A",
+      "result": "L",
+      "score": "9-19",
+      "competition": null,
+      "url": "https://statz.ai/nfl/games/807/steelers-at-lions?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+     }
+    ],
+    "total": {
+     "label": "Steelers total",
+     "avg": 173.8,
+     "values": [
+      178,
+      153,
+      151,
+      174,
+      192,
+      233,
+      194,
+      279,
+      263,
+      179,
+      184,
+      78,
+      113,
+      100,
+      136
+     ]
+    },
+    "rows": [
+     {
+      "name": "Vito Jarrow",
+      "detail": "WR · 13 games",
+      "image": "https://example.com/synthetic-headshots/vito-jarrow-117.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/vito-jarrow-117?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 13,
+      "avg": 49.54,
+      "cells": [
+       {
+        "v": 55,
+        "sub": "5 tgt"
+       },
+       {
+        "v": 1,
+        "sub": "2 tgt"
+       },
+       {
+        "v": 55,
+        "sub": "3 tgt"
+       },
+       {
+        "v": 3,
+        "sub": "9 tgt"
+       },
+       {
+        "v": 86,
+        "sub": "4 tgt"
+       },
+       {
+        "v": 43,
+        "sub": "7 tgt"
+       },
+       {
+        "v": 13,
+        "sub": "5 tgt"
+       },
+       {
+        "v": 141,
+        "sub": "13 tgt"
+       },
+       {
+        "v": 46,
+        "sub": "6 tgt"
+       },
+       {
+        "v": 41,
+        "sub": "6 tgt"
+       },
+       {
+        "v": 53,
+        "sub": "9 tgt"
+       },
+       {
+        "v": 60,
+        "sub": "6 tgt"
+       },
+       null,
+       null,
+       {
+        "v": 47,
+        "sub": "6 tgt"
+       }
+      ]
+     },
+     {
+      "name": "Tobin Elkhart",
+      "detail": "WR · 11 games",
+      "image": "https://example.com/synthetic-headshots/tobin-elkhart-118.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/tobin-elkhart-118?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 11,
+      "avg": 41.55,
+      "cells": [
+       {
+        "v": 79,
+        "sub": "3 tgt"
+       },
+       {
+        "v": 50,
+        "sub": "4 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "5 tgt"
+       },
+       {
+        "v": 18,
+        "sub": "7 tgt"
+       },
+       {
+        "v": 15,
+        "sub": "5 tgt"
+       },
+       {
+        "v": 132,
+        "sub": "8 tgt"
+       },
+       {
+        "v": 106,
+        "sub": "4 tgt"
+       },
+       {
+        "v": 5,
+        "sub": "2 tgt"
+       },
+       {
+        "v": 17,
+        "sub": "1 tgt"
+       },
+       {
+        "v": 35,
+        "sub": "10 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       null,
+       null,
+       null,
+       null
+      ]
+     },
+     {
+      "name": "Quill Bellweather",
+      "detail": "WR · 8 games",
+      "image": "https://example.com/synthetic-headshots/quill-bellweather-119.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/quill-bellweather-119?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 8,
+      "avg": 26.38,
+      "cells": [
+       {
+        "v": 39,
+        "sub": "2 tgt"
+       },
+       {
+        "v": 29,
+        "sub": "4 tgt"
+       },
+       null,
+       null,
+       null,
+       null,
+       {
+        "v": 0,
+        "sub": "1 tgt"
+       },
+       {
+        "v": 32,
+        "sub": "3 tgt"
+       },
+       {
+        "v": 34,
+        "sub": "7 tgt"
+       },
+       {
+        "v": 40,
+        "sub": "4 tgt"
+       },
+       {
+        "v": 37,
+        "sub": "8 tgt"
+       },
+       null,
+       null,
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       null
+      ]
+     },
+     {
+      "name": "Gideon Calloway",
+      "detail": "TE · 15 games",
+      "image": "https://example.com/synthetic-headshots/gideon-calloway-120.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/gideon-calloway-120?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 15,
+      "avg": 30.73,
+      "cells": [
+       {
+        "v": 1,
+        "sub": "1 tgt"
+       },
+       {
+        "v": 37,
+        "sub": "7 tgt"
+       },
+       {
+        "v": 37,
+        "sub": "3 tgt"
+       },
+       {
+        "v": 37,
+        "sub": "2 tgt"
+       },
+       {
+        "v": 11,
+        "sub": "6 tgt"
+       },
+       {
+        "v": 5,
+        "sub": "2 tgt"
+       },
+       {
+        "v": 19,
+        "sub": "3 tgt"
+       },
+       {
+        "v": 24,
+        "sub": "5 tgt"
+       },
+       {
+        "v": 28,
+        "sub": "5 tgt"
+       },
+       {
+        "v": 27,
+        "sub": "6 tgt"
+       },
+       {
+        "v": 47,
+        "sub": "2 tgt"
+       },
+       {
+        "v": 16,
+        "sub": "1 tgt"
+       },
+       {
+        "v": 60,
+        "sub": "5 tgt"
+       },
+       {
+        "v": 81,
+        "sub": "7 tgt"
+       },
+       {
+        "v": 31,
+        "sub": "2 tgt"
+       }
+      ]
+     },
+     {
+      "name": "Eben Grantham",
+      "detail": "TE · 13 games",
+      "image": "https://example.com/synthetic-headshots/eben-grantham-121.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/eben-grantham-121?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 13,
+      "avg": 28.62,
+      "cells": [
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       {
+        "v": 26,
+        "sub": "2 tgt"
+       },
+       {
+        "v": 2,
+        "sub": "5 tgt"
+       },
+       {
+        "v": 116,
+        "sub": "6 tgt"
+       },
+       {
+        "v": 6,
+        "sub": "1 tgt"
+       },
+       {
+        "v": 19,
+        "sub": "4 tgt"
+       },
+       {
+        "v": 7,
+        "sub": "2 tgt"
+       },
+       {
+        "v": 39,
+        "sub": "8 tgt"
+       },
+       {
+        "v": 72,
+        "sub": "3 tgt"
+       },
+       {
+        "v": 4,
+        "sub": "3 tgt"
+       },
+       {
+        "v": 11,
+        "sub": "3 tgt"
+       },
+       null,
+       null,
+       {
+        "v": 19,
+        "sub": "2 tgt"
+       },
+       {
+        "v": 51,
+        "sub": "4 tgt"
+       }
+      ]
+     },
+     {
+      "name": "Nilo Blackwood",
+      "detail": "RB · 15 games",
+      "image": "https://example.com/synthetic-headshots/nilo-blackwood-122.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/nilo-blackwood-122?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 15,
+      "avg": 20.6,
+      "cells": [
+       {
+        "v": 0,
+        "sub": "2 tgt"
+       },
+       {
+        "v": 1,
+        "sub": "3 tgt"
+       },
+       {
+        "v": 29,
+        "sub": "4 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "2 tgt"
+       },
+       {
+        "v": 16,
+        "sub": "4 tgt"
+       },
+       {
+        "v": 21,
+        "sub": "6 tgt"
+       },
+       {
+        "v": 49,
+        "sub": "9 tgt"
+       },
+       {
+        "v": 30,
+        "sub": "5 tgt"
+       },
+       {
+        "v": 52,
+        "sub": "2 tgt"
+       },
+       {
+        "v": 16,
+        "sub": "4 tgt"
+       },
+       {
+        "v": 33,
+        "sub": "3 tgt"
+       },
+       {
+        "v": 2,
+        "sub": "1 tgt"
+       },
+       {
+        "v": 53,
+        "sub": "2 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       {
+        "v": 7,
+        "sub": "1 tgt"
+       }
+      ]
+     },
+     {
+      "name": "Perrin Hartigan",
+      "detail": "RB · 8 games",
+      "image": "https://example.com/synthetic-headshots/perrin-hartigan-123.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/perrin-hartigan-123?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 8,
+      "avg": 9.5,
+      "cells": [
+       {
+        "v": 4,
+        "sub": "1 tgt"
+       },
+       {
+        "v": 9,
+        "sub": "5 tgt"
+       },
+       {
+        "v": 11,
+        "sub": "2 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       {
+        "v": 21,
+        "sub": "5 tgt"
+       },
+       {
+        "v": 13,
+        "sub": "2 tgt"
+       },
+       null,
+       null,
+       null,
+       {
+        "v": 15,
+        "sub": "2 tgt"
+       },
+       {
+        "v": 3,
+        "sub": "3 tgt"
+       },
+       null,
+       null,
+       null,
+       null
+      ]
+     },
+     {
+      "name": "Quill Hartigan",
+      "detail": "WR · 5 games",
+      "image": "https://example.com/synthetic-headshots/quill-hartigan-124.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/quill-hartigan-124?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 5,
+      "avg": 10.6,
+      "cells": [
+       null,
+       null,
+       {
+        "v": 16,
+        "sub": "2 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       {
+        "v": 37,
+        "sub": "3 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ]
+     },
+     {
+      "name": "Orrin Larkin",
+      "detail": "WR · 9 games",
+      "image": "https://example.com/synthetic-headshots/orrin-larkin-125.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/orrin-larkin-125?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 9,
+      "avg": 2.22,
+      "cells": [
+       null,
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "1 tgt"
+       },
+       null,
+       null,
+       null,
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       {
+        "v": 8,
+        "sub": "3 tgt"
+       },
+       {
+        "v": 11,
+        "sub": "1 tgt"
+       },
+       {
+        "v": 1,
+        "sub": "1 tgt"
+       },
+       null,
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       null,
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       }
+      ]
+     },
+     {
+      "name": "Fenn Ellery",
+      "detail": "RB · 9 games",
+      "image": "https://example.com/synthetic-headshots/fenn-ellery-126.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/fenn-ellery-126?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 9,
+      "avg": 0.11,
+      "cells": [
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       {
+        "v": 1,
+        "sub": "1 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ]
+     },
+     {
+      "name": "Eben Thackery",
+      "detail": "TE · 10 games",
+      "image": "https://example.com/synthetic-headshots/eben-thackery-127.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/eben-thackery-127?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "games": 10,
+      "avg": 0.3,
+      "cells": [
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       null,
+       {
+        "v": 0,
+        "sub": "1 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       {
+        "v": 3,
+        "sub": "1 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       {
+        "v": 0,
+        "sub": "0 tgt"
+       },
+       null,
+       null,
+       null,
+       null
+      ]
+     }
+    ],
+    "hidden": {
+     "count": 3,
+     "min_games": 5,
+     "fewer": 3,
+     "more": 0
+    }
+   }
+  ],
+  "note": "Small figures are targets. A blank is a game the player did not play or has no figure for; 0 means he played and recorded none. 3 players with fewer than 5 games not shown.",
+  "link": {
+   "label": "See the Pittsburgh Steelers on Statz",
+   "url": "https://statz.ai/nfl/teams/pittsburgh-steelers/receiving-yards?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+  }
+ },
+ "content": [
+  {
+   "type": "text",
+   "text": "Synthetic fixture: text rendering omitted.",
+   "annotations": null,
+   "meta": null
+  }
+ ]
+}

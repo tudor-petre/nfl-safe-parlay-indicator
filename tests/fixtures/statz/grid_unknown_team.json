@@ -1,0 +1,17 @@
+{
+ "tool": "get_team_game_by_game",
+ "args": {
+  "team": "Nowhere FC",
+  "stat": "receptions"
+ },
+ "isError": true,
+ "structuredContent": null,
+ "content": [
+  {
+   "type": "text",
+   "text": "No NFL team matches 'Nowhere FC'. team takes a slug, abbreviation or name, one of: Arizona Cardinals (ARI, slug arizona-cardinals); Atlanta Falcons (ATL, slug atlanta-falcons); Baltimore Ravens (BAL, slug baltimore-ravens); Buffalo Bills (BUF, slug buffalo-bills); Carolina Panthers (CAR, slug carolina-panthers); Chicago Bears (CHI, slug chicago-bears); Cincinnati Bengals (CIN, slug cincinnati-bengals); Cleveland Browns (CLE, slug cleveland-browns); Dallas Cowboys (DAL, slug dallas-cowboys); Denver Broncos (DEN, slug denver-broncos); Detroit Lions (DET, slug detroit-lions); Green Bay Packers (GB, slug green-bay-packers); Houston Texans (HOU, slug houston-texans); Indianapolis Colts (IND, slug indianapolis-colts); Jacksonville Jaguars (JAX, slug jacksonville-jaguars); Kansas City Chiefs (KC, slug kansas-city-chiefs); Las Vegas Raiders (LV, slug las-vegas-raiders); Los Angeles Chargers (LAC, slug los-angeles-chargers); Los Angeles Rams (LAR, slug los-angeles-rams); Miami Dolphins (MIA, slug miami-dolphins); Minnesota Vikings (MIN, slug minnesota-vikings); New England Patriots (NE, slug new-england-patriots); New Orleans Saints (NO, slug new-orleans-saints); New York Giants (NYG, slug new-york-giants); New York Jets (NYJ, slug new-york-jets); Philadelphia Eagles (PHI, slug philadelphia-eagles); Pittsburgh Steelers (PIT, slug pittsburgh-steelers); San Francisco 49ers (SF, slug san-francisco-49ers); Seattle Seahawks (SEA, slug seattle-seahawks); Tampa Bay Buccaneers (TB, slug tampa-bay-buccaneers); Tennessee Titans (TEN, slug tennessee-titans); Washington Commanders (WSH, slug washington-commanders).",
+   "annotations": null,
+   "meta": null
+  }
+ ]
+}

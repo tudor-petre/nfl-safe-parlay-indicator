@@ -106,10 +106,12 @@ rules text, and docs.polymarket.us/faqs/sports-faqs.
      refreshes reuse it.
    - Injuries: `get_injuries(team)` for the teams on the slate, every refresh (not cached).
    - Games, kickoffs and win probabilities: `get_upcoming_games(week)`, once per refresh.
-   - Projections: `get_player(player)` "next game" projection (rec, rec yds, rush yds, TDs; for QBs
-     pass yds, pass TD, INT [verified 2026-12-05]) only for legs that pass the filters. There is **no
-     completions or attempts projection**, so COMP / ATT legs always show `projection?`.
-   - All Statz access lives in `sources/statz_nfl.py`, so a switch to the fallback touches one file.
+   - Projections: `get_player_projections(team, limit=25)`, one call per team on the slate, every
+     refresh. Its structured `projected` values cover every v1 stat, **including completions and
+     attempts** [verified 2026-12-05]; SCRIM YDS = rush + rec yds, ANY TD = rush + rec TDs. A player
+     or stat with no projection shows `projection?`.
+   - All Statz access lives in `src/nfl_spi/sources/statz_nfl.py`, so a switch to the fallback
+     touches one file.
 4. **Analytics** per prop (below).
 5. **Filter + rank + render.**
 

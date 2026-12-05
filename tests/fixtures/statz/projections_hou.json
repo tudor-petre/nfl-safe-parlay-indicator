@@ -1,0 +1,272 @@
+{
+ "tool": "get_player_projections",
+ "args": {
+  "team": "HOU",
+  "limit": 25
+ },
+ "isError": false,
+ "structuredContent": {
+  "title": "Player Projections - HOU",
+  "subtitle": "NFL · Week 13, 2026 · Statz projections (model estimates)",
+  "panels": [
+   {
+    "key": "projections",
+    "title": "Projected PPR fantasy points",
+    "subtitle": "Statz model projection for this week's game",
+    "unit": "count",
+    "rows": [
+     {
+      "rank": 1,
+      "name": "Rowan Pike",
+      "detail": "QB · HOU at PIT · synthetic projection",
+      "value": 4.4,
+      "kickoff": "2026-12-07T01:20:00+00:00",
+      "image": "https://example.com/synthetic-headshots/rowan-pike-102.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/rowan-pike-102?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "rowan-pike-102",
+      "projected": {
+       "passing_completions": 18.0,
+       "passing_attempts": 39.1,
+       "passing_yards": 299.8,
+       "passing_touchdowns": 1.5,
+       "passing_interceptions": 0.7,
+       "rushing_attempts": 2.3,
+       "rushing_yards": 17.7,
+       "rushing_touchdowns": 0.1
+      }
+     },
+     {
+      "rank": 2,
+      "name": "Ezra Hale",
+      "detail": "WR · HOU at PIT · synthetic projection",
+      "value": 20.0,
+      "kickoff": "2026-12-07T01:20:00+00:00",
+      "image": "https://example.com/synthetic-headshots/ezra-hale-109.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/ezra-hale-109?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "ezra-hale-109",
+      "projected": {
+       "rushing_attempts": 0.1,
+       "rushing_yards": 0.4,
+       "rushing_touchdowns": 0.0,
+       "targets": 11.0,
+       "receptions": 6.3,
+       "receiving_yards": 73.7,
+       "receiving_touchdowns": 0.4
+      }
+     },
+     {
+      "rank": 3,
+      "name": "Yates Abernethy",
+      "detail": "K · HOU at PIT · synthetic projection",
+      "value": 2.6,
+      "kickoff": "2026-12-07T01:20:00+00:00",
+      "image": "https://example.com/synthetic-headshots/yates-abernethy-161.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/yates-abernethy-161?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "yates-abernethy-161",
+      "projected": {
+       "fg_made": 2.3,
+       "xp_made": 2.5
+      }
+     },
+     {
+      "rank": 4,
+      "name": "Jonah Kettering",
+      "detail": "WR · HOU at PIT · synthetic projection",
+      "value": 8.8,
+      "kickoff": "2026-12-07T01:20:00+00:00",
+      "image": "https://example.com/synthetic-headshots/jonah-kettering-104.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/jonah-kettering-104?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "jonah-kettering-104",
+      "projected": {
+       "rushing_attempts": 0.5,
+       "rushing_yards": 1.8,
+       "targets": 6.8,
+       "receptions": 3.9,
+       "receiving_yards": 40.7,
+       "receiving_touchdowns": 0.2
+      }
+     },
+     {
+      "rank": 5,
+      "name": "Cyrus Dunmore",
+      "detail": "RB · HOU at PIT · synthetic projection",
+      "value": 12.4,
+      "kickoff": "2026-12-07T01:20:00+00:00",
+      "image": "https://example.com/synthetic-headshots/cyrus-dunmore-100.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/cyrus-dunmore-100?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "cyrus-dunmore-100",
+      "projected": {
+       "rushing_attempts": 6.6,
+       "rushing_yards": 46.8,
+       "rushing_touchdowns": 0.2,
+       "targets": 3.3,
+       "receptions": 2.1,
+       "receiving_yards": 21.1,
+       "receiving_touchdowns": 0.1
+      }
+     },
+     {
+      "rank": 6,
+      "name": "Abel Thorne",
+      "detail": "RB · HOU at PIT · synthetic projection",
+      "value": 8.0,
+      "kickoff": "2026-12-07T01:20:00+00:00",
+      "image": "https://example.com/synthetic-headshots/abel-thorne-101.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/abel-thorne-101?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "abel-thorne-101",
+      "projected": {
+       "rushing_attempts": 9.2,
+       "rushing_yards": 39.7,
+       "rushing_touchdowns": 0.1,
+       "targets": 2.5,
+       "receptions": 2.7,
+       "receiving_yards": 12.9,
+       "receiving_touchdowns": 0.1
+      }
+     },
+     {
+      "rank": 7,
+      "name": "Theo Barnett",
+      "detail": "TE · HOU at PIT · synthetic projection",
+      "value": 15.7,
+      "kickoff": "2026-12-07T01:20:00+00:00",
+      "image": "https://example.com/synthetic-headshots/theo-barnett-112.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/theo-barnett-112?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "theo-barnett-112",
+      "projected": {
+       "targets": 3.1,
+       "receptions": 3.1,
+       "receiving_yards": 22.8,
+       "receiving_touchdowns": 0.2
+      }
+     },
+     {
+      "rank": 8,
+      "name": "Milo Vance",
+      "detail": "WR · HOU at PIT · synthetic projection",
+      "value": 20.3,
+      "kickoff": "2026-12-07T01:20:00+00:00",
+      "image": "https://example.com/synthetic-headshots/milo-vance-107.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/milo-vance-107?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "milo-vance-107",
+      "projected": {
+       "rushing_attempts": 0.2,
+       "rushing_yards": 1.7,
+       "targets": 4.9,
+       "receptions": 2.6,
+       "receiving_yards": 39.7,
+       "receiving_touchdowns": 0.2
+      }
+     },
+     {
+      "rank": 9,
+      "name": "Lazar Tremaine",
+      "detail": "WR · HOU at PIT · synthetic projection",
+      "value": 5.6,
+      "kickoff": "2026-12-07T01:20:00+00:00",
+      "image": "https://example.com/synthetic-headshots/lazar-tremaine-136.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/lazar-tremaine-136?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "lazar-tremaine-136",
+      "projected": {
+       "targets": 3.7,
+       "receptions": 2.9,
+       "receiving_yards": 22.1,
+       "receiving_touchdowns": 0.4
+      }
+     },
+     {
+      "rank": 10,
+      "name": "Houston Texans D/ST",
+      "detail": "DST · HOU at PIT · synthetic projection",
+      "value": 10.5,
+      "kickoff": "2026-12-07T01:20:00+00:00",
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "round": false,
+      "badge": null,
+      "url": "https://statz.ai/nfl/teams/houston-texans?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "slug": null,
+      "projected": {
+       "sacks": 3.8,
+       "ints": 0.6,
+       "fum_rec": 0.3,
+       "pts_allowed": 26.5
+      }
+     },
+     {
+      "rank": 11,
+      "name": "Jory Ivers",
+      "detail": "RB · HOU at PIT · synthetic projection",
+      "value": 21.2,
+      "kickoff": "2026-12-07T01:20:00+00:00",
+      "image": "https://example.com/synthetic-headshots/jory-ivers-162.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/jory-ivers-162?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "jory-ivers-162",
+      "projected": {
+       "rushing_attempts": 3.3,
+       "rushing_yards": 16.6,
+       "rushing_touchdowns": 0.1,
+       "targets": 1.6,
+       "receptions": 1.0,
+       "receiving_yards": 4.8,
+       "receiving_touchdowns": 0.0
+      }
+     },
+     {
+      "rank": 12,
+      "name": "Xan Corbin",
+      "detail": "TE · HOU at PIT · synthetic projection",
+      "value": 11.1,
+      "kickoff": "2026-12-07T01:20:00+00:00",
+      "image": "https://example.com/synthetic-headshots/xan-corbin-115.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/players/xan-corbin-115?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "xan-corbin-115",
+      "projected": {
+       "targets": 0.8,
+       "receptions": 1.1,
+       "receiving_yards": 5.4,
+       "receiving_touchdowns": 0.1
+      }
+     }
+    ]
+   }
+  ],
+  "link": {
+   "label": "See every player projection on Statz",
+   "url": "https://statz.ai/nfl/projections/players?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+  },
+  "timezone": {
+   "zone": "America/New_York",
+   "label": "ET"
+  }
+ },
+ "content": [
+  {
+   "type": "text",
+   "text": "Synthetic fixture: text rendering omitted.",
+   "annotations": null,
+   "meta": null
+  }
+ ]
+}

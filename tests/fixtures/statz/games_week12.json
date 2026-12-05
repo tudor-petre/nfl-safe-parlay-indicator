@@ -1,0 +1,453 @@
+{
+ "tool": "get_upcoming_games",
+ "args": {
+  "week": 12
+ },
+ "isError": false,
+ "structuredContent": {
+  "title": "NFL Games - Week 12",
+  "subtitle": "NFL · 2026 · win probability and projected score are Statz model projections",
+  "panels": [
+   {
+    "key": "games",
+    "title": "Week 12",
+    "subtitle": "Number shown: the more likely winner's Statz win probability",
+    "unit": "percent",
+    "rows": [
+     {
+      "rank": 1,
+      "name": "Green Bay Packers at Los Angeles Rams",
+      "detail": "Final: GB 24, LAR 30",
+      "kickoff": null,
+      "value": null,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/lar.png",
+      "url": "https://statz.ai/nfl/games/1019/packers-at-rams?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1019,
+      "home": {
+       "team": "Los Angeles Rams",
+       "abbreviation": "LAR",
+       "slug": "los-angeles-rams",
+       "score": 30,
+       "projected_points": 19.2,
+       "win_probability": 30.3
+      },
+      "away": {
+       "team": "Green Bay Packers",
+       "abbreviation": "GB",
+       "slug": "green-bay-packers",
+       "score": 24,
+       "projected_points": 15.2,
+       "win_probability": 69.7
+      }
+     },
+     {
+      "rank": 2,
+      "name": "Chicago Bears at Detroit Lions",
+      "detail": "Final: CHI 7, DET 31",
+      "kickoff": null,
+      "value": null,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/det.png",
+      "url": "https://statz.ai/nfl/games/1020/bears-at-lions?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1020,
+      "home": {
+       "team": "Detroit Lions",
+       "abbreviation": "DET",
+       "slug": "detroit-lions",
+       "score": 31,
+       "projected_points": 26.5,
+       "win_probability": 42.0
+      },
+      "away": {
+       "team": "Chicago Bears",
+       "abbreviation": "CHI",
+       "slug": "chicago-bears",
+       "score": 7,
+       "projected_points": 28.8,
+       "win_probability": 58.0
+      }
+     },
+     {
+      "rank": 3,
+      "name": "Philadelphia Eagles at Dallas Cowboys",
+      "detail": "Final: PHI 24, DAL 26",
+      "kickoff": null,
+      "value": null,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/dal.png",
+      "url": "https://statz.ai/nfl/games/1021/eagles-at-cowboys?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1021,
+      "home": {
+       "team": "Dallas Cowboys",
+       "abbreviation": "DAL",
+       "slug": "dallas-cowboys",
+       "score": 26,
+       "projected_points": 14.9,
+       "win_probability": 45.2
+      },
+      "away": {
+       "team": "Philadelphia Eagles",
+       "abbreviation": "PHI",
+       "slug": "philadelphia-eagles",
+       "score": 24,
+       "projected_points": 29.2,
+       "win_probability": 54.8
+      }
+     },
+     {
+      "rank": 4,
+      "name": "Kansas City Chiefs at Buffalo Bills",
+      "detail": "Final: KC 3, BUF 25",
+      "kickoff": null,
+      "value": null,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/buf.png",
+      "url": "https://statz.ai/nfl/games/1022/chiefs-at-bills?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1022,
+      "home": {
+       "team": "Buffalo Bills",
+       "abbreviation": "BUF",
+       "slug": "buffalo-bills",
+       "score": 25,
+       "projected_points": 27.0,
+       "win_probability": 49.8
+      },
+      "away": {
+       "team": "Kansas City Chiefs",
+       "abbreviation": "KC",
+       "slug": "kansas-city-chiefs",
+       "score": 3,
+       "projected_points": 25.2,
+       "win_probability": 50.2
+      }
+     },
+     {
+      "rank": 5,
+      "name": "Denver Broncos at Pittsburgh Steelers",
+      "detail": "Final: DEN 24, PIT 6",
+      "kickoff": null,
+      "value": null,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/games/1023/broncos-at-steelers?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1023,
+      "home": {
+       "team": "Pittsburgh Steelers",
+       "abbreviation": "PIT",
+       "slug": "pittsburgh-steelers",
+       "score": 6,
+       "projected_points": 14.3,
+       "win_probability": 29.3
+      },
+      "away": {
+       "team": "Denver Broncos",
+       "abbreviation": "DEN",
+       "slug": "denver-broncos",
+       "score": 24,
+       "projected_points": 24.8,
+       "win_probability": 70.7
+      }
+     },
+     {
+      "rank": 6,
+      "name": "New Orleans Saints at Cincinnati Bengals",
+      "detail": "Final: NO 6, CIN 20",
+      "kickoff": null,
+      "value": null,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/cin.png",
+      "url": "https://statz.ai/nfl/games/1024/saints-at-bengals?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1024,
+      "home": {
+       "team": "Cincinnati Bengals",
+       "abbreviation": "CIN",
+       "slug": "cincinnati-bengals",
+       "score": 20,
+       "projected_points": 18.3,
+       "win_probability": 77.5
+      },
+      "away": {
+       "team": "New Orleans Saints",
+       "abbreviation": "NO",
+       "slug": "new-orleans-saints",
+       "score": 6,
+       "projected_points": 26.8,
+       "win_probability": 22.5
+      }
+     },
+     {
+      "rank": 7,
+      "name": "New York Giants at Indianapolis Colts",
+      "detail": "Final: NYG 10, IND 20",
+      "kickoff": null,
+      "value": null,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/ind.png",
+      "url": "https://statz.ai/nfl/games/1026/giants-at-colts?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1026,
+      "home": {
+       "team": "Indianapolis Colts",
+       "abbreviation": "IND",
+       "slug": "indianapolis-colts",
+       "score": 20,
+       "projected_points": 25.6,
+       "win_probability": 84.8
+      },
+      "away": {
+       "team": "New York Giants",
+       "abbreviation": "NYG",
+       "slug": "new-york-giants",
+       "score": 10,
+       "projected_points": 19.1,
+       "win_probability": 15.2
+      }
+     },
+     {
+      "rank": 8,
+      "name": "New York Jets at Miami Dolphins",
+      "detail": "Final: NYJ 31, MIA 34",
+      "kickoff": null,
+      "value": null,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/mia.png",
+      "url": "https://statz.ai/nfl/games/1027/jets-at-dolphins?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1027,
+      "home": {
+       "team": "Miami Dolphins",
+       "abbreviation": "MIA",
+       "slug": "miami-dolphins",
+       "score": 34,
+       "projected_points": 26.1,
+       "win_probability": 26.2
+      },
+      "away": {
+       "team": "New York Jets",
+       "abbreviation": "NYJ",
+       "slug": "new-york-jets",
+       "score": 31,
+       "projected_points": 22.6,
+       "win_probability": 73.8
+      }
+     },
+     {
+      "rank": 9,
+      "name": "Atlanta Falcons at Minnesota Vikings",
+      "detail": "Final: ATL 10, MIN 26",
+      "kickoff": null,
+      "value": null,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/min.png",
+      "url": "https://statz.ai/nfl/games/1028/falcons-at-vikings?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1028,
+      "home": {
+       "team": "Minnesota Vikings",
+       "abbreviation": "MIN",
+       "slug": "minnesota-vikings",
+       "score": 26,
+       "projected_points": 16.6,
+       "win_probability": 50.0
+      },
+      "away": {
+       "team": "Atlanta Falcons",
+       "abbreviation": "ATL",
+       "slug": "atlanta-falcons",
+       "score": 10,
+       "projected_points": 14.8,
+       "win_probability": 50.0
+      }
+     },
+     {
+      "rank": 10,
+      "name": "Baltimore Ravens at Houston Texans",
+      "detail": "Final: BAL 29, HOU 38",
+      "kickoff": null,
+      "value": null,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+      "url": "https://statz.ai/nfl/games/1029/ravens-at-texans?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1029,
+      "home": {
+       "team": "Houston Texans",
+       "abbreviation": "HOU",
+       "slug": "houston-texans",
+       "score": 38,
+       "projected_points": 27.8,
+       "win_probability": 70.0
+      },
+      "away": {
+       "team": "Baltimore Ravens",
+       "abbreviation": "BAL",
+       "slug": "baltimore-ravens",
+       "score": 29,
+       "projected_points": 28.3,
+       "win_probability": 30.0
+      }
+     },
+     {
+      "rank": 11,
+      "name": "Tennessee Titans at Jacksonville Jaguars",
+      "detail": "Final: TEN 29, JAX 13",
+      "kickoff": null,
+      "value": null,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/jax.png",
+      "url": "https://statz.ai/nfl/games/1030/titans-at-jaguars?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1030,
+      "home": {
+       "team": "Jacksonville Jaguars",
+       "abbreviation": "JAX",
+       "slug": "jacksonville-jaguars",
+       "score": 13,
+       "projected_points": 22.6,
+       "win_probability": 21.8
+      },
+      "away": {
+       "team": "Tennessee Titans",
+       "abbreviation": "TEN",
+       "slug": "tennessee-titans",
+       "score": 29,
+       "projected_points": 18.6,
+       "win_probability": 78.2
+      }
+     },
+     {
+      "rank": 12,
+      "name": "New England Patriots at Los Angeles Chargers",
+      "detail": "Final: NE 37, LAC 24",
+      "kickoff": null,
+      "value": null,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/lac.png",
+      "url": "https://statz.ai/nfl/games/1033/patriots-at-chargers?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1033,
+      "home": {
+       "team": "Los Angeles Chargers",
+       "abbreviation": "LAC",
+       "slug": "los-angeles-chargers",
+       "score": 24,
+       "projected_points": 22.3,
+       "win_probability": 84.2
+      },
+      "away": {
+       "team": "New England Patriots",
+       "abbreviation": "NE",
+       "slug": "new-england-patriots",
+       "score": 37,
+       "projected_points": 22.6,
+       "win_probability": 15.8
+      }
+     },
+     {
+      "rank": 13,
+      "name": "Washington Commanders at Arizona Cardinals",
+      "detail": "Final: WSH 4, ARI 34",
+      "kickoff": null,
+      "value": null,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/ari.png",
+      "url": "https://statz.ai/nfl/games/1031/commanders-at-cardinals?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1031,
+      "home": {
+       "team": "Arizona Cardinals",
+       "abbreviation": "ARI",
+       "slug": "arizona-cardinals",
+       "score": 34,
+       "projected_points": 21.9,
+       "win_probability": 50.0
+      },
+      "away": {
+       "team": "Washington Commanders",
+       "abbreviation": "WSH",
+       "slug": "washington-commanders",
+       "score": 4,
+       "projected_points": 19.7,
+       "win_probability": 50.0
+      }
+     },
+     {
+      "rank": 14,
+      "name": "Seattle Seahawks at San Francisco 49ers",
+      "detail": "Final: SEA 33, SF 12",
+      "kickoff": null,
+      "value": null,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/sf.png",
+      "url": "https://statz.ai/nfl/games/1032/seahawks-at-49ers?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1032,
+      "home": {
+       "team": "San Francisco 49ers",
+       "abbreviation": "SF",
+       "slug": "san-francisco-49ers",
+       "score": 12,
+       "projected_points": 15.2,
+       "win_probability": 56.6
+      },
+      "away": {
+       "team": "Seattle Seahawks",
+       "abbreviation": "SEA",
+       "slug": "seattle-seahawks",
+       "score": 33,
+       "projected_points": 15.9,
+       "win_probability": 43.4
+      }
+     },
+     {
+      "rank": 15,
+      "name": "Las Vegas Raiders at Cleveland Browns",
+      "detail": "Final: LV 5, CLE 4",
+      "kickoff": null,
+      "value": null,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/cle.png",
+      "url": "https://statz.ai/nfl/games/1025/raiders-at-browns?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1025,
+      "home": {
+       "team": "Cleveland Browns",
+       "abbreviation": "CLE",
+       "slug": "cleveland-browns",
+       "score": 4,
+       "projected_points": 24.2,
+       "win_probability": 41.2
+      },
+      "away": {
+       "team": "Las Vegas Raiders",
+       "abbreviation": "LV",
+       "slug": "las-vegas-raiders",
+       "score": 5,
+       "projected_points": 18.3,
+       "win_probability": 58.8
+      }
+     },
+     {
+      "rank": 16,
+      "name": "Carolina Panthers at Tampa Bay Buccaneers",
+      "detail": "Final: CAR 16, TB 32",
+      "kickoff": null,
+      "value": null,
+      "image": "https://a.espncdn.com/i/teamlogos/nfl/500/tb.png",
+      "url": "https://statz.ai/nfl/games/1034/panthers-at-buccaneers?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt",
+      "game_id": 1034,
+      "home": {
+       "team": "Tampa Bay Buccaneers",
+       "abbreviation": "TB",
+       "slug": "tampa-bay-buccaneers",
+       "score": 32,
+       "projected_points": 15.6,
+       "win_probability": 31.4
+      },
+      "away": {
+       "team": "Carolina Panthers",
+       "abbreviation": "CAR",
+       "slug": "carolina-panthers",
+       "score": 16,
+       "projected_points": 24.8,
+       "win_probability": 68.6
+      }
+     }
+    ]
+   }
+  ],
+  "link": {
+   "label": "See the schedule on Statz",
+   "url": "https://statz.ai/nfl/schedule?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+  },
+  "timezone": {
+   "zone": "America/New_York",
+   "label": "ET"
+  }
+ },
+ "content": [
+  {
+   "type": "text",
+   "text": "Synthetic fixture: text rendering omitted.",
+   "annotations": null,
+   "meta": null
+  }
+ ]
+}

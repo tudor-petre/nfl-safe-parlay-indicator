@@ -1,0 +1,327 @@
+{
+ "tool": "get_injuries",
+ "args": {
+  "team": "PIT"
+ },
+ "isError": false,
+ "structuredContent": {
+  "title": "NFL Injury Report - Pittsburgh Steelers",
+  "subtitle": "NFL · current designations",
+  "panels": [
+   {
+    "key": "game_week",
+    "title": "Game status",
+    "subtitle": "Out, doubtful and questionable for the next game",
+    "unit": "count",
+    "rows": [
+     {
+      "rank": 1,
+      "name": "Soren Yarrow",
+      "detail": "LB · Out · knee · Synthetic injury note.",
+      "value": null,
+      "chip": {
+       "text": "OUT",
+       "bg": "#B91C1C",
+       "fg": "#FFFFFF"
+      },
+      "image": "https://example.com/synthetic-headshots/soren-yarrow-148.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/soren-yarrow-148?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "soren-yarrow-148",
+      "status": "Out",
+      "body_part": "Knee",
+      "reported_at": "2026-12-05T02:13:00+00:00"
+     },
+     {
+      "rank": 2,
+      "name": "Fintan Hartigan",
+      "detail": "CB · Out · quadricep · Synthetic injury note.",
+      "value": null,
+      "chip": {
+       "text": "OUT",
+       "bg": "#B91C1C",
+       "fg": "#FFFFFF"
+      },
+      "image": "https://example.com/synthetic-headshots/fintan-hartigan-149.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/fintan-hartigan-149?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "fintan-hartigan-149",
+      "status": "Out",
+      "body_part": "Quadricep",
+      "reported_at": "2026-12-05T02:08:00+00:00"
+     },
+     {
+      "rank": 3,
+      "name": "Aldo Redfern",
+      "detail": "CB · Out ·  · Synthetic injury note.",
+      "value": null,
+      "chip": {
+       "text": "OUT",
+       "bg": "#B91C1C",
+       "fg": "#FFFFFF"
+      },
+      "image": "https://example.com/synthetic-headshots/aldo-redfern-150.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/aldo-redfern-150?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "aldo-redfern-150",
+      "status": "Out",
+      "body_part": null,
+      "reported_at": "2026-09-01T00:02:00+00:00"
+     },
+     {
+      "rank": 4,
+      "name": "Remy Jarrow",
+      "detail": "WR · Questionable · foot · Synthetic injury note.",
+      "value": null,
+      "chip": {
+       "text": "Q",
+       "bg": "#B45309",
+       "fg": "#FFFFFF"
+      },
+      "image": "https://example.com/synthetic-headshots/remy-jarrow-151.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/remy-jarrow-151?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "remy-jarrow-151",
+      "status": "Questionable",
+      "body_part": "Foot",
+      "reported_at": "2026-12-04T20:49:00+00:00"
+     },
+     {
+      "rank": 5,
+      "name": "Gideon Calloway",
+      "detail": "TE · Questionable · illness · Synthetic injury note.",
+      "value": null,
+      "chip": {
+       "text": "Q",
+       "bg": "#B45309",
+       "fg": "#FFFFFF"
+      },
+      "image": "https://example.com/synthetic-headshots/gideon-calloway-120.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/gideon-calloway-120?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "gideon-calloway-120",
+      "status": "Questionable",
+      "body_part": "Illness",
+      "reported_at": "2026-12-04T20:39:00+00:00"
+     }
+    ]
+   },
+   {
+    "key": "reserve",
+    "title": "Reserve lists",
+    "subtitle": "Injured reserve, PUP, NFI and other multi-week lists",
+    "unit": "count",
+    "rows": [
+     {
+      "rank": 1,
+      "name": "Pax Quarrie",
+      "detail": "S · Injured reserve · knee · Synthetic injury note.",
+      "value": null,
+      "chip": {
+       "text": "IR",
+       "bg": "#B91C1C",
+       "fg": "#FFFFFF"
+      },
+      "image": "https://example.com/synthetic-headshots/pax-quarrie-152.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/pax-quarrie-152?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "pax-quarrie-152",
+      "status": "Injured reserve",
+      "body_part": "Knee",
+      "reported_at": "2026-12-03T19:46:00+00:00"
+     },
+     {
+      "rank": 2,
+      "name": "Tobin Quimby",
+      "detail": "DT · Injured reserve · foot · Synthetic injury note.",
+      "value": null,
+      "chip": {
+       "text": "IR",
+       "bg": "#B91C1C",
+       "fg": "#FFFFFF"
+      },
+      "image": "https://example.com/synthetic-headshots/tobin-quimby-153.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/tobin-quimby-153?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "tobin-quimby-153",
+      "status": "Injured reserve",
+      "body_part": "Foot",
+      "reported_at": "2026-12-01T17:40:00+00:00"
+     },
+     {
+      "rank": 3,
+      "name": "Lazar Rowntree",
+      "detail": "G · IR, designated to return · knee · Synthetic injury note.",
+      "value": null,
+      "chip": {
+       "text": "IR-R",
+       "bg": "#B91C1C",
+       "fg": "#FFFFFF"
+      },
+      "image": "https://example.com/synthetic-headshots/lazar-rowntree-154.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/lazar-rowntree-154?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "lazar-rowntree-154",
+      "status": "IR, designated to return",
+      "body_part": "Knee",
+      "reported_at": "2026-11-27T01:50:00+00:00"
+     },
+     {
+      "rank": 4,
+      "name": "Orrin Larkin",
+      "detail": "WR · Injured reserve · calf · Synthetic injury note.",
+      "value": null,
+      "chip": {
+       "text": "IR",
+       "bg": "#B91C1C",
+       "fg": "#FFFFFF"
+      },
+      "image": "https://example.com/synthetic-headshots/orrin-larkin-125.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/orrin-larkin-125?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "orrin-larkin-125",
+      "status": "Injured reserve",
+      "body_part": "Calf",
+      "reported_at": "2026-11-26T22:43:00+00:00"
+     },
+     {
+      "rank": 5,
+      "name": "Linus Orwell",
+      "detail": "G · Injured reserve · ankle · Synthetic injury note.",
+      "value": null,
+      "chip": {
+       "text": "IR",
+       "bg": "#B91C1C",
+       "fg": "#FFFFFF"
+      },
+      "image": "https://example.com/synthetic-headshots/linus-orwell-155.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/linus-orwell-155?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "linus-orwell-155",
+      "status": "Injured reserve",
+      "body_part": "Ankle",
+      "reported_at": "2026-11-19T01:44:00+00:00"
+     },
+     {
+      "rank": 6,
+      "name": "Soren Orwell",
+      "detail": "DT · Injured reserve · triceps · Synthetic injury note.",
+      "value": null,
+      "chip": {
+       "text": "IR",
+       "bg": "#B91C1C",
+       "fg": "#FFFFFF"
+      },
+      "image": "https://example.com/synthetic-headshots/soren-orwell-156.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/soren-orwell-156?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "soren-orwell-156",
+      "status": "Injured reserve",
+      "body_part": "Triceps",
+      "reported_at": "2026-10-23T00:28:00+00:00"
+     },
+     {
+      "rank": 7,
+      "name": "Xan Ashgrove",
+      "detail": "OT · IR, designated to return · undisclosed · Synthetic injury note.",
+      "value": null,
+      "chip": {
+       "text": "IR-R",
+       "bg": "#B91C1C",
+       "fg": "#FFFFFF"
+      },
+      "image": "https://example.com/synthetic-headshots/xan-ashgrove-157.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/xan-ashgrove-157?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "xan-ashgrove-157",
+      "status": "IR, designated to return",
+      "body_part": "Undisclosed",
+      "reported_at": "2026-09-01T00:04:00+00:00"
+     },
+     {
+      "rank": 8,
+      "name": "Ivo Larkin",
+      "detail": "WR · Injured reserve ·  · Synthetic injury note.",
+      "value": null,
+      "chip": {
+       "text": "IR",
+       "bg": "#B91C1C",
+       "fg": "#FFFFFF"
+      },
+      "image": "https://example.com/synthetic-headshots/ivo-larkin-158.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/ivo-larkin-158?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "ivo-larkin-158",
+      "status": "Injured reserve",
+      "body_part": null,
+      "reported_at": "2026-08-19T12:07:00+00:00"
+     },
+     {
+      "rank": 9,
+      "name": "Zev Ashgrove",
+      "detail": "DT · Injured reserve ·  · Synthetic injury note.",
+      "value": null,
+      "chip": {
+       "text": "IR",
+       "bg": "#B91C1C",
+       "fg": "#FFFFFF"
+      },
+      "image": "https://example.com/synthetic-headshots/zev-ashgrove-159.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/zev-ashgrove-159?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "zev-ashgrove-159",
+      "status": "Injured reserve",
+      "body_part": null,
+      "reported_at": "2026-08-19T12:07:00+00:00"
+     },
+     {
+      "rank": 10,
+      "name": "Pax Yarrow",
+      "detail": "CB · Injured reserve · undisclosed · Synthetic injury note.",
+      "value": null,
+      "chip": {
+       "text": "IR",
+       "bg": "#B91C1C",
+       "fg": "#FFFFFF"
+      },
+      "image": "https://example.com/synthetic-headshots/pax-yarrow-160.png",
+      "round": true,
+      "badge": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+      "url": "https://statz.ai/nfl/players/pax-yarrow-160?utm_source=claude&utm_medium=app&utm_campaign=statz-claude",
+      "slug": "pax-yarrow-160",
+      "status": "Injured reserve",
+      "body_part": "Undisclosed",
+      "reported_at": "2026-05-06T03:09:00+00:00"
+     }
+    ]
+   }
+  ],
+  "link": {
+   "label": "See the full injury report on Statz",
+   "url": "https://statz.ai/nfl/teams/pittsburgh-steelers/injuries?utm_source=chatgpt&utm_medium=app&utm_campaign=statz-chatgpt"
+  },
+  "image": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png"
+ },
+ "content": [
+  {
+   "type": "text",
+   "text": "Synthetic fixture: text rendering omitted.",
+   "annotations": null,
+   "meta": null
+  }
+ ]
+}

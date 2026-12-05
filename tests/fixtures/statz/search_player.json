@@ -1,0 +1,35 @@
+{
+ "tool": "search",
+ "args": {
+  "query": "Pike"
+ },
+ "isError": false,
+ "structuredContent": {
+  "query": "Pike",
+  "teams": [],
+  "players": [
+   {
+    "name": "Rowan Pike",
+    "slug": "rowan-pike-102",
+    "position": "QB",
+    "team": "HOU",
+    "url": "https://statz.ai/nfl/players/rowan-pike-102?utm_source=claude&utm_medium=app&utm_campaign=statz-claude"
+   },
+   {
+    "name": "Tavi Quarrie",
+    "slug": "tavi-quarrie-163",
+    "position": "UNK",
+    "team": "BUF",
+    "url": "https://statz.ai/nfl/players/tavi-quarrie-163?utm_source=claude&utm_medium=app&utm_campaign=statz-claude"
+   }
+  ]
+ },
+ "content": [
+  {
+   "type": "text",
+   "text": "Synthetic fixture: text rendering omitted.",
+   "annotations": null,
+   "meta": null
+  }
+ ]
+}
