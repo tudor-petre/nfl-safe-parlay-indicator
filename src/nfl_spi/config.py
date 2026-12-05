@@ -52,3 +52,14 @@ TD_STATS = ("PASS TD", "ANY TD")
 # hide if projection < line + this: yards +10, TDs 0 (a projection of 2+ TDs is rare), other counts +1
 PROJECTION_MARGIN = {s: 10.0 if s in YARD_STATS else 0.0 if s in TD_STATS else 1.0 for s in STATS}
 INJURY_HIDE = ("Questionable", "Doubtful", "Out", "Reserve")  # "Reserve" = any reserve list (IR, PUP, NFI)
+
+# --- board ---
+STAT_GROUPS = {  # the board's pill toggle (SPEC.md "UI"): All / PASS / RUSH / REC / TD
+    "PASS": ("PASS YDS", "PASS TD", "COMP", "ATT", "INT"),
+    "RUSH": ("RUSH YDS", "CAR", "SCRIM YDS"),
+    "REC": ("REC YDS", "REC"),
+    "TD": ("ANY TD",),
+}
+DAYS = ("Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed")  # day filter, by New York kickoff date
+PRICING_DEADLINE = 120.0  # seconds per pricing run (~one book per 2 s); legs not reached keep the event price
+PRICING_ABANDON = 4.0     # stop pricing a refresh nobody has polled for this long (the UI polls every ~1.5 s)

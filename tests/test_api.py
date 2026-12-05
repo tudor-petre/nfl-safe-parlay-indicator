@@ -1,0 +1,95 @@
+"""The JSON API, offline: Polymarket and Statz answered from fixtures (tests/conftest.py)."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+import api
+import nfl_spi.board as bd
+from tests.conftest import BEFORE, HOU_PIT
+
+
+@pytest.fixture
+def client(fake_sources, monkeypatch):
+    monkeypatch.setattr(api, "build_board", lambda week: bd.build_board(week, background=False, now=BEFORE))
+    api._boards.clear()
+    return TestClient(api.app)
+
+
+def new(client):
+    r = client.post("/api/boards", json={})
+    assert r.status_code == 200
+    return r.json()
+
+
+def legs(client, board, **params):
+    r = client.get(f"/api/boards/{board['id']}/legs", params=params)
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_summary_lists_the_weeks_games_with_load_status(client):
+    s = new(client)
+    assert (s["week"], s["done"], s["sources"], s["matched"]) == (13, True, {"Polymarket": None, "Statz": None}, 12)
+    games = {(g["away"]["abbr"], g["home"]["abbr"]): g for g in s["games"]}
+    assert games[("HOU", "PIT")]["status"] == "loaded" and games[("HOU", "PIT")]["props"] == 12
+    assert games[("WSH", "TEN")]["status"] == "loaded" and games[("WSH", "TEN")]["slug"] == "nfl-was-ten-2026-12-06"
+    assert games[("KC", "LAR")]["status"] == "final"
+    assert "grid PIT rushing_yards" in s["statz_errors"]
+
+
+def test_legs_pass_the_defaults_and_get_book_prices(client, fake_sources):
+    out = legs(client, new(client))
+    got = [(l["player"], l["stat"], l["line"]) for l in out["legs"]]
+    # every book fills at 0.82, so REC YDS (p_adj .905) leads; PASS YDS and PASS TD tie at p_adj .880
+    assert got[0] == ("Ezra Hale", "REC YDS", 4)
+    assert set(got[1:]) == {("Rowan Pike", "PASS YDS", 125), ("Rowan Pike", "PASS TD", 1)}
+    edges = [l["edge_adj"] for l in out["legs"]]
+    assert edges == sorted(edges, reverse=True)
+    assert {l["price_source"] for l in out["legs"]} == {"book"}  # every filtered leg's book was read
+    assert sorted(fake_sources) == sorted(l["market_slug"] for l in out["legs"])  # and only those books
+    assert out["pricing"] == {"done": 3, "total": 3, "pending": 0} and out["loading"] is False
+
+
+def test_every_leg_carries_its_injury_status_whatever_the_filter(client):
+    b = new(client)
+    for params in ({}, {"hide": "injury"}):
+        assert all(l["injury"] == "Healthy" for l in legs(client, b, **params)["legs"])
+
+
+def test_featured_is_a_book_confirmed_positive_edge_leg(client):
+    out = legs(client, new(client))
+    f = out["featured"]
+    assert f["price_source"] == "book" and f["edge_adj"] > 0 and f["injury"] != "Out"
+    assert f["market_slug"] == out["legs"][0]["market_slug"]
+
+
+def test_pill_day_and_game_selection(client):
+    b = new(client)
+    assert [l["stat"] for l in legs(client, b, group="REC")["legs"]] == ["REC YDS"]
+    assert {l["stat"] for l in legs(client, b, group="PASS")["legs"]} == {"PASS YDS", "PASS TD"}
+    assert len(legs(client, b, days="Mon")["legs"]) == 0
+    assert len(legs(client, b, game=HOU_PIT)["legs"]) == 3 and legs(client, b, game="nfl-gb-no-2026-12-06")["legs"] == []
+
+
+@pytest.mark.parametrize("params", [{"group": "XYZ"}, {"stats": "FOO"}, {"hide": "minutes"}, {"tier": "nope"},
+                                    {"rank_by": "ask"}, {"days": "Funday"}])
+def test_bad_params_are_rejected(client, params):
+    b = new(client)
+    assert client.get(f"/api/boards/{b['id']}/legs", params=params).status_code == 422
+
+
+def test_opened_leg_is_priced_from_its_book_even_if_filtered_out(client, fake_sources):
+    b = new(client)
+    scored = bd.build_board(background=False, now=BEFORE).score()
+    slug = scored[(scored.stat == "REC") & (scored.line == 1)].market_slug.iloc[0]  # ask 0.99: fails max price
+    d = client.get(f"/api/boards/{b['id']}/legs/{slug}").json()
+    assert slug in fake_sources and d["leg"]["price_source"] == "book"
+    assert d["depth"]["asks"][0] == [0.82, 25.0] and d["depth_error"] is None
+    assert len(d["games"]) == d["leg"]["games"] == 11 and all(g["hit"] for g in d["games"])
+    assert "or more" in d["rules_text"]
+
+
+def test_unknown_board_and_leg(client):
+    assert client.get("/api/boards/nope").status_code == 404
+    b = new(client)
+    assert client.get(f"/api/boards/{b['id']}/legs/no-such-market").status_code == 404

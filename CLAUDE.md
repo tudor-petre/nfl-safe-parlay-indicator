@@ -35,8 +35,8 @@ filter/rank/render.**
 
 - **Props:** public Polymarket US market-data API (no key), one event call per game for the chosen
   NFL week; keep only the in-scope `sportsMarketType`s.
-- **Pricing (Tudor's decision, to build in step 6 and write into SPEC.md then).** The gateway
-  allows only about one call per 2 s, so:
+- **Pricing (Tudor's decision, built in step 6, SPEC.md "Pipeline").** The gateway allows only
+  about one call per 2 s, so:
   - rank legs on the event's `bestAskQuote` (no `/book` needed to rank);
   - fetch `/book` only for legs that pass the filters (strongest first) and for the leg the user
     opens; `/book` is the source of truth for fills;

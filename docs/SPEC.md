@@ -83,8 +83,16 @@ rules text, and docs.polymarket.us/faqs/sports-faqs.
    A game with no market of a stat (e.g. no SCRIM YDS) simply has no legs for it.
    Normalize each to a `Prop`: `player_name, team (from the market side's team), opponent, game_id,
    kickoff, stat, line (value needed, e.g. 20 for "20+"), yes_best_ask, yes_best_bid, spread,
-   market_url, rules_text, dnp_rule`. Order books (`/book`) only for legs that pass the filters,
-   as in the NBA spec (one at a time, best legs first, 5 s timeout, 3 retries, 60 s run cap).
+   market_url, rules_text, dnp_rule`.
+   **Progressive load (Tudor's decision, step 6):** a refresh returns at once and loads the week's
+   games one at a time in kickoff order; each game joins the board as soon as its props, grids and
+   matches are in, and the Games card shows each game as queued / loading / loaded / error.
+   **Pricing (Tudor's decision, step 6):** legs are ranked at the event's best ask (`bestAskQuote`),
+   so no `/book` is needed to rank. `/book` is read only for legs that pass the filters (strongest
+   first, in the background: one at a time, 5 s timeout, 3 retries, 120 s run cap) and for the leg the
+   user opens. Once a leg's book is read it is re-priced at its fill for the stake and re-ranked on
+   that; every leg is marked **book** (fill from the order book) or **event** (event best ask, book not
+   read yet or failed). Live, week 13: first legs after ~6 s, 13 games in ~55 s, 76 books in ~3.5 min.
    **Gateway calls are spaced out:** at least `GATEWAY_MIN_INTERVAL` (config, default 2.0 s, the
    measured safe pace) between any two gateway requests, `/book` and event calls alike, since they
    share one limit. On a 429 every caller still pauses for its `Retry-After` (capped at 10 s), as in
@@ -151,9 +159,12 @@ For SCRIM YDS a game is played if either grid has a value; blanks count as 0 in 
 With n ≤ 15 the prior weighs about as much as the data, which is intended here. Examples:
 8/8 → 0.889; 12/12 → 0.909; 13/15 → (13 + 8)/25 = 0.84.
 
-**Stake fill, fee, cost, edge, featured leg:** exactly as the NBA spec (stake $20, walk the `/book`
-asks, θ·p·(1−p) fee with θ from `config.py`, default 0.11; edge = p − (fill + fee); thin / price
-unverified handling; Featured = best non-Out, verified, positive-edge leg).
+**Stake fill, fee, cost, edge, featured leg:** as the NBA spec (stake $20, walk the `/book` asks,
+θ·p·(1−p) fee with θ from `config.py`, default 0.11; edge = p − (fill + fee); thin handling), except
+that a leg whose book isn't read yet (or failed) is priced at the event's best ask and marked
+**event**, ranked with the rest, instead of "price unverified" ranked last. A book with no asks leaves
+the leg unpriced, ranked last. Featured = best non-Out, **book**-priced, positive-edge leg, picked once
+every game has loaded and no queued book is left.
 
 **Streak comfort:** as NBA (`min_margin`, `avg_margin`, `std`, `near_misses`, `comfort_score`).
 Near-miss tolerance per stat in config: yards stats ≤ 5 yds (pass yds ≤ 10), counts ≤ 1, TDs 0.
@@ -220,12 +231,14 @@ Same layout as the NBA app, plain functional styling until Tudor directs the loo
   win %); clicking a game filters the board.
 - Right: tabs **Board / Results / Skipped**. Board pill toggle **All / PASS / RUSH / REC / TD**,
   collapsible Filters panel ("Advanced": k, m, near-miss tolerances, fee tier), ranked table: rank,
-  player + team (team vs opp, kickoff), leg, best ask, fill (* = thin), fee, edge (adj) badge, edge
+  player + team (team vs opp, kickoff), leg, best ask, fill (* = thin) marked **book** or **event**,
+  fee, edge (adj) badge, edge
   (raw), streak ("9 (6 this yr)"), last 10 games as hit/miss squares (season break marked), hits/games,
   comfort, usage, injury, flags. Out rows greyed at the bottom.
 - Row click → leg detail (as NBA): price block, order depth, stat-minus-line chart per game, every
   number, his game-by-game for the prop's stat with usage sub-values, market rules.
-- Data loads on page open, loading state while fetching, per-player errors don't break the page.
+- Data loads on page open and fills in game by game (progress shown), books price in the background
+  (progress shown); per-player and per-game errors don't break the page.
 
 ## Pick log (v1.1)
 As the NBA spec (`data/picks.csv`, gitignored; same fields; no double logging), with NFL settlement:
