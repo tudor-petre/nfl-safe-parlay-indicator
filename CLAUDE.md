@@ -14,11 +14,17 @@ log, UI layout) works exactly as in the NBA app. Copy its patterns rather than r
 notably `src/spi/sources/statz.py` (MCP client; works for NFL with only the URL changed) and the 429
 `Retry-After` handling in `src/spi/sources/polymarket.py`.
 
-## Planned stack and commands
+## Stack and commands
 
-FastAPI `api.py` + React/Vite/Tailwind frontend, `uv` for Python, pytest. Until the project is
-scaffolded, expect commands of the form `uv run pytest`, `uv run pytest path::test_name`, and
-`npm run dev` / `npm run build` in the frontend; update this section once they exist.
+Python package `src/nfl_spi/` (sources in `src/nfl_spi/sources/`), FastAPI `api.py` (serves JSON +
+the built `web/dist`), React/Vite/TypeScript/Tailwind frontend in `web/`, plain styling.
+
+- `uv run python api.py`: builds `web/` if its sources changed, serves http://localhost:8000
+  (`--no-build` skips the build)
+- `uv run pytest` / `uv run pytest tests/test_smoke.py::test_health`
+- `cd web && npm run dev` (proxies `/api` to :8000), `npm run build`, `npm run lint`
+- `nfl-backtest/` (gitignored, local only): qualifying-rule backtest on nflverse data,
+  `cd nfl-backtest && uv run python backtest.py ladders.json`
 
 ## Architecture (from the spec)
 
