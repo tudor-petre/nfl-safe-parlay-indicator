@@ -4,9 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## State of the repo
 
-Spec approved, no code yet. `docs/SPEC.md` and `docs/DATA_SOURCES.md` (verified API facts) are the
-source of truth. Don't start building until the spec is approved, and
-don't silently change a rule the spec marks as a decision for Tudor (e.g. the qualifying rule).
+Spec approved; v1 is being built in steps (0 skeleton, 1 Polymarket source, 2 Statz source,
+3 matching, 4 analytics, 5 filters, 6 board + API, 7 UI, 8 pick log), one commit per step, stopping
+after each for Tudor's review. `docs/SPEC.md` and `docs/DATA_SOURCES.md` (verified API facts) are the
+source of truth. Don't silently change a rule the spec marks as a decision for Tudor (e.g. the
+qualifying rule, kept at 8/4 after a backtest).
 
 This is the NFL sibling of the **NBA Safe Parlay Indicator** at `~/Developer/safe-parlay-indicator`
 (package `src/spi/`): anything the spec doesn't change (fill walk, fee, edge, `p_adj`, flags, pick
@@ -32,17 +34,25 @@ Each refresh: **Polymarket US props → match to Statz players → Statz game hi
 filter/rank/render.**
 
 - **Props:** public Polymarket US market-data API (no key), one event call per game for the chosen
-  NFL week; keep only the in-scope `sportsMarketType`s. `/book` is fetched only for legs that pass
-  the filters and is the source of truth for fills.
+  NFL week; keep only the in-scope `sportsMarketType`s.
+- **Pricing (Tudor's decision, to build in step 6 and write into SPEC.md then).** The gateway
+  allows only about one call per 2 s, so:
+  - rank legs on the event's `bestAskQuote` (no `/book` needed to rank);
+  - fetch `/book` only for legs that pass the filters (strongest first) and for the leg the user
+    opens; `/book` is the source of truth for fills;
+  - load games **progressively**: the board shows each game as its event call returns;
+  - the UI marks each leg's fill as **book-confirmed** or **event price**.
 - **Stats:** Statz NFL has no per-player game log. History comes from
   `get_team_game_by_game(team, stat, last=15)`, cached on disk keyed by (team, stat, team's last
   game id). Injuries are fetched every refresh, never cached.
-- **All Statz access lives in `sources/statz_nfl.py`**, so the fallback (`nflreadpy`) touches one file.
+- **All Statz access lives in `src/nfl_spi/sources/statz_nfl.py`**, so the fallback (`nflreadpy`)
+  touches one file. Projections come from `get_player_projections(team)` (includes COMP / ATT).
 - The **app** talks to Statz as its own MCP client at `https://statz.ai/nfl/mcp` (no key;
   `https://statz.ai/mcp` is the *soccer* server). The claude.ai Statz NFL connector only serves
   Claude in a session and is not a data path for the app.
-- Every Polymarket gateway call (events and `/book`) is spaced by `GATEWAY_MIN_INTERVAL`, because
-  they share one rate limit.
+- Every Polymarket gateway call (events and `/book`) is spaced by `GATEWAY_MIN_INTERVAL` (2.0 s,
+  measured), because they share one rate limit.
+- Team codes: Statz uses ESPN abbreviations; Polymarket's match them uppercased except `WAS` → `WSH`.
 - Tunable thresholds, the stat list and per-stat near-miss tolerances live in `config.py`.
 
 ## Data facts that drive the logic

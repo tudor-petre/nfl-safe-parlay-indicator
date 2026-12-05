@@ -102,3 +102,18 @@ class Projection(BaseModel):
     slug: str
     team: str
     values: dict[str, float]  # keyed by our stat labels (config.STATS)
+
+
+# --- matching ---
+
+
+class Match(BaseModel):
+    prop: Prop
+    player: StatzPlayer  # team = the Statz roster or search result he was found on
+    method: str  # how the name matched: "exact", "alias", "first-name prefix", "other team", "search"
+    team_mismatch: bool
+
+
+class Unmatched(BaseModel):
+    prop: Prop
+    reason: str
