@@ -68,8 +68,9 @@ rules text, and docs.polymarket.us/faqs/sports-faqs.
   used as a price. `/book` stays the source of truth for fills.
 - `outcomePrices` is a JSON-encoded string (parse twice). Event slugs use the ET game date
   (`nfl-dal-sea-2026-12-07` kicks off 01:15 UTC on Dec 8).
-- **Gateway rate limit** (shared by all endpoints): 429 after ~6–11 calls in 2–3 s, `Retry-After: 10`
-  (NBA measurement).
+- **Gateway rate limit** (shared by all endpoints): measured 2026-12-05, about **one call per 2 s
+  sustained**. With 1 s gaps the 6th call got a 429 even after a minute's rest; with 2 s gaps 15 of
+  15 succeeded. A 429 carries `Retry-After: 10`.
 
 ## Pipeline (each refresh)
 1. **Props.** Fetch open NFL events from Polymarket US (public market-data API, no key) for one
@@ -84,10 +85,10 @@ rules text, and docs.polymarket.us/faqs/sports-faqs.
    kickoff, stat, line (value needed, e.g. 20 for "20+"), yes_best_ask, yes_best_bid, spread,
    market_url, rules_text, dnp_rule`. Order books (`/book`) only for legs that pass the filters,
    as in the NBA spec (one at a time, best legs first, 5 s timeout, 3 retries, 60 s run cap).
-   **Gateway calls are spaced out:** at least `GATEWAY_MIN_INTERVAL` (config, default 0.35 s, about
-   8 calls per 3 s) between any two gateway requests, `/book` and event calls alike, since they share
-   one limit. On a 429 every caller still pauses for its `Retry-After` (capped at 10 s), as in the NBA
-   app. A week of ~15 games plus ~40 books is then about 20 s of pricing without hitting a 429.
+   **Gateway calls are spaced out:** at least `GATEWAY_MIN_INTERVAL` (config, default 2.0 s, the
+   measured safe pace) between any two gateway requests, `/book` and event calls alike, since they
+   share one limit. On a 429 every caller still pauses for its `Retry-After` (capped at 10 s), as in
+   the NBA app. At that pace a week of ~15 games takes ~30 s of event calls, and each book ~2 s.
 2. **Match** each prop to a Statz player row by name + team (handle "Jr.", initials like "C.J.",
    "DK"). Unmatched props go to a collapsible "Unmatched" section. Statz's team grid hides players
    with fewer than 5 games for that team, so a rookie or newly signed player shows as

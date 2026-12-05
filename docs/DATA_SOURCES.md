@@ -67,12 +67,20 @@ Cheaper path for the pick log: one event call for a finished game gives `status`
 for every market in it, instead of one settlement call per pick.
 
 ### Rate limits
-The limit is shared by every gateway endpoint. Here `/book` returned **429 after ~6 calls in about
-2 seconds**, coming right after several event calls. The NBA measurement (2026-12-04) was ~11 calls
-in a ~3 s burst, then `429` with `Retry-After: 10`.
+The limit is shared by every gateway endpoint. Measured on repeated `/book` calls (2026-12-05):
+
+| Gap between calls | Result |
+|---|---|
+| 0.35 s | 429 after ~16 calls (list + 3 events + books) |
+| 1.0 s, after a 60 s rest | 429 on the 6th call |
+| 1.5 s | 429 on the 9th call |
+| 2.0 s | 15 of 15 succeeded |
+
+So the sustained limit is about one call per 2 s, slower than the NBA measurement (2026-12-04:
+~11 calls in a ~3 s burst). A 429 carries `Retry-After: 10`.
 
 How the app handles it (SPEC.md, Pipeline step 1):
-- **Proactive spacing:** at least `GATEWAY_MIN_INTERVAL` (default 0.35 s) between any two gateway
+- **Proactive spacing:** at least `GATEWAY_MIN_INTERVAL` (default 2.0 s) between any two gateway
   requests, event and `/book` calls alike.
 - **On a 429:** one shared pause for `Retry-After` (capped at 10 s), as in the NBA app's
   `src/spi/sources/polymarket.py`.

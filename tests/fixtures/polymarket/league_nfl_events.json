@@ -1,0 +1,1711 @@
+{
+ "type": "sport",
+ "typeTitle": "Games",
+ "section": "general",
+ "sectionTitle": "Sport",
+ "events": [
+  {
+   "id": "299418",
+   "chatChannel": {
+    "id": "nfl-was-ten-2026-12-06",
+    "type": "CHAT_CHANNEL_TYPE_MESSAGING",
+    "chatMemberCount": 19228
+   },
+   "ticker": "nfl-was-ten-2026-12-06",
+   "slug": "nfl-was-ten-2026-12-06",
+   "title": "WAS Commanders vs. TEN Titans",
+   "description": "WAS Commanders vs. TEN Titans",
+   "startDate": "2026-12-06T18:00:00Z",
+   "endDate": "2026-12-07T04:59:00Z",
+   "active": true,
+   "closed": false,
+   "archived": false,
+   "category": "sports",
+   "createdAt": "2026-11-22T07:00:10Z",
+   "updatedAt": "2026-12-05T23:11:57Z",
+   "startTime": "2026-12-06T18:00:00Z",
+   "seriesSlug": "nfl-2025",
+   "period": "NS",
+   "markets": [
+    {
+     "id": "2798887",
+     "question": "Who will win in the upcoming football event Washington Commanders vs Tennessee Titans scheduled for December 6, 2026 at 6:00 PM UTC?",
+     "slug": "aec-nfl-was-ten-2026-12-06",
+     "endDate": "2026-12-20T23:00:00Z",
+     "category": "sports",
+     "startDate": "2026-11-22T07:00:10Z",
+     "description": "This market will settle to the winner of the Washington Commanders vs Tennessee Titans professional football game scheduled for December 6, 2026 at 1:00PM ET (as of the listing of the event's first instrument). Overtime is included if played. If the game ends in a tie, the market will settle to $0.50. If the game is delayed, postponed, suspended or otherwise rescheduled to a date and time not within 48 hours of the originally scheduled date and time, the market will settle to the last fair market price. Outcome sourced from the relevant governing body.",
+     "active": true,
+     "marketType": "moneyline",
+     "closed": false,
+     "createdAt": "2026-11-22T07:00:10Z",
+     "updatedAt": "2026-12-05T23:08:50Z",
+     "archived": false,
+     "orderPriceMinTickSize": 0.0025,
+     "gameStartTime": "2026-12-06T18:00:00Z",
+     "manualActivation": false,
+     "sportsMarketType": "football_team_full_game_winner",
+     "marketSides": [
+      {
+       "id": "5597154",
+       "marketSideType": "MARKET_SIDE_TYPE_INSTRUMENT",
+       "identifier": "aec-nfl-was-ten-2026-12-06",
+       "createdAt": "2026-11-22T07:00:10Z",
+       "updatedAt": "2026-11-22T07:00:10Z",
+       "description": "Commanders",
+       "price": "0.6550",
+       "marketId": 2798887,
+       "long": true,
+       "teamId": 79,
+       "team": {
+        "id": 79,
+        "name": "Washington Commanders",
+        "abbreviation": "was",
+        "league": "nfl",
+        "record": "5-5-1",
+        "logo": "https://polymarket-upload.s3.us-east-2.amazonaws.com/NFL+Team+Logos/WSH.png",
+        "alias": "Commanders",
+        "safeName": "WAS Commanders",
+        "homeIcon": "https://static.polymarket.us/images/teams/nfl-was/WAS_home.png",
+        "awayIcon": "https://static.polymarket.us/images/teams/nfl-was/WAS_away.png",
+        "colorPrimary": "#5A1414",
+        "providerId": 35,
+        "ordering": "away",
+        "longIcon": "https://static.polymarket.us/images/teams/nfl-was/WAS_home.png",
+        "shortIcon": "https://static.polymarket.us/images/teams/nfl-was/WAS_away.png",
+        "displayAbbreviation": "WAS",
+        "conference": "",
+        "providerIds": [
+         {
+          "provider": "PROVIDER_SPORTSDATAIO",
+          "providerId": "35"
+         },
+         {
+          "provider": "PROVIDER_SPORTRADAR",
+          "providerId": "22052ff7-c065-42ee-bc8f-c4691c50e624"
+         },
+         {
+          "provider": "PROVIDER_OPTICODDS",
+          "providerId": "C921828AB706"
+         }
+        ],
+        "longIconDark": "https://static.polymarket.us/images/teams/nfl-was/WAS_home.png",
+        "shortIconDark": "https://static.polymarket.us/images/teams/nfl-was/WAS_away.png",
+        "color": {
+         "light": "#5A1414",
+         "dark": "#934A44"
+        },
+        "imageDisplayType": "IMAGE_DISPLAY_TYPE_LOGO"
+       },
+       "quote": {
+        "value": "0.6575",
+        "currency": "USD"
+       },
+       "tradable": true
+      },
+      {
+       "id": "5597155",
+       "marketSideType": "MARKET_SIDE_TYPE_INSTRUMENT",
+       "identifier": "aec-nfl-was-ten-2026-12-06",
+       "createdAt": "2026-11-22T07:00:10Z",
+       "updatedAt": "2026-11-22T07:00:10Z",
+       "description": "Titans",
+       "price": "0.6575",
+       "marketId": 2798887,
+       "long": false,
+       "teamId": 78,
+       "team": {
+        "id": 78,
+        "name": "Tennessee Titans",
+        "abbreviation": "ten",
+        "league": "nfl",
+        "record": "1-10",
+        "logo": "https://polymarket-upload.s3.us-east-2.amazonaws.com/NFL+Team+Logos/TEN.png",
+        "alias": "Titans",
+        "safeName": "TEN Titans",
+        "homeIcon": "https://static.polymarket.us/images/teams/nfl-ten/TEN_home.png",
+        "awayIcon": "https://static.polymarket.us/images/teams/nfl-ten/TEN_away.png",
+        "colorPrimary": "#4B92DB",
+        "providerId": 34,
+        "ordering": "home",
+        "longIcon": "https://static.polymarket.us/images/teams/nfl-ten/TEN_home.png",
+        "shortIcon": "https://static.polymarket.us/images/teams/nfl-ten/TEN_away.png",
+        "displayAbbreviation": "TEN",
+        "conference": "",
+        "providerIds": [
+         {
+          "provider": "PROVIDER_SPORTSDATAIO",
+          "providerId": "34"
+         },
+         {
+          "provider": "PROVIDER_SPORTRADAR",
+          "providerId": "d26a1ca5-722d-4274-8f97-c92e49c96315"
+         },
+         {
+          "provider": "PROVIDER_OPTICODDS",
+          "providerId": "24988863B4CB"
+         }
+        ],
+        "longIconDark": "https://static.polymarket.us/images/teams/nfl-ten/TEN_home.png",
+        "shortIconDark": "https://static.polymarket.us/images/teams/nfl-ten/TEN_away.png",
+        "color": {
+         "light": "#4B92DB",
+         "dark": "#4B92DB"
+        },
+        "imageDisplayType": "IMAGE_DISPLAY_TYPE_LOGO"
+       },
+       "quote": {
+        "value": "0.345",
+        "currency": "USD"
+       },
+       "tradable": true
+      }
+     ],
+     "outcomes": "[\"Commanders\",\"Titans\"]",
+     "outcomePrices": "[\"0.6550\",\"0.6575\"]",
+     "ep3Status": "OPEN",
+     "status": "MARKET_STATUS_OPEN",
+     "assetPriceTerms": null,
+     "sportsMarketTypeV2": "SPORTS_MARKET_TYPE_MONEYLINE",
+     "hidden": false,
+     "tags": [],
+     "title": "WAS Commanders vs TEN Titans",
+     "feeCoefficient": 0.11,
+     "bestBidQuote": {
+      "value": "0.6550",
+      "currency": "USD"
+     },
+     "bestAskQuote": {
+      "value": "0.6575",
+      "currency": "USD"
+     },
+     "titleShort": "WAS vs TEN",
+     "ep3SyncedAt": "2026-11-22T07:00:10Z",
+     "minimumTradeQty": 0.01,
+     "comboEnabled": true,
+     "politics": null,
+     "eventSubcategory": "FOOTBALL",
+     "singlesRfqConfig": {
+      "enabled": true,
+      "midpointDeviation": 0.2,
+      "minOrderValueUsd": 500,
+      "maxQuoteAgeSeconds": 30,
+      "quoteWindows": [
+       {
+        "windowMs": "400"
+       }
+      ],
+      "ruleName": "singles-rfq-half-markets",
+      "version": "singles-half-markets-v3"
+     },
+     "contractTermsUrl": "https://www.polymarketexchange.com/files/product-terms/AEC.pdf"
+    }
+   ],
+   "gameId": 19641,
+   "sportradarGameId": "1749cd99-a247-4185-a1ef-f540928a17dc",
+   "participants": [],
+   "hidden": false,
+   "tags": [
+    {
+     "id": "1",
+     "label": "NFL",
+     "slug": "nfl",
+     "createdAt": "2025-09-25T16:13:27Z",
+     "updatedAt": "2026-12-05T23:12:12Z",
+     "league": {
+      "id": 1,
+      "name": "NFL",
+      "sportId": 3,
+      "tagId": 1,
+      "image": "https://static.polymarket.us/images/new-category-icons/Icon-Rugby.png",
+      "resolution": "https://www.nfl.com/",
+      "ordering": "away",
+      "activeSeriesId": 2,
+      "isOperational": true,
+      "automaticResolution": false,
+      "createdAt": "2026-03-05T18:30:42Z",
+      "slug": "nfl",
+      "abbreviation": "NFL"
+     },
+     "parentId": 13,
+     "subtags": [
+      {
+       "id": "2118",
+       "label": "Week 12",
+       "slug": "nfl-week-12",
+       "updatedAt": "2026-12-01T05:25:48Z",
+       "parentId": 1,
+       "subtags": [],
+       "hub": null,
+       "featuredEventIds": []
+      },
+      {
+       "id": "2119",
+       "label": "Week 13",
+       "slug": "nfl-week-13",
+       "updatedAt": "2026-12-05T23:12:12Z",
+       "parentId": 1,
+       "subtags": [],
+       "hub": null,
+       "featuredEventIds": []
+      },
+      {
+       "id": "2120",
+       "label": "Week 14",
+       "slug": "nfl-week-14",
+       "updatedAt": "2026-12-05T23:12:12Z",
+       "parentId": 1,
+       "subtags": [],
+       "hub": null,
+       "featuredEventIds": []
+      },
+      {
+       "id": "2121",
+       "label": "Week 15",
+       "slug": "nfl-week-15",
+       "updatedAt": "2026-12-05T23:12:12Z",
+       "parentId": 1,
+       "subtags": [],
+       "hub": null,
+       "featuredEventIds": []
+      },
+      {
+       "id": "2122",
+       "label": "Week 16",
+       "slug": "nfl-week-16",
+       "parentId": 1,
+       "subtags": [],
+       "hub": null,
+       "featuredEventIds": []
+      },
+      {
+       "id": "2123",
+       "label": "Week 17",
+       "slug": "nfl-week-17",
+       "parentId": 1,
+       "subtags": [],
+       "hub": null,
+       "featuredEventIds": []
+      },
+      {
+       "id": "2124",
+       "label": "Week 18",
+       "slug": "nfl-week-18",
+       "parentId": 1,
+       "subtags": [],
+       "hub": null,
+       "featuredEventIds": []
+      }
+     ],
+     "hub": null,
+     "featuredEventIds": []
+    },
+    {
+     "id": "2",
+     "label": "Sports",
+     "slug": "sports",
+     "createdAt": "2025-09-25T16:13:27Z",
+     "updatedAt": "2026-12-05T23:12:12Z",
+     "subtags": [],
+     "hub": null,
+     "featuredEventIds": [],
+     "templateImage": "https://static.polymarket.us/images/category-icons/templates/v1/sports.png"
+    },
+    {
+     "id": "3",
+     "label": "Games",
+     "slug": "games",
+     "createdAt": "2025-09-25T16:13:27Z",
+     "updatedAt": "2026-12-05T23:12:12Z",
+     "subtags": [],
+     "hub": null,
+     "featuredEventIds": []
+    },
+    {
+     "id": "13",
+     "label": "Football",
+     "slug": "football",
+     "createdAt": "2026-03-05T18:30:42Z",
+     "updatedAt": "2026-12-05T23:12:12Z",
+     "sport": {
+      "id": 3,
+      "name": "Football",
+      "tagId": 13,
+      "createdAt": "2026-03-05T18:30:42Z",
+      "slug": "football"
+     },
+     "subtags": [
+      {
+       "id": "1",
+       "label": "NFL",
+       "slug": "nfl",
+       "createdAt": "2025-09-25T16:13:27Z",
+       "updatedAt": "2026-12-05T23:12:12Z",
+       "league": {
+        "id": 1,
+        "name": "NFL",
+        "sportId": 3,
+        "tagId": 1,
+        "image": "https://static.polymarket.us/images/new-category-icons/Icon-Rugby.png",
+        "resolution": "https://www.nfl.com/",
+        "ordering": "away",
+        "activeSeriesId": 2,
+        "isOperational": true,
+        "automaticResolution": false,
+        "createdAt": "2026-03-05T18:30:42Z",
+        "slug": "nfl",
+        "abbreviation": "NFL"
+       },
+       "parentId": 13,
+       "subtags": [
+        {
+         "id": "2118",
+         "label": "Week 12",
+         "slug": "nfl-week-12",
+         "updatedAt": "2026-12-01T05:25:48Z",
+         "parentId": 1,
+         "subtags": [],
+         "hub": null,
+         "featuredEventIds": []
+        },
+        {
+         "id": "2119",
+         "label": "Week 13",
+         "slug": "nfl-week-13",
+         "updatedAt": "2026-12-05T23:12:12Z",
+         "parentId": 1,
+         "subtags": [],
+         "hub": null,
+         "featuredEventIds": []
+        },
+        {
+         "id": "2120",
+         "label": "Week 14",
+         "slug": "nfl-week-14",
+         "updatedAt": "2026-12-05T23:12:12Z",
+         "parentId": 1,
+         "subtags": [],
+         "hub": null,
+         "featuredEventIds": []
+        },
+        {
+         "id": "2121",
+         "label": "Week 15",
+         "slug": "nfl-week-15",
+         "updatedAt": "2026-12-05T23:12:12Z",
+         "parentId": 1,
+         "subtags": [],
+         "hub": null,
+         "featuredEventIds": []
+        },
+        {
+         "id": "2122",
+         "label": "Week 16",
+         "slug": "nfl-week-16",
+         "parentId": 1,
+         "subtags": [],
+         "hub": null,
+         "featuredEventIds": []
+        },
+        {
+         "id": "2123",
+         "label": "Week 17",
+         "slug": "nfl-week-17",
+         "parentId": 1,
+         "subtags": [],
+         "hub": null,
+         "featuredEventIds": []
+        },
+        {
+         "id": "2124",
+         "label": "Week 18",
+         "slug": "nfl-week-18",
+         "parentId": 1,
+         "subtags": [],
+         "hub": null,
+         "featuredEventIds": []
+        }
+       ],
+       "hub": null,
+       "featuredEventIds": []
+      }
+     ],
+     "hub": null,
+     "featuredEventIds": [],
+     "templateImage": "https://static.polymarket.us/images/category-icons/templates/v1/football.png"
+    },
+    {
+     "id": "2119",
+     "label": "Week 13",
+     "slug": "nfl-week-13",
+     "updatedAt": "2026-12-05T23:12:12Z",
+     "parentId": 1,
+     "subtags": [],
+     "hub": null,
+     "featuredEventIds": []
+    }
+   ],
+   "teams": [
+    {
+     "id": 79,
+     "name": "Washington Commanders",
+     "abbreviation": "was",
+     "league": "nfl",
+     "record": "5-5-1",
+     "logo": "https://polymarket-upload.s3.us-east-2.amazonaws.com/NFL+Team+Logos/WSH.png",
+     "alias": "Commanders",
+     "safeName": "WAS Commanders",
+     "homeIcon": "https://static.polymarket.us/images/teams/nfl-was/WAS_home.png",
+     "awayIcon": "https://static.polymarket.us/images/teams/nfl-was/WAS_away.png",
+     "colorPrimary": "#5A1414",
+     "providerId": 35,
+     "longIcon": "https://static.polymarket.us/images/teams/nfl-was/WAS_home.png",
+     "shortIcon": "https://static.polymarket.us/images/teams/nfl-was/WAS_away.png",
+     "displayAbbreviation": "WAS",
+     "conference": "",
+     "providerIds": [
+      {
+       "provider": "PROVIDER_SPORTSDATAIO",
+       "providerId": "35"
+      },
+      {
+       "provider": "PROVIDER_SPORTRADAR",
+       "providerId": "22052ff7-c065-42ee-bc8f-c4691c50e624"
+      },
+      {
+       "provider": "PROVIDER_OPTICODDS",
+       "providerId": "C921828AB706"
+      }
+     ],
+     "longIconDark": "https://static.polymarket.us/images/teams/nfl-was/WAS_home.png",
+     "shortIconDark": "https://static.polymarket.us/images/teams/nfl-was/WAS_away.png",
+     "color": {
+      "light": "#5A1414",
+      "dark": "#934A44"
+     },
+     "imageDisplayType": "IMAGE_DISPLAY_TYPE_LOGO"
+    },
+    {
+     "id": 78,
+     "name": "Tennessee Titans",
+     "abbreviation": "ten",
+     "league": "nfl",
+     "record": "1-10",
+     "logo": "https://polymarket-upload.s3.us-east-2.amazonaws.com/NFL+Team+Logos/TEN.png",
+     "alias": "Titans",
+     "safeName": "TEN Titans",
+     "homeIcon": "https://static.polymarket.us/images/teams/nfl-ten/TEN_home.png",
+     "awayIcon": "https://static.polymarket.us/images/teams/nfl-ten/TEN_away.png",
+     "colorPrimary": "#4B92DB",
+     "providerId": 34,
+     "longIcon": "https://static.polymarket.us/images/teams/nfl-ten/TEN_home.png",
+     "shortIcon": "https://static.polymarket.us/images/teams/nfl-ten/TEN_away.png",
+     "displayAbbreviation": "TEN",
+     "conference": "",
+     "providerIds": [
+      {
+       "provider": "PROVIDER_SPORTSDATAIO",
+       "providerId": "34"
+      },
+      {
+       "provider": "PROVIDER_SPORTRADAR",
+       "providerId": "d26a1ca5-722d-4274-8f97-c92e49c96315"
+      },
+      {
+       "provider": "PROVIDER_OPTICODDS",
+       "providerId": "24988863B4CB"
+      }
+     ],
+     "longIconDark": "https://static.polymarket.us/images/teams/nfl-ten/TEN_home.png",
+     "shortIconDark": "https://static.polymarket.us/images/teams/nfl-ten/TEN_away.png",
+     "color": {
+      "light": "#4B92DB",
+      "dark": "#4B92DB"
+     },
+     "imageDisplayType": "IMAGE_DISPLAY_TYPE_LOGO"
+    }
+   ],
+   "sortType": "price",
+   "marketGroups": [],
+   "streamProvider": "",
+   "streamRequiresAuth": false,
+   "featureAvailability": {
+    "lineups": true,
+    "timeline": false,
+    "stats": false
+   },
+   "combos": {
+    "enabled": true,
+    "numMarkets": 629,
+    "numSpreadsAndTotalsMarkets": 300
+   },
+   "marketCounts": {
+    "numMarkets": 647,
+    "numSpreadsAndTotalsMarkets": 300
+   },
+   "fixtureId": "Rhq3TwCfKvzvsLWooAJq",
+   "insiderTradingRules": null,
+   "payoutEstimateMessage": "",
+   "payoutEstimateTime": "",
+   "liveStartTime": "",
+   "liveEndTime": ""
+  },
+  {
+   "id": "299419",
+   "chatChannel": {
+    "id": "nfl-gb-no-2026-12-06",
+    "type": "CHAT_CHANNEL_TYPE_MESSAGING",
+    "chatMemberCount": 13290
+   },
+   "ticker": "nfl-gb-no-2026-12-06",
+   "slug": "nfl-gb-no-2026-12-06",
+   "title": "GB Packers vs. NO Saints",
+   "description": "GB Packers vs. NO Saints",
+   "startDate": "2026-12-06T18:00:00Z",
+   "endDate": "2026-12-07T04:59:00Z",
+   "active": true,
+   "closed": false,
+   "archived": false,
+   "category": "sports",
+   "createdAt": "2026-11-22T07:00:11Z",
+   "updatedAt": "2026-12-05T23:11:53Z",
+   "startTime": "2026-12-06T18:00:00Z",
+   "seriesSlug": "nfl-2025",
+   "period": "NS",
+   "markets": [
+    {
+     "id": "2798888",
+     "question": "Who will win in the upcoming football event Green Bay Packers vs New Orleans Saints scheduled for December 6, 2026 at 6:00 PM UTC?",
+     "slug": "aec-nfl-gb-no-2026-12-06",
+     "endDate": "2026-12-20T23:00:00Z",
+     "category": "sports",
+     "startDate": "2026-11-22T07:00:11Z",
+     "description": "This market will settle to the winner of the Green Bay Packers vs New Orleans Saints professional football game scheduled for December 6, 2026 at 1:00PM ET (as of the listing of the event's first instrument). Overtime is included if played. If the game ends in a tie, the market will settle to $0.50. If the game is delayed, postponed, suspended or otherwise rescheduled to a date and time not within 48 hours of the originally scheduled date and time, the market will settle to the last fair market price. Outcome sourced from the relevant governing body.",
+     "active": true,
+     "marketType": "moneyline",
+     "closed": false,
+     "createdAt": "2026-11-22T07:00:11Z",
+     "updatedAt": "2026-12-05T23:08:50Z",
+     "archived": false,
+     "orderPriceMinTickSize": 0.0025,
+     "gameStartTime": "2026-12-06T18:00:00Z",
+     "manualActivation": false,
+     "sportsMarketType": "football_team_full_game_winner",
+     "marketSides": [
+      {
+       "id": "5597156",
+       "marketSideType": "MARKET_SIDE_TYPE_INSTRUMENT",
+       "identifier": "aec-nfl-gb-no-2026-12-06",
+       "createdAt": "2026-11-22T07:00:11Z",
+       "updatedAt": "2026-11-22T07:00:11Z",
+       "description": "Packers",
+       "price": "0.7225",
+       "marketId": 2798888,
+       "long": true,
+       "teamId": 59,
+       "team": {
+        "id": 59,
+        "name": "Green Bay Packers",
+        "abbreviation": "gb",
+        "league": "nfl",
+        "record": "6-5",
+        "logo": "https://polymarket-upload.s3.us-east-2.amazonaws.com/NFL+Team+Logos/GB.png",
+        "alias": "Packers",
+        "safeName": "GB Packers",
+        "homeIcon": "https://static.polymarket.us/images/teams/nfl-gb/GB_home.png",
+        "awayIcon": "https://static.polymarket.us/images/teams/nfl-gb/GB_away.png",
+        "colorPrimary": "#203731",
+        "providerId": 12,
+        "ordering": "away",
+        "longIcon": "https://static.polymarket.us/images/teams/nfl-gb/GB_home.png",
+        "shortIcon": "https://static.polymarket.us/images/teams/nfl-gb/GB_away.png",
+        "displayAbbreviation": "GB",
+        "conference": "",
+        "providerIds": [
+         {
+          "provider": "PROVIDER_SPORTSDATAIO",
+          "providerId": "12"
+         },
+         {
+          "provider": "PROVIDER_SPORTRADAR",
+          "providerId": "a20471b4-a8d9-40c7-95ad-90cc30e46932"
+         },
+         {
+          "provider": "PROVIDER_OPTICODDS",
+          "providerId": "2C6CB429C60C"
+         }
+        ],
+        "longIconDark": "https://static.polymarket.us/images/teams/nfl-gb/GB_home.png",
+        "shortIconDark": "https://static.polymarket.us/images/teams/nfl-gb/GB_away.png",
+        "color": {
+         "light": "#203731",
+         "dark": "#4C645D"
+        },
+        "imageDisplayType": "IMAGE_DISPLAY_TYPE_LOGO"
+       },
+       "quote": {
+        "value": "0.7250",
+        "currency": "USD"
+       },
+       "tradable": true
+      },
+      {
+       "id": "5597157",
+       "marketSideType": "MARKET_SIDE_TYPE_INSTRUMENT",
+       "identifier": "aec-nfl-gb-no-2026-12-06",
+       "createdAt": "2026-11-22T07:00:11Z",
+       "updatedAt": "2026-11-22T07:00:11Z",
+       "description": "Saints",
+       "price": "0.7250",
+       "marketId": 2798888,
+       "long": false,
+       "teamId": 70,
+       "team": {
+        "id": 70,
+        "name": "New Orleans Saints",
+        "abbreviation": "no",
+        "league": "nfl",
+        "record": "3-8",
+        "logo": "https://polymarket-upload.s3.us-east-2.amazonaws.com/NFL+Team+Logos/NO.png",
+        "alias": "Saints",
+        "safeName": "NO Saints",
+        "homeIcon": "https://static.polymarket.us/images/teams/nfl-no/NO_home.png",
+        "awayIcon": "https://static.polymarket.us/images/teams/nfl-no/NO_away.png",
+        "colorPrimary": "#D3BC8D",
+        "providerId": 22,
+        "ordering": "home",
+        "longIcon": "https://static.polymarket.us/images/teams/nfl-no/NO_home.png",
+        "shortIcon": "https://static.polymarket.us/images/teams/nfl-no/NO_away.png",
+        "displayAbbreviation": "NO",
+        "conference": "",
+        "providerIds": [
+         {
+          "provider": "PROVIDER_SPORTSDATAIO",
+          "providerId": "22"
+         },
+         {
+          "provider": "PROVIDER_SPORTRADAR",
+          "providerId": "0d855753-ea21-4953-89f9-0e20aff9eb73"
+         },
+         {
+          "provider": "PROVIDER_OPTICODDS",
+          "providerId": "E94C20E042D9"
+         }
+        ],
+        "longIconDark": "https://static.polymarket.us/images/teams/nfl-no/NO_home.png",
+        "shortIconDark": "https://static.polymarket.us/images/teams/nfl-no/NO_away.png",
+        "color": {
+         "light": "#A38D60",
+         "dark": "#D3BC8D"
+        },
+        "imageDisplayType": "IMAGE_DISPLAY_TYPE_LOGO"
+       },
+       "quote": {
+        "value": "0.2775",
+        "currency": "USD"
+       },
+       "tradable": true
+      }
+     ],
+     "outcomes": "[\"Packers\",\"Saints\"]",
+     "outcomePrices": "[\"0.7225\",\"0.7250\"]",
+     "ep3Status": "OPEN",
+     "status": "MARKET_STATUS_OPEN",
+     "assetPriceTerms": null,
+     "sportsMarketTypeV2": "SPORTS_MARKET_TYPE_MONEYLINE",
+     "hidden": false,
+     "tags": [],
+     "title": "GB Packers vs NO Saints",
+     "feeCoefficient": 0.11,
+     "bestBidQuote": {
+      "value": "0.7225",
+      "currency": "USD"
+     },
+     "bestAskQuote": {
+      "value": "0.7250",
+      "currency": "USD"
+     },
+     "titleShort": "GB vs NO",
+     "ep3SyncedAt": "2026-11-22T07:00:11Z",
+     "minimumTradeQty": 0.01,
+     "comboEnabled": true,
+     "politics": null,
+     "eventSubcategory": "FOOTBALL",
+     "singlesRfqConfig": {
+      "enabled": true,
+      "midpointDeviation": 0.2,
+      "minOrderValueUsd": 500,
+      "maxQuoteAgeSeconds": 30,
+      "quoteWindows": [
+       {
+        "windowMs": "400"
+       }
+      ],
+      "ruleName": "singles-rfq-half-markets",
+      "version": "singles-half-markets-v3"
+     },
+     "contractTermsUrl": "https://www.polymarketexchange.com/files/product-terms/AEC.pdf"
+    }
+   ],
+   "gameId": 19638,
+   "sportradarGameId": "1e830b1c-f29d-4af8-9ebb-b07e5dc337f7",
+   "participants": [],
+   "hidden": false,
+   "tags": [
+    {
+     "id": "1",
+     "label": "NFL",
+     "slug": "nfl",
+     "createdAt": "2025-09-25T16:13:27Z",
+     "updatedAt": "2026-12-05T23:12:12Z",
+     "league": {
+      "id": 1,
+      "name": "NFL",
+      "sportId": 3,
+      "tagId": 1,
+      "image": "https://static.polymarket.us/images/new-category-icons/Icon-Rugby.png",
+      "resolution": "https://www.nfl.com/",
+      "ordering": "away",
+      "activeSeriesId": 2,
+      "isOperational": true,
+      "automaticResolution": false,
+      "createdAt": "2026-03-05T18:30:42Z",
+      "slug": "nfl",
+      "abbreviation": "NFL"
+     },
+     "subtags": [],
+     "hub": null,
+     "featuredEventIds": []
+    },
+    {
+     "id": "2",
+     "label": "Sports",
+     "slug": "sports",
+     "createdAt": "2025-09-25T16:13:27Z",
+     "updatedAt": "2026-12-05T23:12:12Z",
+     "subtags": [],
+     "hub": null,
+     "featuredEventIds": [],
+     "templateImage": "https://static.polymarket.us/images/category-icons/templates/v1/sports.png"
+    },
+    {
+     "id": "3",
+     "label": "Games",
+     "slug": "games",
+     "createdAt": "2025-09-25T16:13:27Z",
+     "updatedAt": "2026-12-05T23:12:12Z",
+     "subtags": [],
+     "hub": null,
+     "featuredEventIds": []
+    },
+    {
+     "id": "13",
+     "label": "Football",
+     "slug": "football",
+     "createdAt": "2026-03-05T18:30:42Z",
+     "updatedAt": "2026-12-05T23:12:12Z",
+     "sport": {
+      "id": 3,
+      "name": "Football",
+      "tagId": 13,
+      "createdAt": "2026-03-05T18:30:42Z",
+      "slug": "football"
+     },
+     "subtags": [],
+     "hub": null,
+     "featuredEventIds": [],
+     "templateImage": "https://static.polymarket.us/images/category-icons/templates/v1/football.png"
+    },
+    {
+     "id": "2119",
+     "label": "Week 13",
+     "slug": "nfl-week-13",
+     "updatedAt": "2026-12-05T23:12:12Z",
+     "subtags": [],
+     "hub": null,
+     "featuredEventIds": []
+    }
+   ],
+   "teams": [
+    {
+     "id": 59,
+     "name": "Green Bay Packers",
+     "abbreviation": "gb",
+     "league": "nfl",
+     "record": "6-5",
+     "logo": "https://polymarket-upload.s3.us-east-2.amazonaws.com/NFL+Team+Logos/GB.png",
+     "alias": "Packers",
+     "safeName": "GB Packers",
+     "homeIcon": "https://static.polymarket.us/images/teams/nfl-gb/GB_home.png",
+     "awayIcon": "https://static.polymarket.us/images/teams/nfl-gb/GB_away.png",
+     "colorPrimary": "#203731",
+     "providerId": 12,
+     "longIcon": "https://static.polymarket.us/images/teams/nfl-gb/GB_home.png",
+     "shortIcon": "https://static.polymarket.us/images/teams/nfl-gb/GB_away.png",
+     "displayAbbreviation": "GB",
+     "conference": "",
+     "providerIds": [
+      {
+       "provider": "PROVIDER_SPORTSDATAIO",
+       "providerId": "12"
+      },
+      {
+       "provider": "PROVIDER_SPORTRADAR",
+       "providerId": "a20471b4-a8d9-40c7-95ad-90cc30e46932"
+      },
+      {
+       "provider": "PROVIDER_OPTICODDS",
+       "providerId": "2C6CB429C60C"
+      }
+     ],
+     "longIconDark": "https://static.polymarket.us/images/teams/nfl-gb/GB_home.png",
+     "shortIconDark": "https://static.polymarket.us/images/teams/nfl-gb/GB_away.png",
+     "color": {
+      "light": "#203731",
+      "dark": "#4C645D"
+     },
+     "imageDisplayType": "IMAGE_DISPLAY_TYPE_LOGO"
+    },
+    {
+     "id": 70,
+     "name": "New Orleans Saints",
+     "abbreviation": "no",
+     "league": "nfl",
+     "record": "3-8",
+     "logo": "https://polymarket-upload.s3.us-east-2.amazonaws.com/NFL+Team+Logos/NO.png",
+     "alias": "Saints",
+     "safeName": "NO Saints",
+     "homeIcon": "https://static.polymarket.us/images/teams/nfl-no/NO_home.png",
+     "awayIcon": "https://static.polymarket.us/images/teams/nfl-no/NO_away.png",
+     "colorPrimary": "#D3BC8D",
+     "providerId": 22,
+     "longIcon": "https://static.polymarket.us/images/teams/nfl-no/NO_home.png",
+     "shortIcon": "https://static.polymarket.us/images/teams/nfl-no/NO_away.png",
+     "displayAbbreviation": "NO",
+     "conference": "",
+     "providerIds": [
+      {
+       "provider": "PROVIDER_SPORTSDATAIO",
+       "providerId": "22"
+      },
+      {
+       "provider": "PROVIDER_SPORTRADAR",
+       "providerId": "0d855753-ea21-4953-89f9-0e20aff9eb73"
+      },
+      {
+       "provider": "PROVIDER_OPTICODDS",
+       "providerId": "E94C20E042D9"
+      }
+     ],
+     "longIconDark": "https://static.polymarket.us/images/teams/nfl-no/NO_home.png",
+     "shortIconDark": "https://static.polymarket.us/images/teams/nfl-no/NO_away.png",
+     "color": {
+      "light": "#A38D60",
+      "dark": "#D3BC8D"
+     },
+     "imageDisplayType": "IMAGE_DISPLAY_TYPE_LOGO"
+    }
+   ],
+   "sortType": "price",
+   "marketGroups": [],
+   "streamProvider": "",
+   "streamRequiresAuth": false,
+   "featureAvailability": {
+    "lineups": true,
+    "timeline": false,
+    "stats": false
+   },
+   "combos": {
+    "enabled": true,
+    "numMarkets": 610,
+    "numSpreadsAndTotalsMarkets": 300
+   },
+   "marketCounts": {
+    "numMarkets": 628,
+    "numSpreadsAndTotalsMarkets": 300
+   },
+   "fixtureId": "CyhqH26FLU7FmFz7YIdv",
+   "insiderTradingRules": null,
+   "payoutEstimateMessage": "",
+   "payoutEstimateTime": "",
+   "liveStartTime": "",
+   "liveEndTime": ""
+  },
+  {
+   "id": "299420",
+   "chatChannel": {
+    "id": "nfl-sf-nyg-2026-12-06",
+    "type": "CHAT_CHANNEL_TYPE_MESSAGING",
+    "chatMemberCount": 16583
+   },
+   "ticker": "nfl-sf-nyg-2026-12-06",
+   "slug": "nfl-sf-nyg-2026-12-06",
+   "title": "SF 49ers vs. NY Giants",
+   "description": "SF 49ers vs. NY Giants",
+   "startDate": "2026-12-06T18:00:00Z",
+   "endDate": "2026-12-07T04:59:00Z",
+   "active": true,
+   "closed": false,
+   "archived": false,
+   "category": "sports",
+   "createdAt": "2026-11-22T07:00:11Z",
+   "updatedAt": "2026-12-05T23:11:57Z",
+   "startTime": "2026-12-06T18:00:00Z",
+   "seriesSlug": "nfl-2025",
+   "period": "NS",
+   "markets": [
+    {
+     "id": "2798889",
+     "question": "Who will win in the upcoming football event San Francisco 49ers vs New York Giants scheduled for December 6, 2026 at 6:00 PM UTC?",
+     "slug": "aec-nfl-sf-nyg-2026-12-06",
+     "endDate": "2026-12-20T23:00:00Z",
+     "category": "sports",
+     "startDate": "2026-11-22T07:00:11Z",
+     "description": "This market will settle to the winner of the San Francisco 49ers vs New York Giants professional football game scheduled for December 6, 2026 at 1:00PM ET (as of the listing of the event's first instrument). Overtime is included if played. If the game ends in a tie, the market will settle to $0.50. If the game is delayed, postponed, suspended or otherwise rescheduled to a date and time not within 48 hours of the originally scheduled date and time, the market will settle to the last fair market price. Outcome sourced from the relevant governing body.",
+     "active": true,
+     "marketType": "moneyline",
+     "closed": false,
+     "createdAt": "2026-11-22T07:00:11Z",
+     "updatedAt": "2026-12-05T23:08:50Z",
+     "archived": false,
+     "orderPriceMinTickSize": 0.0025,
+     "gameStartTime": "2026-12-06T18:00:00Z",
+     "manualActivation": false,
+     "sportsMarketType": "football_team_full_game_winner",
+     "marketSides": [
+      {
+       "id": "5597158",
+       "marketSideType": "MARKET_SIDE_TYPE_INSTRUMENT",
+       "identifier": "aec-nfl-sf-nyg-2026-12-06",
+       "createdAt": "2026-11-22T07:00:11Z",
+       "updatedAt": "2026-11-22T07:00:11Z",
+       "description": "49ers",
+       "price": "0.7425",
+       "marketId": 2798889,
+       "long": true,
+       "teamId": 76,
+       "team": {
+        "id": 76,
+        "name": "San Francisco 49ers",
+        "abbreviation": "sf",
+        "league": "nfl",
+        "record": "10-1",
+        "logo": "https://polymarket-upload.s3.us-east-2.amazonaws.com/NFL+Team+Logos/SF.png",
+        "alias": "49ers",
+        "safeName": "SF 49ers",
+        "homeIcon": "https://static.polymarket.us/images/teams/nfl-sf/SF_home.png",
+        "awayIcon": "https://static.polymarket.us/images/teams/nfl-sf/SF_away.png",
+        "colorPrimary": "#AA0000",
+        "providerId": 31,
+        "ordering": "away",
+        "longIcon": "https://static.polymarket.us/images/teams/nfl-sf/SF_home.png",
+        "shortIcon": "https://static.polymarket.us/images/teams/nfl-sf/SF_away.png",
+        "displayAbbreviation": "SF",
+        "conference": "",
+        "providerIds": [
+         {
+          "provider": "PROVIDER_SPORTSDATAIO",
+          "providerId": "31"
+         },
+         {
+          "provider": "PROVIDER_SPORTRADAR",
+          "providerId": "f0e724b0-4cbf-495a-be47-013907608da9"
+         },
+         {
+          "provider": "PROVIDER_OPTICODDS",
+          "providerId": "132B64CEDAC4"
+         }
+        ],
+        "longIconDark": "https://static.polymarket.us/images/teams/nfl-sf/SF_home.png",
+        "shortIconDark": "https://static.polymarket.us/images/teams/nfl-sf/SF_away.png",
+        "color": {
+         "light": "#AA0000",
+         "dark": "#BA2117"
+        },
+        "imageDisplayType": "IMAGE_DISPLAY_TYPE_LOGO"
+       },
+       "quote": {
+        "value": "0.7450",
+        "currency": "USD"
+       },
+       "tradable": true
+      },
+      {
+       "id": "5597159",
+       "marketSideType": "MARKET_SIDE_TYPE_INSTRUMENT",
+       "identifier": "aec-nfl-sf-nyg-2026-12-06",
+       "createdAt": "2026-11-22T07:00:11Z",
+       "updatedAt": "2026-11-22T07:00:11Z",
+       "description": "Giants",
+       "price": "0.7450",
+       "marketId": 2798889,
+       "long": false,
+       "teamId": 71,
+       "team": {
+        "id": 71,
+        "name": "New York Giants",
+        "abbreviation": "nyg",
+        "league": "nfl",
+        "record": "7-3-1",
+        "logo": "https://polymarket-upload.s3.us-east-2.amazonaws.com/NFL+Team+Logos/NYG.png",
+        "alias": "Giants",
+        "safeName": "NY Giants",
+        "homeIcon": "https://static.polymarket.us/images/teams/nfl-nyg/NYG_home.png",
+        "awayIcon": "https://static.polymarket.us/images/teams/nfl-nyg/NYG_away.png",
+        "colorPrimary": "#0B2265",
+        "providerId": 23,
+        "ordering": "home",
+        "longIcon": "https://static.polymarket.us/images/teams/nfl-nyg/NYG_home.png",
+        "shortIcon": "https://static.polymarket.us/images/teams/nfl-nyg/NYG_away.png",
+        "displayAbbreviation": "NYG",
+        "conference": "",
+        "providerIds": [
+         {
+          "provider": "PROVIDER_SPORTSDATAIO",
+          "providerId": "23"
+         },
+         {
+          "provider": "PROVIDER_SPORTRADAR",
+          "providerId": "04aa1c9d-66da-489d-b16a-1dee3f2eec4d"
+         },
+         {
+          "provider": "PROVIDER_OPTICODDS",
+          "providerId": "ACC49FC634EE"
+         }
+        ],
+        "longIconDark": "https://static.polymarket.us/images/teams/nfl-nyg/NYG_home.png",
+        "shortIconDark": "https://static.polymarket.us/images/teams/nfl-nyg/NYG_away.png",
+        "color": {
+         "light": "#0B2265",
+         "dark": "#4360A8"
+        },
+        "imageDisplayType": "IMAGE_DISPLAY_TYPE_LOGO"
+       },
+       "quote": {
+        "value": "0.2575",
+        "currency": "USD"
+       },
+       "tradable": true
+      }
+     ],
+     "outcomes": "[\"49ers\",\"Giants\"]",
+     "outcomePrices": "[\"0.7425\",\"0.7450\"]",
+     "ep3Status": "OPEN",
+     "status": "MARKET_STATUS_OPEN",
+     "assetPriceTerms": null,
+     "sportsMarketTypeV2": "SPORTS_MARKET_TYPE_MONEYLINE",
+     "hidden": false,
+     "tags": [],
+     "title": "SF 49ers vs NY Giants",
+     "feeCoefficient": 0.11,
+     "bestBidQuote": {
+      "value": "0.7425",
+      "currency": "USD"
+     },
+     "bestAskQuote": {
+      "value": "0.7450",
+      "currency": "USD"
+     },
+     "titleShort": "SF vs NYG",
+     "ep3SyncedAt": "2026-11-22T07:00:11Z",
+     "minimumTradeQty": 0.01,
+     "comboEnabled": true,
+     "politics": null,
+     "eventSubcategory": "FOOTBALL",
+     "singlesRfqConfig": {
+      "enabled": true,
+      "midpointDeviation": 0.2,
+      "minOrderValueUsd": 500,
+      "maxQuoteAgeSeconds": 30,
+      "quoteWindows": [
+       {
+        "windowMs": "400"
+       }
+      ],
+      "ruleName": "singles-rfq-half-markets",
+      "version": "singles-half-markets-v3"
+     },
+     "contractTermsUrl": "https://www.polymarketexchange.com/files/product-terms/AEC.pdf"
+    }
+   ],
+   "gameId": 19639,
+   "sportradarGameId": "4944beac-eb31-4282-93e3-4cd571ecbdcd",
+   "participants": [],
+   "hidden": false,
+   "tags": [
+    {
+     "id": "1",
+     "label": "NFL",
+     "slug": "nfl",
+     "createdAt": "2025-09-25T16:13:27Z",
+     "updatedAt": "2026-12-05T23:12:12Z",
+     "league": {
+      "id": 1,
+      "name": "NFL",
+      "sportId": 3,
+      "tagId": 1,
+      "image": "https://static.polymarket.us/images/new-category-icons/Icon-Rugby.png",
+      "resolution": "https://www.nfl.com/",
+      "ordering": "away",
+      "activeSeriesId": 2,
+      "isOperational": true,
+      "automaticResolution": false,
+      "createdAt": "2026-03-05T18:30:42Z",
+      "slug": "nfl",
+      "abbreviation": "NFL"
+     },
+     "subtags": [],
+     "hub": null,
+     "featuredEventIds": []
+    },
+    {
+     "id": "2",
+     "label": "Sports",
+     "slug": "sports",
+     "createdAt": "2025-09-25T16:13:27Z",
+     "updatedAt": "2026-12-05T23:12:12Z",
+     "subtags": [],
+     "hub": null,
+     "featuredEventIds": [],
+     "templateImage": "https://static.polymarket.us/images/category-icons/templates/v1/sports.png"
+    },
+    {
+     "id": "3",
+     "label": "Games",
+     "slug": "games",
+     "createdAt": "2025-09-25T16:13:27Z",
+     "updatedAt": "2026-12-05T23:12:12Z",
+     "subtags": [],
+     "hub": null,
+     "featuredEventIds": []
+    },
+    {
+     "id": "13",
+     "label": "Football",
+     "slug": "football",
+     "createdAt": "2026-03-05T18:30:42Z",
+     "updatedAt": "2026-12-05T23:12:12Z",
+     "sport": {
+      "id": 3,
+      "name": "Football",
+      "tagId": 13,
+      "createdAt": "2026-03-05T18:30:42Z",
+      "slug": "football"
+     },
+     "subtags": [],
+     "hub": null,
+     "featuredEventIds": [],
+     "templateImage": "https://static.polymarket.us/images/category-icons/templates/v1/football.png"
+    },
+    {
+     "id": "2119",
+     "label": "Week 13",
+     "slug": "nfl-week-13",
+     "updatedAt": "2026-12-05T23:12:12Z",
+     "subtags": [],
+     "hub": null,
+     "featuredEventIds": []
+    }
+   ],
+   "teams": [
+    {
+     "id": 76,
+     "name": "San Francisco 49ers",
+     "abbreviation": "sf",
+     "league": "nfl",
+     "record": "10-1",
+     "logo": "https://polymarket-upload.s3.us-east-2.amazonaws.com/NFL+Team+Logos/SF.png",
+     "alias": "49ers",
+     "safeName": "SF 49ers",
+     "homeIcon": "https://static.polymarket.us/images/teams/nfl-sf/SF_home.png",
+     "awayIcon": "https://static.polymarket.us/images/teams/nfl-sf/SF_away.png",
+     "colorPrimary": "#AA0000",
+     "providerId": 31,
+     "longIcon": "https://static.polymarket.us/images/teams/nfl-sf/SF_home.png",
+     "shortIcon": "https://static.polymarket.us/images/teams/nfl-sf/SF_away.png",
+     "displayAbbreviation": "SF",
+     "conference": "",
+     "providerIds": [
+      {
+       "provider": "PROVIDER_SPORTSDATAIO",
+       "providerId": "31"
+      },
+      {
+       "provider": "PROVIDER_SPORTRADAR",
+       "providerId": "f0e724b0-4cbf-495a-be47-013907608da9"
+      },
+      {
+       "provider": "PROVIDER_OPTICODDS",
+       "providerId": "132B64CEDAC4"
+      }
+     ],
+     "longIconDark": "https://static.polymarket.us/images/teams/nfl-sf/SF_home.png",
+     "shortIconDark": "https://static.polymarket.us/images/teams/nfl-sf/SF_away.png",
+     "color": {
+      "light": "#AA0000",
+      "dark": "#BA2117"
+     },
+     "imageDisplayType": "IMAGE_DISPLAY_TYPE_LOGO"
+    },
+    {
+     "id": 71,
+     "name": "New York Giants",
+     "abbreviation": "nyg",
+     "league": "nfl",
+     "record": "7-3-1",
+     "logo": "https://polymarket-upload.s3.us-east-2.amazonaws.com/NFL+Team+Logos/NYG.png",
+     "alias": "Giants",
+     "safeName": "NY Giants",
+     "homeIcon": "https://static.polymarket.us/images/teams/nfl-nyg/NYG_home.png",
+     "awayIcon": "https://static.polymarket.us/images/teams/nfl-nyg/NYG_away.png",
+     "colorPrimary": "#0B2265",
+     "providerId": 23,
+     "longIcon": "https://static.polymarket.us/images/teams/nfl-nyg/NYG_home.png",
+     "shortIcon": "https://static.polymarket.us/images/teams/nfl-nyg/NYG_away.png",
+     "displayAbbreviation": "NYG",
+     "conference": "",
+     "providerIds": [
+      {
+       "provider": "PROVIDER_SPORTSDATAIO",
+       "providerId": "23"
+      },
+      {
+       "provider": "PROVIDER_SPORTRADAR",
+       "providerId": "04aa1c9d-66da-489d-b16a-1dee3f2eec4d"
+      },
+      {
+       "provider": "PROVIDER_OPTICODDS",
+       "providerId": "ACC49FC634EE"
+      }
+     ],
+     "longIconDark": "https://static.polymarket.us/images/teams/nfl-nyg/NYG_home.png",
+     "shortIconDark": "https://static.polymarket.us/images/teams/nfl-nyg/NYG_away.png",
+     "color": {
+      "light": "#0B2265",
+      "dark": "#4360A8"
+     },
+     "imageDisplayType": "IMAGE_DISPLAY_TYPE_LOGO"
+    }
+   ],
+   "sortType": "price",
+   "marketGroups": [],
+   "streamProvider": "",
+   "streamRequiresAuth": false,
+   "featureAvailability": {
+    "lineups": true,
+    "timeline": false,
+    "stats": false
+   },
+   "combos": {
+    "enabled": true,
+    "numMarkets": 631,
+    "numSpreadsAndTotalsMarkets": 300
+   },
+   "marketCounts": {
+    "numMarkets": 650,
+    "numSpreadsAndTotalsMarkets": 300
+   },
+   "fixtureId": "otZInyIhNNlIQRqdJDOE",
+   "insiderTradingRules": null,
+   "payoutEstimateMessage": "",
+   "payoutEstimateTime": "",
+   "liveStartTime": "",
+   "liveEndTime": ""
+  },
+  {
+   "id": "299421",
+   "chatChannel": {
+    "id": "nfl-jax-chi-2026-12-06",
+    "type": "CHAT_CHANNEL_TYPE_MESSAGING",
+    "chatMemberCount": 11946
+   },
+   "ticker": "nfl-jax-chi-2026-12-06",
+   "slug": "nfl-jax-chi-2026-12-06",
+   "title": "JAC Jaguars vs. CHI Bears",
+   "description": "JAC Jaguars vs. CHI Bears",
+   "startDate": "2026-12-06T18:00:00Z",
+   "endDate": "2026-12-07T04:59:00Z",
+   "active": true,
+   "closed": false,
+   "archived": false,
+   "category": "sports",
+   "createdAt": "2026-11-22T07:00:12Z",
+   "updatedAt": "2026-12-05T23:11:54Z",
+   "startTime": "2026-12-06T18:00:00Z",
+   "seriesSlug": "nfl-2025",
+   "period": "NS",
+   "markets": [
+    {
+     "id": "2798890",
+     "question": "Who will win in the upcoming football event Jacksonville Jaguars vs Chicago Bears scheduled for December 6, 2026 at 6:00 PM UTC?",
+     "slug": "aec-nfl-jax-chi-2026-12-06",
+     "endDate": "2026-12-20T23:00:00Z",
+     "category": "sports",
+     "startDate": "2026-11-22T07:00:12Z",
+     "description": "This market will settle to the winner of the Jacksonville Jaguars vs Chicago Bears professional football game scheduled for December 6, 2026 at 1:00PM ET (as of the listing of the event's first instrument). Overtime is included if played. If the game ends in a tie, the market will settle to $0.50. If the game is delayed, postponed, suspended or otherwise rescheduled to a date and time not within 48 hours of the originally scheduled date and time, the market will settle to the last fair market price. Outcome sourced from the relevant governing body.",
+     "active": true,
+     "marketType": "moneyline",
+     "closed": false,
+     "createdAt": "2026-11-22T07:00:12Z",
+     "updatedAt": "2026-12-05T23:08:50Z",
+     "archived": false,
+     "orderPriceMinTickSize": 0.0025,
+     "gameStartTime": "2026-12-06T18:00:00Z",
+     "manualActivation": false,
+     "sportsMarketType": "football_team_full_game_winner",
+     "marketSides": [
+      {
+       "id": "5597160",
+       "marketSideType": "MARKET_SIDE_TYPE_INSTRUMENT",
+       "identifier": "aec-nfl-jax-chi-2026-12-06",
+       "createdAt": "2026-11-22T07:00:12Z",
+       "updatedAt": "2026-11-22T07:00:12Z",
+       "description": "Jaguars",
+       "price": "0.3925",
+       "marketId": 2798890,
+       "long": true,
+       "teamId": 62,
+       "team": {
+        "id": 62,
+        "name": "Jacksonville Jaguars",
+        "abbreviation": "jax",
+        "league": "nfl",
+        "record": "8-3",
+        "logo": "https://polymarket-upload.s3.us-east-2.amazonaws.com/NFL+Team+Logos/JAX.png",
+        "alias": "Jaguars",
+        "safeName": "JAC Jaguars",
+        "homeIcon": "https://static.polymarket.us/images/teams/nfl-jax/JAX_home.png",
+        "awayIcon": "https://static.polymarket.us/images/teams/nfl-jax/JAX_away.png",
+        "colorPrimary": "#006778",
+        "providerId": 15,
+        "ordering": "away",
+        "longIcon": "https://static.polymarket.us/images/teams/nfl-jax/JAX_home.png",
+        "shortIcon": "https://static.polymarket.us/images/teams/nfl-jax/JAX_away.png",
+        "displayAbbreviation": "JAX",
+        "conference": "",
+        "providerIds": [
+         {
+          "provider": "PROVIDER_SPORTSDATAIO",
+          "providerId": "15"
+         },
+         {
+          "provider": "PROVIDER_SPORTRADAR",
+          "providerId": "f7ddd7fa-0bae-4f90-bc8e-669e4d6cf2de"
+         },
+         {
+          "provider": "PROVIDER_OPTICODDS",
+          "providerId": "9CCE4CA64CF2"
+         }
+        ],
+        "longIconDark": "https://static.polymarket.us/images/teams/nfl-jax/JAX_home.png",
+        "shortIconDark": "https://static.polymarket.us/images/teams/nfl-jax/JAX_away.png",
+        "color": {
+         "light": "#006778",
+         "dark": "#218396"
+        },
+        "imageDisplayType": "IMAGE_DISPLAY_TYPE_LOGO"
+       },
+       "quote": {
+        "value": "0.3950",
+        "currency": "USD"
+       },
+       "tradable": true
+      },
+      {
+       "id": "5597161",
+       "marketSideType": "MARKET_SIDE_TYPE_INSTRUMENT",
+       "identifier": "aec-nfl-jax-chi-2026-12-06",
+       "createdAt": "2026-11-22T07:00:12Z",
+       "updatedAt": "2026-11-22T07:00:12Z",
+       "description": "Bears",
+       "price": "0.3950",
+       "marketId": 2798890,
+       "long": false,
+       "teamId": 53,
+       "team": {
+        "id": 53,
+        "name": "Chicago Bears",
+        "abbreviation": "chi",
+        "league": "nfl",
+        "record": "9-2",
+        "logo": "https://polymarket-upload.s3.us-east-2.amazonaws.com/NFL+Team+Logos/CHI.png",
+        "alias": "Bears",
+        "safeName": "CHI Bears",
+        "homeIcon": "https://static.polymarket.us/images/teams/nfl-chi/CHI_home.png",
+        "awayIcon": "https://static.polymarket.us/images/teams/nfl-chi/CHI_away.png",
+        "colorPrimary": "#0B162A",
+        "providerId": 6,
+        "ordering": "home",
+        "longIcon": "https://static.polymarket.us/images/teams/nfl-chi/CHI_home.png",
+        "shortIcon": "https://static.polymarket.us/images/teams/nfl-chi/CHI_away.png",
+        "displayAbbreviation": "CHI",
+        "conference": "",
+        "providerIds": [
+         {
+          "provider": "PROVIDER_SPORTSDATAIO",
+          "providerId": "6"
+         },
+         {
+          "provider": "PROVIDER_SPORTRADAR",
+          "providerId": "7b112545-38e6-483c-a55c-96cf6ee49cb8"
+         },
+         {
+          "provider": "PROVIDER_OPTICODDS",
+          "providerId": "7108F48884ED"
+         }
+        ],
+        "longIconDark": "https://static.polymarket.us/images/teams/nfl-chi/CHI_home.png",
+        "shortIconDark": "https://static.polymarket.us/images/teams/nfl-chi/CHI_away.png",
+        "color": {
+         "light": "#0B162A",
+         "dark": "#52617B"
+        },
+        "imageDisplayType": "IMAGE_DISPLAY_TYPE_LOGO"
+       },
+       "quote": {
+        "value": "0.6075",
+        "currency": "USD"
+       },
+       "tradable": true
+      }
+     ],
+     "outcomes": "[\"Jaguars\",\"Bears\"]",
+     "outcomePrices": "[\"0.3925\",\"0.3950\"]",
+     "ep3Status": "OPEN",
+     "status": "MARKET_STATUS_OPEN",
+     "assetPriceTerms": null,
+     "sportsMarketTypeV2": "SPORTS_MARKET_TYPE_MONEYLINE",
+     "hidden": false,
+     "tags": [],
+     "title": "JAC Jaguars vs CHI Bears",
+     "feeCoefficient": 0.11,
+     "bestBidQuote": {
+      "value": "0.3925",
+      "currency": "USD"
+     },
+     "bestAskQuote": {
+      "value": "0.3950",
+      "currency": "USD"
+     },
+     "titleShort": "JAX vs CHI",
+     "ep3SyncedAt": "2026-11-22T07:00:12Z",
+     "minimumTradeQty": 0.01,
+     "comboEnabled": true,
+     "politics": null,
+     "eventSubcategory": "FOOTBALL",
+     "singlesRfqConfig": {
+      "enabled": true,
+      "midpointDeviation": 0.2,
+      "minOrderValueUsd": 500,
+      "maxQuoteAgeSeconds": 30,
+      "quoteWindows": [
+       {
+        "windowMs": "400"
+       }
+      ],
+      "ruleName": "singles-rfq-half-markets",
+      "version": "singles-half-markets-v3"
+     },
+     "contractTermsUrl": "https://www.polymarketexchange.com/files/product-terms/AEC.pdf"
+    }
+   ],
+   "gameId": 19636,
+   "sportradarGameId": "562f2bb6-96f9-4cb2-882c-5d1cc9f701c0",
+   "participants": [],
+   "hidden": false,
+   "tags": [
+    {
+     "id": "1",
+     "label": "NFL",
+     "slug": "nfl",
+     "createdAt": "2025-09-25T16:13:27Z",
+     "updatedAt": "2026-12-05T23:12:12Z",
+     "league": {
+      "id": 1,
+      "name": "NFL",
+      "sportId": 3,
+      "tagId": 1,
+      "image": "https://static.polymarket.us/images/new-category-icons/Icon-Rugby.png",
+      "resolution": "https://www.nfl.com/",
+      "ordering": "away",
+      "activeSeriesId": 2,
+      "isOperational": true,
+      "automaticResolution": false,
+      "createdAt": "2026-03-05T18:30:42Z",
+      "slug": "nfl",
+      "abbreviation": "NFL"
+     },
+     "subtags": [],
+     "hub": null,
+     "featuredEventIds": []
+    },
+    {
+     "id": "2",
+     "label": "Sports",
+     "slug": "sports",
+     "createdAt": "2025-09-25T16:13:27Z",
+     "updatedAt": "2026-12-05T23:12:12Z",
+     "subtags": [],
+     "hub": null,
+     "featuredEventIds": [],
+     "templateImage": "https://static.polymarket.us/images/category-icons/templates/v1/sports.png"
+    },
+    {
+     "id": "3",
+     "label": "Games",
+     "slug": "games",
+     "createdAt": "2025-09-25T16:13:27Z",
+     "updatedAt": "2026-12-05T23:12:12Z",
+     "subtags": [],
+     "hub": null,
+     "featuredEventIds": []
+    },
+    {
+     "id": "13",
+     "label": "Football",
+     "slug": "football",
+     "createdAt": "2026-03-05T18:30:42Z",
+     "updatedAt": "2026-12-05T23:12:12Z",
+     "sport": {
+      "id": 3,
+      "name": "Football",
+      "tagId": 13,
+      "createdAt": "2026-03-05T18:30:42Z",
+      "slug": "football"
+     },
+     "subtags": [],
+     "hub": null,
+     "featuredEventIds": [],
+     "templateImage": "https://static.polymarket.us/images/category-icons/templates/v1/football.png"
+    },
+    {
+     "id": "2119",
+     "label": "Week 13",
+     "slug": "nfl-week-13",
+     "updatedAt": "2026-12-05T23:12:12Z",
+     "subtags": [],
+     "hub": null,
+     "featuredEventIds": []
+    }
+   ],
+   "teams": [
+    {
+     "id": 62,
+     "name": "Jacksonville Jaguars",
+     "abbreviation": "jax",
+     "league": "nfl",
+     "record": "8-3",
+     "logo": "https://polymarket-upload.s3.us-east-2.amazonaws.com/NFL+Team+Logos/JAX.png",
+     "alias": "Jaguars",
+     "safeName": "JAC Jaguars",
+     "homeIcon": "https://static.polymarket.us/images/teams/nfl-jax/JAX_home.png",
+     "awayIcon": "https://static.polymarket.us/images/teams/nfl-jax/JAX_away.png",
+     "colorPrimary": "#006778",
+     "providerId": 15,
+     "longIcon": "https://static.polymarket.us/images/teams/nfl-jax/JAX_home.png",
+     "shortIcon": "https://static.polymarket.us/images/teams/nfl-jax/JAX_away.png",
+     "displayAbbreviation": "JAX",
+     "conference": "",
+     "providerIds": [
+      {
+       "provider": "PROVIDER_SPORTSDATAIO",
+       "providerId": "15"
+      },
+      {
+       "provider": "PROVIDER_SPORTRADAR",
+       "providerId": "f7ddd7fa-0bae-4f90-bc8e-669e4d6cf2de"
+      },
+      {
+       "provider": "PROVIDER_OPTICODDS",
+       "providerId": "9CCE4CA64CF2"
+      }
+     ],
+     "longIconDark": "https://static.polymarket.us/images/teams/nfl-jax/JAX_home.png",
+     "shortIconDark": "https://static.polymarket.us/images/teams/nfl-jax/JAX_away.png",
+     "color": {
+      "light": "#006778",
+      "dark": "#218396"
+     },
+     "imageDisplayType": "IMAGE_DISPLAY_TYPE_LOGO"
+    },
+    {
+     "id": 53,
+     "name": "Chicago Bears",
+     "abbreviation": "chi",
+     "league": "nfl",
+     "record": "9-2",
+     "logo": "https://polymarket-upload.s3.us-east-2.amazonaws.com/NFL+Team+Logos/CHI.png",
+     "alias": "Bears",
+     "safeName": "CHI Bears",
+     "homeIcon": "https://static.polymarket.us/images/teams/nfl-chi/CHI_home.png",
+     "awayIcon": "https://static.polymarket.us/images/teams/nfl-chi/CHI_away.png",
+     "colorPrimary": "#0B162A",
+     "providerId": 6,
+     "longIcon": "https://static.polymarket.us/images/teams/nfl-chi/CHI_home.png",
+     "shortIcon": "https://static.polymarket.us/images/teams/nfl-chi/CHI_away.png",
+     "displayAbbreviation": "CHI",
+     "conference": "",
+     "providerIds": [
+      {
+       "provider": "PROVIDER_SPORTSDATAIO",
+       "providerId": "6"
+      },
+      {
+       "provider": "PROVIDER_SPORTRADAR",
+       "providerId": "7b112545-38e6-483c-a55c-96cf6ee49cb8"
+      },
+      {
+       "provider": "PROVIDER_OPTICODDS",
+       "providerId": "7108F48884ED"
+      }
+     ],
+     "longIconDark": "https://static.polymarket.us/images/teams/nfl-chi/CHI_home.png",
+     "shortIconDark": "https://static.polymarket.us/images/teams/nfl-chi/CHI_away.png",
+     "color": {
+      "light": "#0B162A",
+      "dark": "#52617B"
+     },
+     "imageDisplayType": "IMAGE_DISPLAY_TYPE_LOGO"
+    }
+   ],
+   "sortType": "price",
+   "marketGroups": [],
+   "streamProvider": "",
+   "streamRequiresAuth": false,
+   "featureAvailability": {
+    "lineups": true,
+    "timeline": false,
+    "stats": false
+   },
+   "combos": {
+    "enabled": true,
+    "numMarkets": 619,
+    "numSpreadsAndTotalsMarkets": 300
+   },
+   "marketCounts": {
+    "numMarkets": 637,
+    "numSpreadsAndTotalsMarkets": 300
+   },
+   "fixtureId": "kMkzxCsey2kPmQcpOvsy",
+   "insiderTradingRules": null,
+   "payoutEstimateMessage": "",
+   "payoutEstimateTime": "",
+   "liveStartTime": "",
+   "liveEndTime": ""
+  }
+ ],
+ "league": {
+  "name": "NFL",
+  "slug": "nfl",
+  "image": "https://static.polymarket.us/images/new-category-icons/Icon-Rugby.png",
+  "isOperational": true,
+  "id": 1,
+  "sportId": 3,
+  "tagId": 1,
+  "resolution": "https://www.nfl.com/",
+  "ordering": "away",
+  "activeSeriesId": 2,
+  "createdAt": "2026-03-05T18:30:42Z",
+  "abbreviation": "NFL"
+ }
+}
