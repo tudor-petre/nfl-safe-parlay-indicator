@@ -1,0 +1,9 @@
+.env
+.env.*
+data/
+.venv/
+node_modules/
+dist/
+__pycache__/
+.mcp.local.json
+.claude/settings.local.json
