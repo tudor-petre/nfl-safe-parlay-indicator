@@ -7,6 +7,10 @@ import { etDateTime, etTime, longDate, price } from './format'
 import { flagExplanations } from './flags'
 import { ArrowButton, Card, EdgeBadge, FlagButton, FlagList, HitSquares, Injury, Pills, TeamAccent, TH, ToggleChips } from './ui'
 
+/** "Safer" highlight: ask + edge (adj) in points / 100 at or above this. */
+export const SAFER_MIN = 0.88
+export const isSafer = (l: Leg) => l.edge_adj != null && l.ask + l.edge_adj >= SAFER_MIN - 1e-9
+
 // ---------- Featured ----------
 
 export function Featured({ leg, p, onOpen, note }: { leg: Leg | null; p: Params; onOpen: (l: Leg) => void; note: ReactNode }) {
@@ -122,13 +126,13 @@ const HIDES: Record<string, string> = {
   usage: 'Usage dropping', short_week: 'Short week', blowout: 'Blowout risk', projection: 'Projection below line', injury: 'Injury-listed',
 }
 
-export function FilterPanel({ p, set, cfg }: { p: Params; set: (patch: Partial<Params>) => void; cfg: Config }) {
+export function FilterPanel({ p, set, cfg, safer, onSafer }: { p: Params; set: (patch: Partial<Params>) => void; cfg: Config; safer: boolean; onSafer: (v: boolean) => void }) {
   const [open, setOpen] = useState(false)
   const [adv, setAdv] = useState(false)
   return (
     <div className="mx-3 mt-3 rounded-lg border border-neutral-800">
       <button aria-expanded={open} onClick={() => setOpen(!open)} className="flex w-full justify-between px-3 py-2 text-left text-sm hover:bg-neutral-800/40">
-        <span><b>Filters</b> <span className="text-neutral-400">streak ≥ {p.min_streak} (≥ {p.min_season} this season) · ask ≤ {p.max_price.toFixed(2)} · stake ${p.stake}{p.hide.length ? ` · hiding ${p.hide.length} flag${p.hide.length > 1 ? 's' : ''}` : ''}</span></span>
+        <span><b>Filters</b> <span className="text-neutral-400">streak ≥ {p.min_streak} (≥ {p.min_season} this season) · ask ≤ {p.max_price.toFixed(2)} · stake ${p.stake}{p.hide.length ? ` · hiding ${p.hide.length} flag${p.hide.length > 1 ? 's' : ''}` : ''}{safer ? ' · Safer on' : ''}</span></span>
         <span aria-hidden className="text-neutral-400">{open ? '▴' : '▾'}</span>
       </button>
       {open && (
@@ -144,6 +148,10 @@ export function FilterPanel({ p, set, cfg }: { p: Params; set: (patch: Partial<P
           <label className="flex items-center gap-2 text-neutral-300">
             <input type="checkbox" checked={p.best} onChange={(e) => set({ best: e.target.checked })} className="accent-sky-500" />
             Highlight the best leg per game (display only)
+          </label>
+          <label className="flex items-center gap-2 text-neutral-300 md:col-span-2">
+            <input type="checkbox" checked={safer} onChange={(e) => onSafer(e.target.checked)} className="accent-sky-500" />
+            <span><b className="text-neutral-100">Safer</b>: highlight legs where ask + edge (adj) / 100 is {SAFER_MIN} or higher <span className="text-neutral-500">(display only; nothing is hidden)</span></span>
           </label>
           <div className="md:col-span-2">
             <div className="mb-1 text-neutral-300">Stats</div>
@@ -229,7 +237,7 @@ function costTip(l: Leg): string {
 }
 
 /** Lean ranked table: fill, fee, raw edge and usage live in the leg detail; one flag icon per leg. */
-export function BoardTable({ legs, p, onOpen }: { legs: Leg[]; p: Params; onOpen: (l: Leg) => void }) {
+export function BoardTable({ legs, p, onOpen, safer }: { legs: Leg[]; p: Params; onOpen: (l: Leg) => void; safer: boolean }) {
   const c = 'px-2 py-1.5'
   return (
     <div className="overflow-x-auto">
@@ -252,7 +260,7 @@ export function BoardTable({ legs, p, onOpen }: { legs: Leg[]; p: Params; onOpen
         <tbody className="divide-y divide-neutral-800/70">
           {legs.map((l, i) => (
             <tr key={l.market_slug} tabIndex={0} onClick={() => onOpen(l)} onKeyDown={(e) => e.key === 'Enter' && onOpen(l)}
-              className={`cursor-pointer hover:bg-neutral-800/50 focus:bg-sky-950/40 focus:outline-none ${l.injury === 'Out' ? 'opacity-50' : ''} ${l.best ? 'bg-emerald-950/30' : ''}`}>
+              className={`cursor-pointer hover:bg-neutral-800/50 focus:bg-sky-950/40 focus:outline-none ${l.injury === 'Out' ? 'opacity-50' : ''} ${l.best ? 'bg-emerald-950/30' : ''} ${safer && isSafer(l) ? 'bg-sky-950/50 shadow-[inset_3px_0_0_var(--color-sky-400)]' : ''}`}>
               <td className={`${c} text-right text-neutral-500`}>{i + 1}</td>
               <td className={`${c} whitespace-nowrap`}>
                 <div className="flex items-center gap-2">
@@ -263,7 +271,7 @@ export function BoardTable({ legs, p, onOpen }: { legs: Leg[]; p: Params; onOpen
                   </div>
                 </div>
               </td>
-              <td className={`${c} whitespace-nowrap font-semibold`}>{l.stat} {l.line}+</td>
+              <td className={`${c} whitespace-nowrap font-semibold`}>{l.stat} {l.line}+{safer && isSafer(l) && <span className="ml-1.5 rounded bg-sky-950 px-1 align-middle text-[10px] font-semibold uppercase text-sky-300">Safer</span>}</td>
               <td className={`${c} whitespace-nowrap`}><Injury status={l.injury} note={l.injury_note} reserve={l.injury_reserve} /></td>
               <td className={c}><div className="flex justify-center"><FlagButton leg={l} p={p} /></div></td>
               <td className={`${c} text-right tabular-nums text-neutral-400`}>{price(l.ask)}</td>

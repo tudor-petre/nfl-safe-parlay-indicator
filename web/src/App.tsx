@@ -23,6 +23,7 @@ export default function App() {
   const [apiError, setApiError] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('board')
   const [open, setOpen] = useState<Leg | null>(null)
+  const [safer, setSafer] = useState(false)
   const [settled, setSettled] = useState<{ settled: number; errors: Record<string, string>; at: number } | null>(null)
   const boardSeq = useRef(0)  // only the newest refresh may land
   const pollSeq = useRef(0)
@@ -166,7 +167,7 @@ export default function App() {
                   <Pills value={p.group} onChange={(v) => set({ group: v })}
                     options={[{ id: 'All', label: 'All' }, ...Object.keys(cfg.groups).map((g) => ({ id: g, label: g }))]} />
                 </div>
-                <FilterPanel p={p} set={set} cfg={cfg} />
+                <FilterPanel p={p} set={set} cfg={cfg} safer={safer} onSafer={setSafer} />
                 <div className="flex flex-wrap items-baseline justify-between gap-2 px-3 pb-2 pt-3">
                   <h3 className="text-lg font-bold">
                     {legs ? `${legs.legs.length} leg${legs.legs.length === 1 ? '' : 's'}` : 'Legs'}
@@ -176,7 +177,7 @@ export default function App() {
                     : <span className="text-xs text-neutral-500">edge = p − (price + fee); price = book fill for ${p.stake} when read, else the event ask · flag icon: click for details · click a row for the leg</span>}
                 </div>
                 {!legs ? <p className="p-6 text-center"><Progress>{progress ?? 'Loading…'}</Progress></p>
-                  : legs.legs.length ? <BoardTable legs={legs.legs} p={p} onOpen={setOpen} />
+                  : legs.legs.length ? <BoardTable legs={legs.legs} p={p} onOpen={setOpen} safer={safer} />
                   : <p className="p-6 text-center text-neutral-400">{failed.length ? 'No legs: a source failed (see above).'
                       : waiting > 0 ? 'No legs pass the filters yet; more of this day\'s games are loading.'
                       : dayGames.length > 0 && dayGames.every((g) => g.props === 0) ? 'Polymarket US hasn\'t listed player props for this day\'s games yet. They usually appear about 4 days before kickoff.'

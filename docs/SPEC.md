@@ -242,7 +242,9 @@ football icon.
   day loads the next week; ← on the first day of a later week goes back to the previous week's last
   day. Changing the day changes the board legs (and the order books read).
 - Right: tabs **Board / Results / Skipped**. Board: pill toggle **All / PASS / RUSH / REC / TD**,
-  collapsible Filters panel ("Advanced": k, m, near-miss tolerances, fee tier), ranked table of the
+  collapsible Filters panel ("Advanced": k, m, near-miss tolerances, fee tier; a **Safer** tick box
+  that highlights, never hides, legs whose ask + edge (adj) / 100 is 0.88 or higher, i.e. roughly
+  p_adj − fee ≥ 0.88: tinted row with a blue edge and a "Safer" label), ranked table of the
   shown day's legs. Columns, in order: rank, player (team accent; team vs opp · kickoff), leg,
   **injury**, **flag icon**, best ask, edge (adj) badge, streak (with "N this yr"), last 10 as hit/miss
   squares (season break marked), hits/games, comfort. Fill (book / event), fee, raw edge, p_raw, p_adj
