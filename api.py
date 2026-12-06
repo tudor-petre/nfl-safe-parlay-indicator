@@ -10,6 +10,7 @@ board summary and legs while it fills in. Re-scoring with other filters never re
 import datetime
 import json
 import os
+import shutil
 import subprocess
 import sys
 import uuid
@@ -331,13 +332,16 @@ if (WEB / "dist").exists():  # mounted last so /api routes win
 
 def _build_frontend() -> None:
     """npm install (first run) and build when web/src or index.html is newer than web/dist."""
+    npm = shutil.which("npm")  # on Windows this finds npm.cmd, which a bare "npm" can't run
+    if npm is None:
+        sys.exit("npm not found: install Node.js 22 or newer (README, setup step 2), then open a new terminal.")
     index = WEB / "dist" / "index.html"
     if not (WEB / "node_modules").exists():
-        subprocess.run(["npm", "install"], cwd=WEB, check=True)
+        subprocess.run([npm, "install"], cwd=WEB, check=True)
     sources = [*(WEB / "src").rglob("*"), *(WEB / "public").rglob("*"), WEB / "index.html"]
     newest = max(f.stat().st_mtime for f in sources if f.is_file())
     if not index.exists() or index.stat().st_mtime < newest:
-        subprocess.run(["npm", "run", "build"], cwd=WEB, check=True)
+        subprocess.run([npm, "run", "build"], cwd=WEB, check=True)
 
 
 if __name__ == "__main__":
