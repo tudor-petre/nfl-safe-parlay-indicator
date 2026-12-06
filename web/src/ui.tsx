@@ -105,7 +105,7 @@ export function FlagList({ items }: { items: Explanation[] }) {
       {items.map((x) => (
         <li key={x.label} className="flex gap-2">
           <FlagIcon className={`mt-0.5 shrink-0 ${FLAG_COLOR[x.tone]}`} />
-          <span><b className="text-neutral-100">{x.label}.</b> <span className="text-neutral-300">{x.text}</span></span>
+          <span><b className={x.tone.startsWith('weather') ? FLAG_COLOR[x.tone] : 'text-neutral-100'}>{x.label}{x.label.endsWith('?') ? '' : '.'}</b> <span className="text-neutral-300">{x.text}</span></span>
         </li>
       ))}
     </ul>

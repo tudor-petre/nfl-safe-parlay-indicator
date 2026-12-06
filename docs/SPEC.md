@@ -225,6 +225,9 @@ streak rules favour the bottom rungs of each ladder, which are usually priced ab
   precipitation ≥ 0.1 in/hr, or any snowfall. Rushing and other legs are never flagged. Domes are never
   flagged; a retractable roof shows `weather?` (it may be closed), as does an open stadium without a
   forecast (Open-Meteo down, or the kickoff hour not covered yet). Thresholds live in config.
+  The explanation is in plain words, with the numbers in brackets: wind < 10 mph light wind, 10–14 breezy, 15–24
+  windy (affects deep passes), 25+ very windy (affects all passing and kicking); rain < 0.1 in/hr light,
+  0.1–0.3 steady (wet ball), > 0.3 heavy; snow; below 32°F freezing. Wording only: it doesn't move the thresholds.
   Known gap: neutral-site and international games use the home team's stadium, because neither
   Polymarket nor Statz gives a venue.
 - **One leg per game** (display grouping only): highlight the best-edge leg per game.
@@ -260,7 +263,9 @@ football icon.
   horizontal scrolling at 1440 px** (the whole table fits at 1440 px). Out rows dimmed at the bottom.
   - **Flag icon:** one per leg, coloured by its most serious flag: **red** = injury-listed (wins over
     everything), **orange** = Statz projection below the line (alone or with usage), **yellow** =
-    usage dropping only, **grey** = only other flags (short week, blowout risk, weather, team mismatch) or flags that can't be computed; no icon without flags. Clicking it opens a popover that
+    usage dropping only, **grey** = only other flags (short week, blowout risk, team mismatch) or flags that can't be computed;
+    a leg whose only flag is weather gets its own blue-grey: **Bad weather** #868CAB, **Weather?** #6790BB
+    (Tudor's #4C516D / #436B95, lightened to 4.5:1 on the popover and hover backgrounds); no icon without flags. Clicking it opens a popover that
     explains each flag in plain words with the numbers behind it (e.g. usage 0.62× vs the 0.75×
     threshold); the leg detail lists the same explanations in a Flags card.
   - **Edge (adj) badge:** background on a continuous scale by size: dim to saturated green for
