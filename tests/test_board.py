@@ -158,7 +158,7 @@ def test_background_pricing_reads_books_best_first(fake_sources):
     assert fake_sources == order and b.pricing_pending == 0
 
 
-def test_stop_pricing_reads_no_more_books(fake_sources, monkeypatch):
+def test_stop_reads_no_more_books(fake_sources, monkeypatch):
     real = bd.fetch_book
 
     def slow(slug):
@@ -169,11 +169,28 @@ def test_stop_pricing_reads_no_more_books(fake_sources, monkeypatch):
     b = bd.build_board(background=False, now=BEFORE)
     slugs = ranked(b).market_slug.tolist()
     b.price(slugs)
-    b.stop_pricing()
+    b.stop()
     b._worker.join(timeout=2)
     assert len(fake_sources) <= 1 and b.pricing_pending == 0  # at most the book already in flight
     b.price(slugs, wait=0.2)  # an old tab still polling doesn't restart it
     assert len(fake_sources) <= 1
+
+
+def test_stop_loads_no_more_games(fake_sources, monkeypatch):
+    holder = {}
+    real = bd.fetch_props
+
+    def stop_after_first(slugs, client=None, now=None):
+        holder["board"].stop()  # a newer refresh arrives while the first game loads
+        return real(slugs, client, now)
+
+    monkeypatch.setattr(bd, "fetch_props", stop_after_first)
+    b = bd.Board(week=None, fetched_at=BEFORE)
+    holder["board"] = b
+    import asyncio
+    asyncio.run(bd._load(b, None, None, BEFORE))
+    statuses = list(b.game_status.values())
+    assert statuses[0] == "loaded" and set(statuses[1:]) == {"stopped (newer refresh)"} and b.done
 
 
 def test_opened_leg_book_is_read_once(fake_sources):

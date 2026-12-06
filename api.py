@@ -208,8 +208,8 @@ class NewBoard(BaseModel):
 @app.post("/api/boards")
 def new_board(req: NewBoard):
     """A fresh refresh for one week. Returns at once; games load in the background (poll the summary)."""
-    for old in _boards.values():  # one rate limit for everyone: only the newest refresh reads books
-        old.stop_pricing()
+    for old in _boards.values():  # one rate limit for everyone: only the newest refresh loads and prices
+        old.stop()
     b = build_board(req.week)
     board_id = uuid.uuid4().hex[:12]
     _boards[board_id] = b

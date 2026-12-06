@@ -55,7 +55,7 @@ class Board:
     _cv: threading.Condition = field(default_factory=threading.Condition, repr=False)
     _worker: threading.Thread | None = field(default=None, repr=False)
     _last_poll: float = field(default=0.0, repr=False)
-    _stopped: bool = field(default=False, repr=False)  # a newer refresh took over: read no more books
+    _stopped: bool = field(default=False, repr=False)  # a newer refresh took over: load and price no more
 
     def score(self, *, k: float = config.PRIOR_WEIGHT, m: float = config.PRIOR_MEAN,
               theta: float = config.FEE_TIERS[config.FEE_TIER], near_miss: dict[str, int] = config.NEAR_MISS) -> pd.DataFrame:
@@ -84,9 +84,9 @@ class Board:
             if wait:
                 self._cv.wait_for(lambda: all(s in self.books for s in slugs), timeout=wait)
 
-    def stop_pricing(self) -> None:
-        """Read no more order books for this refresh (a newer one shares the gateway's rate limit).
-        A book request already in flight still finishes."""
+    def stop(self) -> None:
+        """A newer refresh took over (they share the gateway's rate limit): load no more games and read
+        no more order books. A game or book request already in flight still finishes."""
         with self._cv:
             self._stopped = True
             if self._queue:
@@ -287,6 +287,9 @@ async def _load(b: Board, week: int | None, cache: GridCache, now: datetime) -> 
                 b.errors |= {f"injuries {t}": v for t, v in injuries.items() if isinstance(v, str)}
                 b.errors |= {f"projections {t}": v for t, v in projections.items() if isinstance(v, str)}
             for slug in b.event_games:
+                if b._stopped:  # a newer refresh took over: the rest of this week isn't loaded
+                    b.game_status[slug] = "stopped (newer refresh)"
+                    continue
                 b.game_status[slug] = "loading"
                 try:
                     await _load_game(b, s, slug, cache, now)
