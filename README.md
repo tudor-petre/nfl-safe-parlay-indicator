@@ -11,24 +11,321 @@ It never places orders, never needs a key and never builds combos. You pick the 
 > available only in some locations and to users above a minimum age; check that you're allowed to
 > use it before trading anything you see here.
 
-## Quick start
+## Setup, step by step
 
-Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), and Node 22 with npm.
+This guide assumes you have never used a terminal. It takes about 15 minutes the first time.
+Every step says what to type, what you should see, and what to do if it goes wrong. Follow the
+**Mac** or the **Windows** lines; lines without a label are for both.
 
-```
-git clone https://github.com/tudor-petre/nfl-safe-parlay-indicator.git
-cd nfl-safe-parlay-indicator
-uv run python api.py      # then open http://localhost:8000
-```
+You will install two free tools, download the app, and start it:
 
-The first start runs `npm install` and `npm run build` in `web/` for you; later starts rebuild
-only when `web/src` changed. If port 8000 is busy: `lsof -ti :8000 | xargs kill`.
+- **uv**: runs the Python part of the app. It also downloads the right Python for you.
+- **Node.js**: builds the web page you'll look at.
 
-```
-uv run pytest             # 136 tests, no network needed
-```
+Nothing here needs an account, a key or a credit card.
 
-### Data sources (no accounts or keys)
+### Terminal basics (read this first)
+
+The **terminal** is a window where you type commands instead of clicking. A **command** is one
+line of text that you type (or paste) and then press **Enter** to run.
+
+**Open the terminal**
+
+- **Mac:**
+  1. Press **Cmd + Space**. A search bar opens.
+  2. Type `Terminal`.
+  3. Press **Enter**. A window opens with a line ending in `%` and a blinking cursor.
+- **Windows:**
+  1. Click the **Start** button.
+  2. Type `PowerShell`.
+  3. Click **Windows PowerShell**. A blue or black window opens with a line like `PS C:\Users\you>`.
+
+**Paste a command**
+
+The safest way is to copy each command from this page and paste it.
+
+- **Mac:** copy with **Cmd + C**, paste in the terminal with **Cmd + V**.
+- **Windows:** copy with **Ctrl + C**, paste in the terminal with **Ctrl + V** (or right-click
+  inside the window). Don't press Ctrl + C *in the terminal* to copy: there it stops whatever is
+  running.
+
+After pasting, press **Enter** to run the command.
+
+**Tell whether a command has finished**
+
+- **Still running:** text may keep appearing, or nothing happens yet, and there's no new prompt
+  line. Wait.
+- **Finished:** a fresh prompt line appears at the bottom (ending in `%` on Mac, `>` on Windows)
+  with the cursor after it. You can type the next command.
+- **Stop a command:** press **Ctrl + C** (on Mac too, it's Ctrl, not Cmd).
+
+**Passwords**
+
+If the terminal asks for your password, type your computer's login password and press Enter.
+**Nothing appears while you type**, not even dots. That's normal: it is still typing. The steps
+below shouldn't need it, but some installers ask.
+
+**Pop-ups**
+
+- **Mac:** "“Terminal” would like to access files in your Downloads folder": click **Allow**.
+- **Mac:** "… can't be opened because it is from an unidentified developer": open **System
+  Settings → Privacy & Security**, scroll down, click **Open Anyway** next to the blocked app, then
+  try again. Only do this for files you downloaded from the links in this guide.
+- **Windows:** "Windows protected your PC": click **More info**, then **Run anyway**. Again, only
+  for the installers linked here.
+
+### Step 1: Install uv
+
+1. Open the terminal (see above).
+2. Copy the line for your computer and paste it into the terminal:
+   - **Mac:**
+     ```
+     curl -LsSf https://astral.sh/uv/install.sh | sh
+     ```
+   - **Windows:**
+     ```
+     powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+     ```
+3. Press **Enter**.
+4. **While it runs:** a few lines about downloading and installing appear. It takes under a minute.
+5. **When it worked:** the last lines say `everything's installed!` and a new prompt line appears.
+6. **Close the terminal window and open a new one.** The new window is the one that knows about uv.
+7. Type this and press Enter:
+   ```
+   uv --version
+   ```
+8. **When it worked:** you see one line like `uv 0.9.5`. Any number is fine.
+
+**If it didn't work:**
+
+- `command not found: uv` (Mac) or `uv is not recognized` (Windows): you're probably still in the
+  old window. Close every terminal window, open a new one, and try step 7 again.
+- `curl: command not found` or a network error: check your internet connection and paste step 2
+  again.
+- Still stuck: restart the computer, then repeat from step 7.
+
+### Step 2: Install Node.js
+
+1. In your web browser, go to **https://nodejs.org**.
+2. Click the big **Download** button for the **LTS** version. The number must be **22 or higher**.
+3. Open the file you downloaded. It is in your **Downloads** folder (see Step 3 for how to find
+   it). On Mac it ends in `.pkg`, on Windows in `.msi`.
+4. Click **Continue** / **Next** on each screen and **Agree** to the license.
+   - **Mac:** it asks for your Mac password in a pop-up box. Type it and click **Install
+     Software**.
+   - **Windows:** on the screen "Tools for Native Modules", **leave the box unchecked**. Click
+     **Next**, then **Install**, and **Yes** when Windows asks to allow changes.
+5. **When it worked:** the installer says the installation was successful. Click **Close**.
+6. **Close every terminal window and open a new one.**
+7. Type this and press Enter:
+   ```
+   node --version
+   ```
+8. **When it worked:** you see a version like `v22.23.5` or higher (`v24…` is fine too).
+
+**If it didn't work:**
+
+- `command not found: node` or `node is not recognized`: close all terminal windows, open a new one
+  and try step 7 again. If it still fails, restart the computer and try again.
+- The version starts with `v20` or lower: download the newer LTS from nodejs.org and install it over
+  the old one.
+
+### Step 3: Download the app
+
+1. In your browser, go to **https://github.com/tudor-petre/nfl-safe-parlay-indicator**.
+2. Click the green **Code** button.
+3. Click **Download ZIP**. A ZIP is a compressed folder.
+4. Find it in your **Downloads** folder:
+   - **Mac:** open **Finder** (the blue face in the Dock) and click **Downloads** in the left side
+     bar. Safari usually unzips it for you into a folder named **nfl-safe-parlay-indicator-main**.
+     If you only see `nfl-safe-parlay-indicator-main.zip`, double-click it to unzip.
+   - **Windows:** open **File Explorer** (the yellow folder on the taskbar) and click
+     **Downloads**. Right-click `nfl-safe-parlay-indicator-main.zip` and choose **Extract All…**.
+     In the box that opens, **delete the last part of the path so it ends in `\Downloads`**, then
+     click **Extract**. (If you skip that, you'll get a folder inside a folder; Step 4 shows how
+     to handle it.)
+5. **When it worked:** your Downloads folder has a folder named **nfl-safe-parlay-indicator-main**
+   with files like `api.py` and `README.md` inside.
+
+**If it didn't work:**
+
+- No ZIP in Downloads: your browser may save elsewhere. Look in the browser's downloads list (Mac
+  Safari: the down-arrow button at the top right; Chrome: the down-arrow at the top right) and click
+  the file's folder icon.
+- "Extract All" is missing on Windows: right-click the ZIP, choose **Open with → Windows
+  Explorer**, then **Extract all** at the top.
+
+### Step 4: Point the terminal at the app's folder
+
+The terminal always works "inside" one folder. This step moves it into the app's folder.
+
+1. Open a terminal (or use the one from Step 2).
+2. Type the line for your computer and press Enter:
+   - **Mac:**
+     ```
+     cd ~/Downloads/nfl-safe-parlay-indicator-main
+     ```
+   - **Windows:**
+     ```
+     cd $HOME\Downloads\nfl-safe-parlay-indicator-main
+     ```
+3. **When it worked:** nothing much is printed, but the prompt now ends in
+   `nfl-safe-parlay-indicator-main`.
+4. Check you're in the right place. Type this and press Enter:
+   ```
+   ls
+   ```
+5. **When it worked:** the list includes `api.py`, `README.md` and a folder `web`.
+
+**If it didn't work:**
+
+- `no such file or directory` / `Cannot find path`: the folder isn't where the command looked.
+  Check Step 3, point 5, and make sure the name matches exactly.
+- The `ls` list shows only another `nfl-safe-parlay-indicator-main` (Windows folder inside a
+  folder): type `cd nfl-safe-parlay-indicator-main`, press Enter, and run `ls` again.
+
+### Step 5: Start the app
+
+1. In the same terminal (inside the app's folder), type this and press Enter:
+   ```
+   uv run python api.py
+   ```
+2. **While it runs the first time (2–4 minutes):** lots of text scrolls past. uv downloads Python
+   and the app's parts (`Downloading cpython-3.12…`, `Installed … packages`), then Node builds the
+   web page (`added … packages`, then `✓ built in …`). Wait.
+3. **When it worked:** you see these two lines and the text stops:
+   ```
+   NFL Safe Parlay Indicator on http://localhost:8000
+   INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+   ```
+4. **Leave this terminal window open.** This command doesn't "finish": it keeps the app running
+   until you stop it. New lines appear in it while you use the app; that's normal.
+
+**If it didn't work:**
+
+- `npm not found: install Node.js…`: go back to Step 2, then open a new terminal and repeat Step 4
+  and this step.
+- `command not found: uv` / `uv is not recognized`: go back to Step 1, point 6.
+- `address already in use` / `error while attempting to bind on address`: the app (or something
+  else) is already running on port 8000. Close any other terminal window that runs the app and try
+  again. Or start it on another port and use that number in Step 6:
+  - **Mac:** `PORT=8001 uv run python api.py`
+  - **Windows:** `$env:PORT=8001; uv run python api.py`
+- Red text ending in an error during the first start: check your internet connection and run the
+  same command again. It continues where it stopped.
+
+### Step 6: Open it in your browser
+
+1. In your browser's address bar, type `localhost:8000` and press **Enter**.
+2. **When it worked:** a dark page titled **NFL Safe Parlay Indicator** appears. See the next
+   section for what happens then.
+
+**If it didn't work:** "This site can't be reached" means the app isn't running. Look at the
+terminal from Step 5: if you see a prompt line instead of the two "running" lines, start it again
+with Step 5.
+
+### Stopping, and starting again later
+
+- **Stop the app:** click the terminal window that runs it and press **Ctrl + C**. A prompt line
+  comes back. Closing that terminal window also stops it.
+- **Start it again another day:** open a terminal, do **Step 4** (the `cd` line), then **Step 5**.
+  Later starts take a few seconds, not minutes.
+- **Get a newer version:** download the ZIP again (Step 3), replacing the old folder. Your logged
+  picks live in the folder's `data` subfolder: copy `data/picks.csv` into the new folder first if
+  you want to keep them.
+
+If you already use git: `git clone https://github.com/tudor-petre/nfl-safe-parlay-indicator.git`,
+`cd nfl-safe-parlay-indicator`, then Step 5.
+
+## Your first time using the app
+
+A few words used below:
+
+- **Prop** or **leg**: one bet on one player, like "Ezra Hale gets 30 or more receiving yards".
+  (Ezra Hale is a made-up player used in the examples here.)
+- **Ask**: the lowest price someone will sell YES at on Polymarket US, in dollars. 0.71 means a
+  contract that pays $1 if it happens costs 71¢.
+- **Edge**: how much better the leg looks than its price, in percentage points. +10 means the app
+  thinks it's 10 points more likely than the price says. It's an estimate, not a promise.
+
+**What loads first (about 1 minute)**
+
+1. The page opens on the **next game day**, for example **Sunday, December 6**, shown in the Games
+   card on the left.
+2. Games load one at a time, earliest kickoff first. Each game in the Games card shows `queued`,
+   then `loading…`, then how many props it has. At the top of the table you see
+   `Loading games: 4 of 12 loaded`.
+3. The first legs appear after a few seconds, and more arrive as each game loads. A full week takes
+   about a minute.
+4. Then the app checks each leg's real price in the order book, about one every 2 seconds. The text
+   says `Reading order books: 12 of 40 legs book-priced`. This can take a few minutes; you can use
+   the board meanwhile.
+5. When everything is done, the **Featured** card (top left) shows the best leg of the day.
+
+**Read one leg**
+
+Take a row like this one:
+
+| # | Player | Leg | Injury | Flag | Ask | Edge adj | Streak | Last 10 | H/G | Comfort |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 3 | Ezra Hale, HOU vs PIT · 8:20 PM | REC YDS 30+ | Healthy | | 0.71 | +15.8 | 10+ (10 this yr) | 10 green H | 10/10 | 68 |
+
+- **Leg:** he needs **30 or more receiving yards** for YES to win.
+- **Injury:** he isn't on the injury report.
+- **Ask 0.71:** a YES contract costs 71¢ (plus a small fee).
+- **Edge adj +15.8:** the app's estimate is about 16 points better than the price. Bigger and
+  greener is better; red means the price looks too high.
+- **Streak 10+ (10 this yr):** he reached 30 yards in every one of his last 10 games, all this
+  season. The `+` means every game the app can see hit, so the streak may be longer.
+- **Last 10:** green **H** = hit, red **M** = miss, oldest on the left.
+- **H/G 10/10:** hits out of games played in his team's last 15 games.
+- **Comfort 68:** how far above the line he usually lands (0 = just scraping by, 100 = far above).
+
+**What the flag colours mean**
+
+The **Flag** column shows at most one flag per leg, in its most serious colour. Click it to read
+exactly why, with the numbers.
+
+- **Red:** he is on the injury report (Questionable, Doubtful, Out, or a reserve list).
+- **Orange:** Statz projects him below the line for this game.
+- **Yellow:** his recent playing time is dropping (fewer targets, carries or passes than usual).
+- **Grey:** something smaller, like a short week, a likely blowout, or a check that couldn't run.
+- **No flag:** nothing to warn about.
+
+Ticking **Safer** in the Filters panel adds a blue "SAFER" label to legs where ask + edge/100 is
+0.88 or more.
+
+**Open a leg**
+
+1. Click anywhere on the row (not on the flag).
+2. The leg page shows the price box (marked **BOOK** when the real order-book price was read), the
+   flag explanations, the order book, a chart of each game against the line, all the numbers, and
+   the market's rules.
+3. Click **← Board** to go back.
+
+**Log a pick**
+
+1. Open the leg you want to track.
+2. Click **☆ Log pick** (top right).
+3. **When it worked:** a green line says, for example, `Logged Ezra Hale REC YDS 30+ at 0.742
+   (book price)`.
+4. Pressing it again says `Already in the pick log`; that's fine.
+5. Logging only works **before kickoff**. Logging a pick doesn't place a bet: you place bets on
+   Polymarket US yourself.
+
+**Check Results the next day**
+
+1. Start the app again (Step 4 and Step 5 above) and open `localhost:8000`.
+2. Click the **Results** tab. The app settles finished games every time the page opens (and on
+   **Refresh**), using Polymarket's official result, or Statz's stats until Polymarket has one.
+3. Each pick shows **hit**, **miss**, **void** (he didn't play) or **pending**. Polymarket usually
+   settles within about half an hour after midnight Eastern time on game day.
+4. Still **pending** with "did he play?" means Statz has no stats for him in that game. Check the
+   game yourself, then click **hit**, **miss** or **void** on that row.
+5. The boxes at the top show your record, hit rate and profit; the calibration tables compare the
+   app's estimates with what really happened.
+
+## Data sources (no accounts or keys)
 
 | Source | Used for | Access |
 |---|---|---|
@@ -43,6 +340,8 @@ for using Statz within its terms.
 
 `api.py` (FastAPI) serves JSON from the `nfl_spi` package (`src/nfl_spi/`) and the built React app
 in `web/` (Vite, TypeScript, Tailwind).
+
+- Tests: `uv run pytest` (136 tests, no network needed).
 
 - Frontend work: `uv run python api.py --no-build` in one shell and `npm --prefix web run dev` in
   another (Vite proxies `/api`).
