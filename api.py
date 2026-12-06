@@ -1,4 +1,5 @@
-"""NFL Safe Parlay Indicator — JSON API + the built web UI (web/dist). Read-only: never trades, never builds combos.
+"""NFL Safe Parlay Indicator — JSON API + the built web UI (web/dist). Read-only: never trades. Combos: only checks
+and logs the legs the user ticked (never suggests or builds one).
 
     uv run python api.py        # builds the frontend if needed, then serves http://localhost:8000
 
@@ -24,14 +25,14 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from nfl_spi import config
-from nfl_spi.board import Board, build_board, filter_and_rank, skipped_summary, with_fills
+from nfl_spi.board import Board, build_board, filter_and_rank, skipped_summary
 from nfl_spi.filters import add_flags, apply_filters, best_leg_per_game
+import nfl_spi.combos as combos_mod  # COMBOS_DIR read at call time (tests point it at scratch files)
 import nfl_spi.picks as picks_mod  # PICKS_PATH read at call time (tests point it at a scratch file)
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
 KEEP_BOARDS = 6  # recent refreshes kept in memory (several tabs / weeks)
-LEGS_WAIT = 1.0  # seconds a legs request waits for pricing before answering with what's priced so far
 FLAGS = ("usage", "short_week", "blowout", "projection", "injury")
 INJURY_CHOICES = ["Questionable", "Doubtful", "Out", "Reserve"]
 
@@ -50,6 +51,15 @@ def health() -> dict:
 def _records(df: pd.DataFrame) -> list[dict]:
     """DataFrame -> JSON-safe dicts (NaN -> null, timestamps -> ISO)."""
     return json.loads(df.to_json(orient="records", date_format="iso")) if len(df) else []
+
+
+def _clean(o):
+    """Plain dicts/lists -> JSON-safe: NaN -> null (CSV blanks load as NaN)."""
+    if isinstance(o, dict):
+        return {k: _clean(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [_clean(v) for v in o]
+    return None if isinstance(o, float) and o != o else o
 
 
 def _board(board_id: str) -> Board:
@@ -85,7 +95,6 @@ class Params(BaseModel):
     inj: list[str] = list(config.INJURY_HIDE)
     game: str | None = None  # event slug, to show one game
     best: bool = False  # highlight best leg per game
-    stake: float = config.STAKE
 
     def near_miss(self) -> dict[str, int]:
         nm = {"PASS YDS": self.nm_pass_yds, "PASS TD": self.nm_td, "ANY TD": self.nm_td, "INT": self.nm_td}
@@ -106,7 +115,6 @@ def params(
     short_days: int = config.SHORT_WEEK_DAYS, blowout: float = config.BLOWOUT_WIN_PROB,
     proj_yds: float = Params().proj_yds, proj_count: float = Params().proj_count, proj_td: float = Params().proj_td,
     inj: Annotated[list[str] | None, Query()] = None, game: str | None = None, best: bool = False,
-    stake: float = config.STAKE,
 ) -> Params:
     stats = list(config.STATS) if stats is None else stats
     if tier not in config.FEE_TIERS:
@@ -126,7 +134,7 @@ def params(
                   min_streak=min_streak, min_season=min_season, max_price=max_price, group=group, stats=stats,
                   date=date, rank_by=rank_by, hide=hide, usage_ratio=usage_ratio, short_days=short_days,
                   blowout=blowout, proj_yds=proj_yds, proj_count=proj_count, proj_td=proj_td,
-                  inj=list(config.INJURY_HIDE) if inj is None else inj, game=game, best=best, stake=stake)
+                  inj=list(config.INJURY_HIDE) if inj is None else inj, game=game, best=best)
 
 
 P = Annotated[Params, Depends(params)]
@@ -145,32 +153,26 @@ def _last10(df: pd.DataFrame) -> pd.DataFrame:
                      last10_seasons=[s[:10] for s in df.recent_seasons])
 
 
-def scored(b: Board, p: Params, wait: float = 0.0) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
-    """(every leg passing the filters, the legs shown for the pill / game selection, pricing progress).
-
-    Legs are ranked at the event's best ask; their order books are queued strongest first and read in
-    the background, and each leg moves to its book fill once read. `wait`: seconds to wait for books."""
+def scored(b: Board, p: Params) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """(every leg passing the filters, the legs shown for the pill / game selection), priced at the event's best ask."""
     df = _flagged(b, p)
     if not len(df):
-        return df, df, {"done": 0, "total": 0}
+        return df, df
     ranked = apply_filters(filter_and_rank(df, min_streak=p.min_streak, min_season=p.min_season, max_price=p.max_price,
                                            stats=p.stats, date=p.date, rank_by=p.rank_by), p.hide).reset_index(drop=True)
-    b.price(ranked.market_slug, wait=wait)
-    pricing = {"done": int(ranked.market_slug.isin(b.books).sum()), "total": len(ranked), "pending": b.pricing_pending}
     if not len(ranked):
-        return ranked, ranked, pricing
-    ranked = _last10(with_fills(ranked, b.books, stake=p.stake, theta=config.FEE_TIERS[p.tier], rank_by=p.rank_by))
+        return ranked, ranked
+    ranked = _last10(ranked)
     shown = ranked if p.group == "All" else ranked[ranked.stat.isin(config.STAT_GROUPS[p.group])]
     if p.game:
         shown = shown[shown.game_id == p.game]
     shown = shown.reset_index(drop=True)
     shown = shown.assign(best=best_leg_per_game(shown, p.rank_by) if p.best else False)
-    return ranked, shown, pricing
+    return ranked, shown
 
 
 LEG_FIELDS = ["player", "team", "opponent", "statz_team", "kickoff", "date", "game_id", "stat", "line", "ask", "bid",
-              "spread", "price_source", "fill_price", "fill_contracts", "fillable", "thin", "book_error", "unpriced",
-              "fee", "cost", "edge_adj", "edge_raw", "p_adj", "p_raw", "streak", "streak_season", "streak_label",
+              "spread", "fee", "cost", "edge_adj", "edge_raw", "p_adj", "p_raw", "streak", "streak_season", "streak_label",
               "hits", "games", "games_missed", "hit_rate", "comfort", "min_margin", "avg_margin", "near_misses", "std",
               "usage_ratio", "injury", "injury_reserve", "injury_note", "projection", "proj_margin", "flag_text",
               "flag_usage", "flag_short_week", "flag_blowout", "flag_projection", "flag_injury", "team_mismatch",
@@ -183,13 +185,12 @@ def _legs(df: pd.DataFrame) -> list[dict]:
 
 
 def _row(b: Board, p: Params, slug: str) -> pd.Series:
-    """One leg, priced from its order book (read now if needed), whether or not it passes the filters."""
-    b.ensure_book(slug)
+    """One leg as scored now, whether or not it passes the filters."""
     df = _flagged(b, p)
     hit = df[df.market_slug == slug] if len(df) else df
     if not len(hit):
         raise HTTPException(404, f"no leg {slug} in this refresh")
-    return _last10(with_fills(hit, b.books, stake=p.stake, theta=config.FEE_TIERS[p.tier], rank_by=p.rank_by)).iloc[0]
+    return _last10(hit).iloc[0]
 
 
 # --- endpoints ---
@@ -209,7 +210,7 @@ class NewBoard(BaseModel):
 @app.post("/api/boards")
 def new_board(req: NewBoard):
     """A fresh refresh for one week. Returns at once; games load in the background (poll the summary)."""
-    for old in _boards.values():  # one rate limit for everyone: only the newest refresh loads and prices
+    for old in _boards.values():  # one rate limit for everyone: only the newest refresh loads
         old.stop()
     b = build_board(req.week)
     board_id = uuid.uuid4().hex[:12]
@@ -251,21 +252,19 @@ def board_summary(board_id: str):
 @app.get("/api/boards/{board_id}/legs")
 def legs(board_id: str, p: P):
     b = _board(board_id)
-    ranked, shown, pricing = scored(b, p, wait=LEGS_WAIT)
-    # Featured: best leg that isn't Out, has a book-confirmed price and a positive edge. Picked once the
-    # board has finished loading and no queued book is left, so it can't change under the user.
-    settled = b.done and pricing["pending"] == 0
-    top = (ranked[(ranked.injury != "Out") & (ranked.price_source == "book") & (pd.to_numeric(ranked[p.rank_by]) > 0)]
-           if len(ranked) else ranked)
+    ranked, shown = scored(b, p)
+    # Featured: best leg that isn't Out and has a positive edge. Picked once the board has finished
+    # loading, so it can't change under the user.
+    top = ranked[(ranked.injury != "Out") & (pd.to_numeric(ranked[p.rank_by]) > 0)] if len(ranked) else ranked
     return {"total_matched": len(b.matches), "passing": len(ranked), "legs": _legs(shown),
-            "featured": (_legs(top.head(1)) or [None])[0] if settled else None, "pricing": pricing,
-            "loading": not b.done}
+            "featured": (_legs(top.head(1)) or [None])[0] if b.done else None, "loading": not b.done}
 
 
 @app.get("/api/boards/{board_id}/legs/{slug}")
 def leg_detail(board_id: str, slug: str, p: P):
     b = _board(board_id)
     r = _row(b, p, slug)
+    b.ensure_book(slug)  # order depth, read once per refresh, only for legs opened here
     games = [{"date": d.isoformat(), "season": s, "value": v, "usage": u, "hit": bool(v >= int(r.line))}
              for d, s, v, u in zip(r.recent_dates, r.recent_seasons, r.recent, r.recent_usage)]
     book, leg = b.books[slug], _legs(pd.DataFrame([r]))[0]
@@ -275,27 +274,127 @@ def leg_detail(board_id: str, slug: str, p: P):
             "depth": {"asks": book["asks"][:8], "bids": book["bids"][:8]}, "depth_error": None}
 
 
-def _now() -> datetime.datetime:  # one clock for the pick log, so tests can pin it
+def _now() -> datetime.datetime:  # one clock for the logs, so tests can pin it
     return datetime.datetime.now(datetime.timezone.utc)
 
 
-@app.post("/api/boards/{board_id}/legs/{slug}/pick")
-def log_pick(board_id: str, slug: str, p: P):
-    """Freeze this leg into the pick log exactly as the leg detail shows it (book fill if read)."""
-    r = _row(_board(board_id), p, slug)
-    now = _now()
-    if r.kickoff <= now:
-        raise HTTPException(409, "This game has already kicked off; picks are logged before kickoff only.")
-    logged = picks_mod.append_pick(picks_mod.new_pick(r, now), picks_mod.PICKS_PATH)
-    return {"logged": logged, "message": f"Logged {r.player} {r.stat} {r.line}+ at {r.cost:.3f} ({r.price_source} price)"
-            if logged else "Already in the pick log"}
+# --- combos: the pre-bet checker and the log of combos already placed (only legs the user ticked) ---
 
 
-@app.post("/api/settle")
-def settle():
-    """Settle pending picks whose game has kicked off (Polymarket first, then Statz)."""
-    settled, errors = picks_mod.settle_pending(picks_mod.PICKS_PATH, _now())
-    return {"settled": settled, "errors": errors}
+class ManualRef(BaseModel):
+    player: str
+    stat: str
+    line: int
+    date: datetime.date
+    statz_slug: str | None = None  # when the name matches several Statz players
+
+
+class LegRef(BaseModel):
+    """A ticked board leg (board_id + slug) or a manual leg."""
+    board_id: str | None = None
+    slug: str | None = None
+    manual: ManualRef | None = None
+
+
+def _manual(m: ManualRef, p: Params) -> dict:
+    try:
+        return combos_mod.resolve_manual_leg(m.player, m.stat, m.line, m.date, m.statz_slug, _now(),
+                                             theta=config.FEE_TIERS[p.tier])
+    except combos_mod.ManualLegError as e:
+        raise HTTPException(422, str(e))
+
+
+def _frozen(ref: LegRef, p: Params) -> tuple[dict, str]:
+    """The leg as it is right now, read server-side (never from the browser), and its source."""
+    if ref.manual:
+        return _manual(ref.manual, p), "manual"
+    if not (ref.board_id and ref.slug):
+        raise HTTPException(422, "a leg is a board leg (board_id + slug) or a manual leg")
+    r = _row(_board(ref.board_id), p, ref.slug)
+    return {**r.to_dict(), "kickoff": r.kickoff.isoformat()}, "board"
+
+
+@app.post("/api/manual-leg")
+def manual_leg(m: ManualRef, p: P):
+    """Resolve a manual leg (Statz player and game, Polymarket market, p before kickoff) for the checker or the form."""
+    return _clean(_manual(m, p))
+
+
+class CheckReq(BaseModel):
+    legs: list[dict]  # p_adj, player, team, opponent, and game_date / date / kickoff: the legs the user ticked
+    multiplier: float | None = None
+
+
+@app.post("/api/check")
+def check(req: CheckReq):
+    """Pre-bet checker: P(all hit), fair multiplier, EV per $1 and the correlation notes for exactly these legs."""
+    if len(req.legs) < 2:
+        raise HTTPException(422, "tick at least 2 legs")
+    return combos_mod.check(req.legs, req.multiplier)
+
+
+class NewCombo(BaseModel):
+    legs: list[LegRef]
+    cost: float
+    multiplier: float
+    placed_at: datetime.datetime | None = None
+    note: str = ""
+
+
+@app.post("/api/combos")
+def log_combo(req: NewCombo, p: P):
+    legs = [_frozen(ref, p) for ref in req.legs]
+    try:
+        cid = combos_mod.add_combo(legs, req.cost, req.multiplier, req.placed_at or _now(), now=_now(), note=req.note)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    return {"combo_id": cid, "message": f"Logged a {len(legs)}-leg combo: ${req.cost:.2f} at {req.multiplier:g}x"}
+
+
+class ComboEdit(BaseModel):
+    cost: float | None = None
+    multiplier: float | None = None
+    note: str | None = None
+
+
+def _edit(fn, *args, **kw):
+    try:
+        fn(*args, **kw)
+    except KeyError as e:
+        raise HTTPException(404, str(e).strip("'\""))
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    return {"ok": True}
+
+
+@app.patch("/api/combos/{combo_id}")
+def edit_combo(combo_id: str, req: ComboEdit):
+    return _edit(combos_mod.edit_combo, combo_id, cost=req.cost, multiplier=req.multiplier, note=req.note, now=_now())
+
+
+@app.delete("/api/combos/{combo_id}")
+def delete_combo(combo_id: str):
+    return _edit(combos_mod.delete_combo, combo_id, now=_now())
+
+
+@app.delete("/api/combos/{combo_id}/legs/{leg_no}")
+def remove_leg(combo_id: str, leg_no: int):
+    return _edit(combos_mod.remove_leg, combo_id, leg_no, now=_now())
+
+
+@app.post("/api/combos/{combo_id}/legs")
+def add_leg(combo_id: str, ref: LegRef, p: P):
+    leg, source = _frozen(ref, p)
+    return _edit(combos_mod.add_leg, combo_id, leg, source, now=_now())
+
+
+class Lfmp(BaseModel):
+    lfmp: float | None  # the void leg's last fair market price, 0..1; null clears it
+
+
+@app.put("/api/combos/{combo_id}/legs/{leg_no}/lfmp")
+def set_lfmp(combo_id: str, leg_no: int, req: Lfmp):
+    return _edit(combos_mod.set_lfmp, combo_id, leg_no, req.lfmp, now=_now())
 
 
 class ManualSettle(BaseModel):
@@ -303,12 +402,32 @@ class ManualSettle(BaseModel):
     price: float | None = None  # void at this price; none = refunded
 
 
-@app.post("/api/picks/{market_slug}/settle")
-def settle_by_hand(market_slug: str, req: ManualSettle):
+def _check_settle(req: ManualSettle) -> None:
     if req.result not in (picks_mod.HIT, picks_mod.MISS, picks_mod.VOID):
         raise HTTPException(422, "result must be hit, miss or void")
     if req.price is not None and not 0 <= req.price <= 1:
         raise HTTPException(422, "price must be between 0 and 1")
+
+
+@app.post("/api/combos/{combo_id}/legs/{leg_no}/settle")
+def settle_combo_leg(combo_id: str, leg_no: int, req: ManualSettle):
+    """By hand, for a leg Polymarket and Statz can't settle (a Statz blank, a manual leg without a market)."""
+    _check_settle(req)
+    return _edit(combos_mod.settle_leg_by_hand, combo_id, leg_no, req.result, req.price, now=_now())
+
+
+@app.post("/api/settle")
+def settle():
+    """Settle combo legs and old single picks whose game has kicked off (Polymarket first, then Statz)."""
+    n_combo, err_combo = combos_mod.settle_pending(_now())
+    n_single, err_single = picks_mod.settle_pending(picks_mod.PICKS_PATH, _now())
+    return {"settled": n_combo + n_single, "errors": {**err_single, **err_combo}}
+
+
+@app.post("/api/picks/{market_slug}/settle")
+def settle_by_hand(market_slug: str, req: ManualSettle):
+    """An old single pick (history), by hand."""
+    _check_settle(req)
     try:
         picks_mod.settle_by_hand(market_slug, req.result, req.price, picks_mod.PICKS_PATH, _now())
     except KeyError:
@@ -317,13 +436,21 @@ def settle_by_hand(market_slug: str, req: ManualSettle):
 
 
 @app.get("/api/results")
-def results():
-    df = picks_mod.load_picks(picks_mod.PICKS_PATH)
-    if df.empty:
-        return {"path": str(picks_mod.PICKS_PATH), "summary": None, "calibration": None, "picks": []}
-    return {"path": str(picks_mod.PICKS_PATH), "summary": picks_mod.summary(df),
-            "calibration": {c: _records(picks_mod.calibration(df, c).astype({"bucket": str})) for c in ("p_adj", "p_raw")},
-            "picks": _records(df.sort_values("logged_at", ascending=False))}
+def results(source: str = "all"):
+    if source not in ("all", "combo", "single"):
+        raise HTTPException(422, "source must be all, combo or single")
+    combos, legs = combos_mod.load()
+    single = picks_mod.load_picks(picks_mod.PICKS_PATH)
+    cal = {c: _records(combos_mod.leg_calibration(legs, single, c, source).astype({"bucket": str})) for c in ("p_adj", "p_raw")}
+    return {
+        "paths": {"combos": str(combos_mod.combos_path()), "legs": str(combos_mod.legs_path()),
+                  "single": str(picks_mod.PICKS_PATH)},
+        "summary": combos_mod.summary(combos) if len(combos) else None,
+        "combos": _clean(combos_mod.view(combos, legs)),
+        "calibration": cal, "source": source,
+        "single": {"summary": picks_mod.summary(single), "picks": _records(single.sort_values("logged_at", ascending=False))}
+        if len(single) else None,
+    }
 
 
 if (WEB / "dist").exists():  # mounted last so /api routes win
@@ -350,7 +477,7 @@ if __name__ == "__main__":
     import uvicorn
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s", datefmt="%H:%M:%S")
-    logging.getLogger("httpx").setLevel(logging.WARNING)  # one line per request drowns the pricing log
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # one line per request drowns the gateway log
     if "--no-build" not in sys.argv:
         _build_frontend()
     port = int(os.environ.get("PORT", 8000))

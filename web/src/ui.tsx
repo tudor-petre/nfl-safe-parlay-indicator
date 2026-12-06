@@ -119,7 +119,7 @@ export function FlagButton({ leg, p }: { leg: Leg; p: Params }) {
   const pop = useRef<HTMLDivElement>(null)
   const [rect, setRect] = useState<DOMRect | null>(null)
 
-  // The board re-ranks while books are read: keep an open popover on its row (setRect only on a move).
+  // The board can re-rank under an open popover (games still loading): keep it on its row (setRect only on a move).
   useLayoutEffect(() => {
     if (!rect || !btn.current) return
     const r = btn.current.getBoundingClientRect()
@@ -169,13 +169,6 @@ export function FlagButton({ leg, p }: { leg: Leg; p: Params }) {
       )}
     </>
   )
-}
-
-/** Where a leg's price comes from: the order book (fill for the stake) or the event's best ask. */
-export function PriceSource({ source }: { source: 'book' | 'event' }) {
-  return source === 'book'
-    ? <span title="Price from the order book: average fill for your stake" className="rounded bg-sky-950 px-1 text-[10px] font-semibold uppercase text-sky-300">book</span>
-    : <span title="Price is the event's best ask; the order book hasn't been read (yet)" className="rounded bg-neutral-800 px-1 text-[10px] font-semibold uppercase text-neutral-400">event</span>
 }
 
 /** Hit/miss squares, oldest left -> newest right; a gap marks the season break. */

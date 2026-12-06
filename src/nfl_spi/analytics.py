@@ -1,6 +1,6 @@
 """Per-prop metrics from SPEC.md "Per-prop metrics". Pure functions: plain data in, plain data out.
 
-p_adjusted, taker_fee, comfort_score and fill_for_stake are the NBA app's (src/spi/analytics.py),
+p_adjusted, taker_fee and comfort_score are the NBA app's (src/spi/analytics.py),
 unchanged. NFL-specific: history comes from the team grids (no game logs), streaks cross the season
 boundary, and usage replaces minutes.
 """
@@ -125,9 +125,10 @@ def usage_ratio(usage: list[float | None], recent: int) -> float | None:
     return mean(u[:recent]) / mean(u)
 
 
-def prop_metrics(games: list[Played], window: int, t: int, ask: float, stat: str, season: int, *,
+def prop_metrics(games: list[Played], window: int, t: int, ask: float | None, stat: str, season: int, *,
                  k: float, m: float, theta: float, near_miss: dict[str, int], usage_recent: int) -> dict:
-    """All metrics for one prop, priced at `ask` (the event's best ask; the fill comes from /book later).
+    """All metrics for one prop, priced at `ask` (the event's best ask). ask None (a manual combo leg with
+    no open market): no fee, cost or edge.
 
     games = his games played, newest first (history()); window = team games in the grid; t = value
     needed; season = the season of the game being bet on.
@@ -136,8 +137,8 @@ def prop_metrics(games: list[Played], window: int, t: int, ask: float, stat: str
     n = len(xs)
     s, s_season = streak(xs, t, [g.season for g in games], season)
     h = sum(x >= t for x in xs)
-    fee = taker_fee(ask, theta)
-    cost = ask + fee
+    fee = taker_fee(ask, theta) if ask is not None else None
+    cost = ask + fee if ask is not None else None
     p_raw = 1.0 if s > 0 else None  # hit rate over the active streak; undefined without one
     p_adj = p_adjusted(h, n, k, m)
     in_streak = xs[:s]
@@ -153,8 +154,8 @@ def prop_metrics(games: list[Played], window: int, t: int, ask: float, stat: str
         "cost": cost,
         "p_raw": p_raw,
         "p_adj": p_adj,
-        "edge_raw": p_raw - cost if p_raw is not None else None,
-        "edge_adj": p_adj - cost if p_adj is not None else None,
+        "edge_raw": p_raw - cost if p_raw is not None and cost is not None else None,
+        "edge_adj": p_adj - cost if p_adj is not None and cost is not None else None,
         "min_margin": min(in_streak) - t if s else None,
         "avg_margin": mean(x - t for x in in_streak) if s else None,
         "std": pstdev(xs) if n else None,
@@ -162,28 +163,3 @@ def prop_metrics(games: list[Played], window: int, t: int, ask: float, stat: str
         "comfort": comfort_score(mean(x - t for x in in_streak), pstdev(xs)) if s else None,
         "usage_ratio": usage_ratio([g.usage for g in games], usage_recent),
     }
-
-
-def fill_for_stake(asks: list[tuple[float, float]], stake: float, theta: float) -> dict:
-    """Buy `stake` dollars of YES by walking the ask levels (price, contracts), cheapest first.
-
-    Returns avg_price (dollars per contract, before fees), contracts, spent (dollars, at most stake),
-    fee_per_contract (taker fee theta*p*(1-p) charged per fill at each level's price, on top of the
-    stake) and filled (False when the whole book is worth less than the stake: "thin").
-    Contract amounts are not rounded to the exchange's 0.01 step.
-    """
-    spent = contracts = fee = 0.0
-    for px, qty in sorted(asks):
-        left = stake - spent
-        if left <= 1e-9:
-            break
-        if px <= 0 or qty <= 0:
-            continue
-        take = min(qty, left / px)
-        spent += take * px
-        contracts += take
-        fee += taker_fee(px, theta) * take
-    if contracts == 0:
-        return {"avg_price": None, "contracts": 0.0, "spent": 0.0, "fee_per_contract": None, "filled": False}
-    return {"avg_price": spent / contracts, "contracts": contracts, "spent": spent,
-            "fee_per_contract": fee / contracts, "filled": spent >= stake - 1e-6}

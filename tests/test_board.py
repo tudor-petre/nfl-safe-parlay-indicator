@@ -1,8 +1,6 @@
 import time
 from datetime import datetime, timezone
 
-import pandas as pd
-import pytest
 
 import nfl_spi.board as bd
 from tests.conftest import BEFORE, FakeStatz, HOU_PIT, LEAGUE, parse_games, sc
@@ -110,70 +108,7 @@ def test_out_player_ranks_last(fake_sources):
     assert r.stat.tolist()[-1] == "PASS TD"
 
 
-# --- fills from order books ---
-
-
-def legs(fake_sources):
-    return ranked(bd.build_board(background=False, now=BEFORE))
-
-
-def test_book_fill_reprices_and_marks_the_source(fake_sources):
-    r = legs(fake_sources)
-    slug = r.market_slug[0]
-    out = bd.with_fills(r, {slug: bd.fetch_book(slug)}, stake=20, theta=0.11, rank_by="edge_adj")
-    by = out.set_index("market_slug")
-    assert by.loc[slug, "price_source"] == "book"
-    assert by.loc[slug, "fill_price"] == pytest.approx(0.82)  # 25 @ 0.82 covers the $20 stake
-    assert (by.drop(index=slug).price_source == "event").all()  # the rest keep the event's best ask
-    assert by.loc[slug, "edge_adj"] == pytest.approx(by.loc[slug, "p_adj"] - by.loc[slug, "cost"])
-
-
-def test_fills_re_rank_the_board(fake_sources):
-    r = legs(fake_sources)  # PASS TD leads at its 0.73 event ask
-    books = {s: bd.fetch_book(s) for s in r.market_slug}  # every book asks from 0.82
-    out = bd.with_fills(r, books, stake=20, theta=0.11, rank_by="edge_adj")
-    assert out.stat.tolist()[0] == "REC YDS" and (out.price_source == "book").all()
-
-
-def test_failed_book_keeps_the_event_price_and_says_why(fake_sources):
-    r = legs(fake_sources)
-    out = bd.with_fills(r, {r.market_slug[0]: "HTTPStatusError: 429"}, stake=20, theta=0.11, rank_by="edge_adj")
-    row = out[out.market_slug == r.market_slug[0]].iloc[0]
-    assert row.price_source == "event" and row.book_error == "HTTPStatusError: 429" and row.edge_adj == r.edge_adj[0]
-
-
-def test_thin_and_empty_books(fake_sources):
-    r = legs(fake_sources)
-    a, b2 = r.market_slug[0], r.market_slug[1]
-    out = bd.with_fills(r, {a: {"asks": [(0.80, 5.0)], "bids": []}, b2: {"asks": [], "bids": []}},
-                        stake=20, theta=0.11, rank_by="edge_adj").set_index("market_slug")
-    assert out.loc[a, "thin"] and "thin: $4.00 of $20" in out.loc[a, "flag_text"]
-    assert out.loc[b2, "unpriced"] and pd.isna(out.loc[b2, "edge_adj"]) and out.index[-1] == b2  # ranked last
-
-
-def test_background_pricing_reads_books_best_first(fake_sources):
-    b = bd.build_board(background=False, now=BEFORE)
-    order = ranked(b).market_slug.tolist()
-    b.price(order, wait=2)
-    assert fake_sources == order and b.pricing_pending == 0
-
-
-def test_stop_reads_no_more_books(fake_sources, monkeypatch):
-    real = bd.fetch_book
-
-    def slow(slug):
-        time.sleep(0.05)
-        return real(slug)
-
-    monkeypatch.setattr(bd, "fetch_book", slow)
-    b = bd.build_board(background=False, now=BEFORE)
-    slugs = ranked(b).market_slug.tolist()
-    b.price(slugs)
-    b.stop()
-    b._worker.join(timeout=2)
-    assert len(fake_sources) <= 1 and b.pricing_pending == 0  # at most the book already in flight
-    b.price(slugs, wait=0.2)  # an old tab still polling doesn't restart it
-    assert len(fake_sources) <= 1
+# --- refreshes and order books ---
 
 
 def test_stop_loads_no_more_games(fake_sources, monkeypatch):

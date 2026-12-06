@@ -4,15 +4,13 @@ Ported from the NBA app (src/spi/board.py). NFL changes, decided after measuring
 one call per 2 s (CLAUDE.md, SPEC.md "Pipeline"):
 - build_board() returns at once; a background loader fetches one game at a time, in kickoff order,
   and each game joins the board as soon as it's done (progressive load).
-- Legs are scored at the event's best ask. Order books are read only for legs that pass the filters
-  (strongest first, in the background) and for the leg the user opens; a leg with a book is
-  re-priced at its fill for the stake (price_source "book"), the rest keep "event".
+- Legs are priced at the event's best ask (no stake, no fill). The order book is read only for the leg
+  the user opens, for its order depth.
 """
 
 import asyncio
 import logging
 import threading
-import time
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -21,7 +19,7 @@ import httpx
 import pandas as pd
 
 from nfl_spi import config
-from nfl_spi.analytics import fill_for_stake, history, prop_metrics, season_of
+from nfl_spi.analytics import history, prop_metrics, season_of
 from nfl_spi.filters import ET
 from nfl_spi.matching import match_props, needs_search, rosters_from_grids
 from nfl_spi.models import Game, Injury, Match, Projection, Skipped, TeamGrid, Unmatched
@@ -47,15 +45,10 @@ class Board:
     grids: dict[str, dict[str, TeamGrid]] = field(default_factory=lambda: defaultdict(dict))  # team -> stat -> grid
     injuries: dict[str, list[Injury]] = field(default_factory=dict)
     projections: dict[str, list[Projection]] = field(default_factory=dict)
-    books: dict[str, dict | str] = field(default_factory=dict)  # market slug -> order book or error, this refresh only
+    books: dict[str, dict | str] = field(default_factory=dict)  # order books of legs opened in the detail panel
     done: bool = False  # the loader has finished (every game loaded or failed)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
-    # background pricing (one worker per refresh): queue of slugs to read, best legs first
-    _queue: list[str] = field(default_factory=list, repr=False)
-    _cv: threading.Condition = field(default_factory=threading.Condition, repr=False)
-    _worker: threading.Thread | None = field(default=None, repr=False)
-    _last_poll: float = field(default=0.0, repr=False)
-    _stopped: bool = field(default=False, repr=False)  # a newer refresh took over: load and price no more
+    _stopped: bool = field(default=False, repr=False)  # a newer refresh took over: load no more games
 
     def score(self, *, k: float = config.PRIOR_WEIGHT, m: float = config.PRIOR_MEAN,
               theta: float = config.FEE_TIERS[config.FEE_TIER], near_miss: dict[str, int] = config.NEAR_MISS) -> pd.DataFrame:
@@ -65,67 +58,10 @@ class Board:
             injuries, projections = dict(self.injuries), dict(self.projections)
         return board_rows(matches, grids, injuries, projections, k=k, m=m, theta=theta, near_miss=near_miss)
 
-    def price(self, slugs, wait: float = 0.0) -> None:
-        """Queue order books to read in the background, in the given order (pass legs best-first), then wait
-        up to `wait` seconds for them. Each call also marks the refresh as watched; a refresh nobody polls
-        stops pricing (PRICING_ABANDON)."""
-        slugs = list(dict.fromkeys(slugs))
-        with self._cv:
-            self._last_poll = time.monotonic()
-            if self._stopped:
-                return
-            for s in slugs:
-                if s not in self.books and s not in self._queue:
-                    self._queue.append(s)
-            if self._queue and not (self._worker and self._worker.is_alive()):
-                log.info("pricing %d legs (%d books to read)", len(slugs), len(self._queue))
-                self._worker = threading.Thread(target=self._price_loop, daemon=True, name="pricing")
-                self._worker.start()
-            if wait:
-                self._cv.wait_for(lambda: all(s in self.books for s in slugs), timeout=wait)
-
     def stop(self) -> None:
-        """A newer refresh took over (they share the gateway's rate limit): load no more games and read
-        no more order books. A game or book request already in flight still finishes."""
-        with self._cv:
-            self._stopped = True
-            if self._queue:
-                log.info("pricing stopped: a newer refresh started (%d books left)", len(self._queue))
-            self._queue.clear()
-            self._cv.notify_all()
-
-    @property
-    def pricing_pending(self) -> int:
-        with self._cv:
-            return len(self._queue)
-
-    def _price_loop(self) -> None:
-        start = time.monotonic()
-        while True:
-            with self._cv:
-                if not self._queue:
-                    log.info("pricing done in %.1fs", time.monotonic() - start)
-                    return
-                if time.monotonic() - self._last_poll > config.PRICING_ABANDON:
-                    log.info("pricing stopped: nobody is watching this refresh (%d books left)", len(self._queue))
-                    self._queue.clear()
-                    return
-                if time.monotonic() - start > config.PRICING_DEADLINE:
-                    log.info("pricing deadline: %d legs keep the event price", len(self._queue))
-                    self._queue.clear()
-                    self._cv.notify_all()
-                    return
-                slug = self._queue[0]
-            try:
-                book: dict | str = fetch_book(slug)
-            except Exception as e:  # timeout, retries used up, bad payload: the leg keeps the event price
-                book = _err_text(e)
-                log.warning("book %s failed: %s", slug, book)
-            with self._cv:
-                self.books[slug] = book
-                if slug in self._queue:
-                    self._queue.remove(slug)
-                self._cv.notify_all()
+        """A newer refresh took over (they share the gateway's rate limit): load no more games.
+        A game request already in flight still finishes."""
+        self._stopped = True
 
     def ensure_book(self, slug: str) -> None:
         """Read one leg's order book now (the leg the user opened), unless this refresh already has it."""
@@ -188,50 +124,6 @@ def filter_and_rank(df: pd.DataFrame, *, min_streak: int, min_season: int, max_p
            & df.stat.isin(stats) & (df.date == date if date else True)]
     return (f.assign(_out=f.injury.eq("Out")).sort_values(["_out", rank_by], ascending=[True, False])
              .drop(columns="_out").reset_index(drop=True))
-
-
-def with_fills(df: pd.DataFrame, books: dict[str, dict | str], *, stake: float, theta: float, rank_by: str) -> pd.DataFrame:
-    """Pure: re-price each leg whose order book has been read at its average fill for `stake` dollars.
-
-    `ask` stays the event's best ask. price_source = "book" for a read book (fee, cost and both edges
-    move to the fill), "event" otherwise (event best ask; book_error says why if the read failed). A book
-    worth less than the stake is "thin" (priced at what it fills); a book with no asks leaves the leg
-    unpriced, ranked last. Ranks on the best price known for each leg; Out players last.
-    """
-    if not len(df):
-        return df
-    rows = []
-    for _, r in df.iterrows():
-        r = r.copy()
-        book = books.get(r.market_slug)
-        r["price_source"], r["fill_price"], r["fill_contracts"], r["fillable"] = "event", None, None, None
-        r["thin"], r["book_error"], r["unpriced"] = False, None, False
-        extra = ""
-        if isinstance(book, str):
-            r["book_error"] = book
-        elif isinstance(book, dict):
-            r["price_source"] = "book"
-            f = fill_for_stake(book["asks"], stake, theta)
-            r["thin"], r["fillable"] = not f["filled"], f["spent"]
-            if f["avg_price"] is None:
-                r["fee"] = r["cost"] = r["edge_raw"] = r["edge_adj"] = None
-                r["unpriced"] = True
-                extra = "thin: no asks"
-            else:
-                r["fill_price"], r["fill_contracts"] = f["avg_price"], f["contracts"]
-                r["fee"] = f["fee_per_contract"]
-                r["cost"] = f["avg_price"] + f["fee_per_contract"]
-                r["edge_raw"] = None if pd.isna(r["p_raw"]) else r["p_raw"] - r["cost"]
-                r["edge_adj"] = None if pd.isna(r["p_adj"]) else r["p_adj"] - r["cost"]
-                if r["thin"]:
-                    extra = f"thin: ${f['spent']:.2f} of ${stake:.0f}"
-        r["flag_text"] = ", ".join(x for x in (r.get("flag_text") or "", extra) if x)
-        rows.append(r)
-    out = pd.DataFrame(rows)
-    out[rank_by] = pd.to_numeric(out[rank_by])
-    out = out.assign(_out=out.injury.eq("Out"))
-    return (out.sort_values(["_out", "unpriced", rank_by], ascending=[True, True, False], na_position="last")
-               .drop(columns="_out").reset_index(drop=True))
 
 
 def skipped_summary(skipped: list[Skipped]) -> list[str]:

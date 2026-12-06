@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { api, type GameRow, type LegDetail, type Params } from './api'
 import { etDateTime, price, qty, shortDate, signed } from './format'
 import { flagExplanations } from './flags'
-import { Button, Card, EdgeBadge, FlagList, HitSquares, Injury, PriceSource, Tabs, TeamAccent, TH } from './ui'
+import { Button, Card, EdgeBadge, FlagList, HitSquares, Injury, Tabs, TeamAccent, TH } from './ui'
 
 const USAGE_LABEL: Record<string, string> = {
   'PASS YDS': 'Att', 'PASS TD': 'Att', COMP: 'Att', INT: 'Att', ATT: 'Att', 'RUSH YDS': 'Car', CAR: 'Car',
@@ -15,15 +15,13 @@ export function LegDetailView({ boardId, slug, p, onBack }: { boardId: string; s
   const [d, setD] = useState<LegDetail | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [tab, setTab] = useState<'games' | 'rules'>('games')
-  const [note, setNote] = useState<{ text: string; ok: boolean } | null>(null)
-  const [logging, setLogging] = useState(false)
 
   useEffect(() => {
     api.leg(boardId, slug, p).then(setD).catch((e) => setErr(String(e)))
   }, [boardId, slug, p])
 
   if (err) return <Card className="p-6 text-center text-red-300">Couldn't load this leg: {err}<div className="mt-3"><Button onClick={onBack}>← Back to board</Button></div></Card>
-  if (!d) return <Card className="p-6 text-center text-neutral-400"><span role="status">Loading leg and its order book…</span></Card>
+  if (!d) return <Card className="p-6 text-center text-neutral-400"><span role="status">Loading leg and its order depth…</span></Card>
 
   const l = d.leg
   const flags = flagExplanations(l, p)
@@ -38,16 +36,6 @@ export function LegDetailView({ boardId, slug, p, onBack }: { boardId: string; s
             <div className="mt-1"><EdgeBadge edge={l.edge_adj} big /> <span className="text-xs text-neutral-400">edge (adj), points</span></div>
           </div>
           <div className="flex flex-col items-end gap-2">
-            <Button primary disabled={logging} onClick={() => {
-              setLogging(true)
-              api.logPick(boardId, slug, p)
-                .then((r) => setNote({ text: r.message, ok: r.logged }))
-                .catch((e) => setNote({ text: `Couldn't log: ${e}`, ok: false }))
-                .finally(() => setLogging(false))
-            }} title="Save this leg as it is now: price (book fill or event ask) with fee, p, edges, streak, flags, injury">
-              {logging ? 'Logging…' : '☆ Log pick'}
-            </Button>
-            {note && <span role="status" className={`max-w-60 text-right text-xs ${note.ok ? 'text-emerald-400' : 'text-neutral-400'}`}>{note.text}</span>}
             <a href={l.market_url} target="_blank" rel="noreferrer" className="text-sm font-medium text-sky-400 underline">Open on Polymarket US ↗</a>
           </div>
         </div>
@@ -60,21 +48,14 @@ export function LegDetailView({ boardId, slug, p, onBack }: { boardId: string; s
 
       <div className="grid gap-3 lg:grid-cols-[360px_minmax(0,1fr)]">
         <div className="space-y-3">
-          <Card title={<span className="flex items-center justify-between">Price (YES) <PriceSource source={l.price_source} /></span>}>
+          <Card title="Price (YES)">
             <dl className="grid grid-cols-2 gap-2 p-3 text-sm">
-              <Field k="Event best ask" v={price(l.ask)} />
+              <Field k="Best ask" v={price(l.ask)} />
               <Field k="Bid" v={price(l.bid)} />
-              <Field k={`Fill for $${p.stake}`} v={l.price_source === 'book' ? price(l.fill_price, 3) : '—'} />
               <Field k="Fee" v={price(l.fee, 3)} />
-              <Field k="Cost (price + fee)" v={price(l.cost, 3)} />
+              <Field k="Cost (best ask + fee)" v={price(l.cost, 3)} />
               <Field k="Spread" v={price(l.spread)} />
             </dl>
-            {l.price_source === 'book' && l.fill_contracts != null && !l.thin && (
-              <p className="px-3 pb-3 text-xs text-neutral-400">${p.stake} buys {l.fill_contracts.toFixed(2)} contracts at an average {price(l.fill_price, 4)}.</p>
-            )}
-            {l.thin && <p className="px-3 pb-3 text-xs text-amber-300">Thin: the whole ask book fills only ${(l.fillable ?? 0).toFixed(2)} of your ${p.stake}. Edge is at that fill.</p>}
-            {l.unpriced && <p className="px-3 pb-3 text-xs text-red-300">The order book has no asks: nothing to buy.</p>}
-            {l.book_error && <p className="px-3 pb-3 text-xs text-red-300">Order book unavailable ({l.book_error}): fee and edge use the event's best ask.</p>}
           </Card>
           <Card title="Flags">
             <div className="p-3 text-[13px]">{flags.length ? <FlagList items={flags} /> : <p className="text-neutral-400">No flags on this leg.</p>}</div>

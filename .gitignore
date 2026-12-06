@@ -1,6 +1,7 @@
 .env
 .env.*
 data/
+data/*.csv
 .venv/
 node_modules/
 dist/

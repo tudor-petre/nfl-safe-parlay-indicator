@@ -111,6 +111,12 @@ def test_fee_cost_and_edges():
     assert r["edge_adj"] == pytest.approx(16 / 18 - 0.8176)
 
 
+def test_no_price_means_no_fee_cost_or_edge():
+    r = metrics([25] * 8, 20, ask=None)  # a manual combo leg whose market isn't open
+    assert (r["fee"], r["cost"], r["edge_raw"], r["edge_adj"]) == (None, None, None, None)
+    assert r["p_adj"] == pytest.approx(16 / 18) and r["streak"] == 8
+
+
 def test_comfort_metrics_and_near_misses_per_stat():
     r = metrics([24, 22, 20, 26], 20)  # REC YDS tolerance 5
     assert (r["min_margin"], r["avg_margin"]) == (0, 3)
@@ -134,26 +140,3 @@ def test_usage_ratio():
     assert a.usage_ratio([4, 4, 4, 8, 8, 8], 3) == pytest.approx(4 / 6)
     assert a.usage_ratio([None, 6, 6, 6], 3) == pytest.approx(1.0)  # games without a figure are skipped
     assert a.usage_ratio([5, 5], 3) is None and a.usage_ratio([0, 0, 0], 3) is None
-
-
-# --- stake fill (the NBA app's tests) ---
-
-
-def test_fill_dust_level_then_real_depth():
-    f = a.fill_for_stake([(0.82, 0.01), (0.84, 21), (0.85, 242)], 20, THETA)
-    assert f["filled"] and f["spent"] == pytest.approx(20)
-    assert f["avg_price"] == pytest.approx(20 / (0.01 + 21 + 2.3518 / 0.85))  # 0.84116, not the 0.82 dust
-
-
-def test_fill_multi_level_unsorted_input():
-    f = a.fill_for_stake([(0.60, 100), (0.50, 10)], 10, THETA)
-    assert f["filled"] and f["avg_price"] == pytest.approx(6 / 11)
-
-
-def test_fill_unfillable_book_is_thin():
-    f = a.fill_for_stake([(0.90, 5), (0.95, 5)], 20, THETA)
-    assert not f["filled"] and f["spent"] == pytest.approx(9.25) and f["avg_price"] == pytest.approx(0.925)
-
-
-def test_fill_empty_book():
-    assert a.fill_for_stake([], 20, THETA)["avg_price"] is None
