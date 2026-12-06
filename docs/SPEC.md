@@ -1,7 +1,7 @@
 # Spec — NFL Safe Parlay Indicator v1
 
 Sibling of the NBA Safe Parlay Indicator. Everything not changed here works exactly as in the NBA
-spec (fill walk, fee, edge, p_adj, flags, pick log). Sections below follow the NBA spec's order.
+spec (fee, edge, p_adj, flags, combo checker and log). Sections below follow the NBA spec's order.
 Facts are marked **[verified 2026-12-05]** with their source, or **[unverified]** when they still
 need checking. Field-level details and the calls behind them: `docs/DATA_SOURCES.md`.
 NBA reference: `~/Developer/safe-parlay-indicator` (Statz client `src/spi/sources/statz.py`,
@@ -15,7 +15,8 @@ Show, on one page, every NFL player prop currently listed on **Polymarket US** w
 2. the YES price (best ask) is **at or below 95¢** (adjustable),
 
 ranked by **edge**, with enough context (streak comfort, injury status, optional filters) for the
-user to pick legs himself. Single legs only: no combos, no trading, no stored keys.
+user to pick legs himself. The board ranks single legs only; the user builds combos himself (the app
+only checks and logs the combos he picks, see "Combos"). No trading, no stored keys.
 
 **Stats in scope for v1** (the Polymarket US `sportsMarketType` → the Statz grid stat):
 
@@ -65,7 +66,7 @@ rules text, and docs.polymarket.us/faqs/sports-faqs.
 - **YES best ask = market `bestAskQuote.value`** (= the Yes side's `quote.value`); YES best bid =
   `bestBidQuote.value`, absent when there is no bid. Matched `/book` on 6 of 6 markets. The Yes
   side's `price` is the best **bid**, falling back to the ask when there is no bid, so it is never
-  used as a price. `/book` stays the source of truth for fills.
+  used as a price. `/book` gives the order depth shown for an opened leg.
 - `outcomePrices` is a JSON-encoded string (parse twice). Event slugs use the ET game date
   (`nfl-dal-sea-2026-12-07` kicks off 01:15 UTC on Dec 8).
 - **Gateway rate limit** (shared by all endpoints): measured 2026-12-05, about **one call per 2 s
@@ -88,12 +89,11 @@ rules text, and docs.polymarket.us/faqs/sports-faqs.
    **Progressive load (Tudor's decision, step 6):** a refresh returns at once and loads the week's
    games one at a time in kickoff order; each game joins the board as soon as its props, grids and
    matches are in, and the Games card shows each game as queued / loading / loaded / error.
-   **Pricing (Tudor's decision, step 6):** legs are ranked at the event's best ask (`bestAskQuote`),
-   so no `/book` is needed to rank. `/book` is read only for legs that pass the filters (strongest
-   first, in the background: one at a time, 5 s timeout, 3 retries, 120 s run cap) and for the leg the
-   user opens. Once a leg's book is read it is re-priced at its fill for the stake and re-ranked on
-   that; every leg is marked **book** (fill from the order book) or **event** (event best ask, book not
-   read yet or failed). Live, week 13: first legs after ~6 s, 13 games in ~55 s, 76 books in ~3.5 min.
+   **Pricing (Tudor's decision, 2026-12-06; replaces step 6's background book pricing):** no stake.
+   Legs are priced and ranked at the event's best ask (`bestAskQuote`); `/book` is read only for the
+   leg the user opens, for its order depth (5 s timeout, 3 retries). The book pass it replaces read
+   76 books in ~3.5 min on week 13. Known cost: the listing has no size at the best ask, so a dust ask
+   can't be flagged and shows as the ask. Live, week 13: first legs after ~6 s, 13 games in ~55 s.
    **Gateway calls are spaced out:** at least `GATEWAY_MIN_INTERVAL` (config, default 2.0 s, the
    measured safe pace) between any two gateway requests, `/book` and event calls alike, since they
    share one limit. On a 429 every caller still pauses for its `Retry-After` (capped at 10 s), as in
@@ -160,12 +160,9 @@ For SCRIM YDS a game is played if either grid has a value; blanks count as 0 in 
 With n ≤ 15 the prior weighs about as much as the data, which is intended here. Examples:
 8/8 → 0.889; 12/12 → 0.909; 13/15 → (13 + 8)/25 = 0.84.
 
-**Stake fill, fee, cost, edge, featured leg:** as the NBA spec (stake $20, walk the `/book` asks,
-θ·p·(1−p) fee with θ from `config.py`, default 0.11; edge = p − (fill + fee); thin handling), except
-that a leg whose book isn't read yet (or failed) is priced at the event's best ask and marked
-**event**, ranked with the rest, instead of "price unverified" ranked last. A book with no asks leaves
-the leg unpriced, ranked last. Featured = best non-Out, **book**-priced, positive-edge leg, picked once
-every game has loaded and no queued book is left.
+**Fee, cost, edge, featured leg:** as the NBA spec after its combo change: no stake, θ·p·(1−p) fee on
+the best ask with θ from `config.py` (default 0.11); cost = best ask + fee; edge = p − cost. Featured =
+best non-Out, positive-edge leg, picked once every game has loaded.
 
 **Streak comfort:** as NBA (`min_margin`, `avg_margin`, `std`, `near_misses`, `comfort_score`).
 Near-miss tolerance per stat in config: yards stats ≤ 5 yds (pass yds ≤ 10), counts ≤ 1, TDs 0.
@@ -240,20 +237,19 @@ football icon.
   time, load status, away / @ home with Statz projected points and win %); clicking a loaded game
   shows only its legs. ← / → move between game days: never before today; → past the week's last game
   day loads the next week; ← on the first day of a later week goes back to the previous week's last
-  day. Changing the day changes the board legs (and the order books read).
+  day. Changing the day changes the board legs.
 - Right: tabs **Board / Results / Skipped**. Board: pill toggle **All / PASS / RUSH / REC / TD**,
   collapsible Filters panel ("Advanced": k, m, near-miss tolerances, fee tier; a **Safer** tick box
   that highlights, never hides, legs whose ask + edge (adj) / 100 is 0.88 or higher, i.e. roughly
   p_adj − fee ≥ 0.88: tinted row with a blue edge and a "Safer" label), ranked table of the
-  shown day's legs. Columns, in order: rank, player (team accent; team vs opp · kickoff), leg,
+  shown day's legs. Columns, in order: a tick box (for the combo checker), rank, player (team accent; team vs opp · kickoff), leg,
   **injury**, **flag icon**, best ask, edge (adj) badge, streak (with "N this yr"), last 10 as hit/miss
-  squares (season break marked), hits/games, comfort. Fill (book / event), fee, raw edge, p_raw, p_adj
+  squares (season break marked), hits/games, comfort. Fee, cost, raw edge, p_raw, p_adj
   and usage are shown only in the leg detail. **Injury and the flag icon are on screen without
   horizontal scrolling at 1440 px** (the whole table fits at 1440 px). Out rows dimmed at the bottom.
   - **Flag icon:** one per leg, coloured by its most serious flag: **red** = injury-listed (wins over
     everything), **orange** = Statz projection below the line (alone or with usage), **yellow** =
-    usage dropping only, **grey** = only other flags (short week, blowout risk, team mismatch, thin
-    book) or flags that can't be computed; no icon without flags. Clicking it opens a popover that
+    usage dropping only, **grey** = only other flags (short week, blowout risk, team mismatch) or flags that can't be computed; no icon without flags. Clicking it opens a popover that
     explains each flag in plain words with the numbers behind it (e.g. usage 0.62× vs the 0.75×
     threshold); the leg detail lists the same explanations in a Flags card.
   - **Edge (adj) badge:** background on a continuous scale by size: dim to saturated green for
@@ -261,32 +257,66 @@ football icon.
     kept readable).
 - Row click → leg detail (as NBA): price block, order depth, stat-minus-line chart per game, every
   number, his game-by-game for the prop's stat with usage sub-values, market rules.
-- Data loads on page open and fills in game by game (progress shown), books price in the background
-  (progress shown); per-player and per-game errors don't break the page. A day whose games are
+- Data loads on page open and fills in game by game (progress shown); per-player and per-game errors don't break the page. A day whose games are
   loaded with no props says Polymarket hasn't listed them yet (about 4 days before kickoff).
 - Projections apply only to Statz's current week; a later week's legs show `projection?`.
 
-## Pick log (v1.1)
-As the NBA spec (`data/picks.csv`, gitignored; same fields; no double logging),
-**Log pick** (leg detail) freezes the leg as shown: the price actually payable (the order-book fill
-for the stake plus fee when the book was read, else the event's best ask plus fee) and which one
-(`price_source`), p_raw, p_adj, both edges, streak (and this season's part), hits/games, comfort, flags
-and injury. Logging is refused once the game has kicked off. The Results tab lists the log.
-Settlement, NFL-specific:
-Runs on page load and on Refresh (as in the NBA app), for picks whose game has kicked off; settlement
-errors show as warnings and leave those picks as they were:
+## Combos (v1.2): checker and log of combos already placed
+Ported from the NBA app (its PR #2). The user places Polymarket US combos himself. The app evaluates
+and records only the legs he ticks: it never suggests, ranks or auto-selects combos.
+- **Pre-bet checker:** tick legs on the board (plus optional manual legs), enter the quoted multiplier.
+  Shows P(all hit) = ∏ p_adj, fair multiplier = 1 / ∏ p_adj, EV per $1 = ∏ p_adj × multiplier − 1.
+  Any leg without p_adj → the three numbers are "—". **Same game** (same New York game day and the
+  same two teams, either side) → the numbers are marked **rough** (≈), with a note: NFL legs in one
+  game move together (a QB and his receivers, both offenses in a shootout), more than NBA legs. Two
+  legs on the same player (e.g. REC and REC YDS) get their own note. **Log as placed** opens the form.
+- **Combo log:** `data/combos.csv` (one row per combo: combo_id, placed_at, cost $, multiplier at
+  placement, status, payout, P&L, note) + `data/combo_legs.csv` (one row per leg: the leg's ask, fee,
+  cost, p_raw, p_adj, edges, streak, injury, flags as of logging, read server-side, never from the
+  browser; then its settlement, `settlement_px` and `lfmp`). Only the placement multiplier is stored.
+  Combos can be edited (cost, multiplier, note, remove a leg, add a manual leg) or deleted; a combo
+  keeps at least 2 legs.
+- **Manual legs** (placed, not on the board): player, stat, line, game day. The player is found with
+  Statz search; his game with Statz `get_upcoming_games` (the current week, then the weeks either
+  side; a final game has no kickoff in Statz, so it's taken on its week); the market with one
+  Polymarket event call (`nfl-{away}-{home}-{date}`, Polymarket's team codes) matched on player, stat
+  and line. Before kickoff, p_raw / p_adj / streak come from his team grids as on the board; the ask
+  (and so the edge) only while the market is open. A found market makes the leg settle from
+  Polymarket like a board leg; without one it settles from Statz or by hand.
+- **Settlement** (Polymarket US Combos FAQ, DATA_SOURCES.md): payout = cost × multiplier × ∏ leg
+  values; hit = 1, miss = 0, void = its LFMP. A leg is void in the NFL when the player takes no snap
+  (inactive) or the game is postponed more than 48 h; Polymarket then resolves its market between 0
+  and 1. Each leg settles as below. Any miss → **lost** (payout 0). All hit → **won**. A void leg and
+  no miss → **needs review**: Polymarket's resolved price is kept as `settlement_px` and offered as a
+  suggestion; the user confirms or types the LFMP, never applied automatically (no NFL void seen yet).
+  Otherwise **pending**: a Thursday-to-Monday combo waits for Monday night ("waiting on" shown).
+  A leg neither source can settle gets hit / miss / void buttons once its game has kicked off; a void
+  by hand with a price confirms that price as its LFMP.
+- **Results tab:** combo summary (record, cost, payout, P&L, ROI = P&L / cost over settled combos;
+  review and pending counted apart); per combo its legs, the multiplier got vs the fair one (rough
+  when legs share a game), what it waits on; leg calibration by p_adj and p_raw over every combo leg
+  and every old single pick, with a filter (all / combo / single); the old single-pick log below as
+  history.
+
+## Pick log (v1.1, history only)
+Single picks were logged to `data/picks.csv` before combos ("Log pick" in the leg detail, now
+removed); the file is kept, shown in Results, still settled, and can be settled by hand.
+Settlement of a leg (single picks and combo legs), NFL-specific:
+Runs on page load and on Refresh (as in the NBA app), for legs whose game has kicked off; settlement
+errors show as warnings and leave those legs as they were:
 - **Primary: Polymarket's own result**, from one event call per game (every market's `status` and
   `outcomePrices`; `GET /v1/markets/{slug}/settlement` gives the same). Resolved YES 1 = hit
-  (P&L 1 − cost), 0 = miss (−cost), anything else = void at that price (P&L price − cost). No void
-  seen yet, so its exact value is [unverified]. Verified live 2026-12-05 on BAL–HOU: a 1 and a 0.
+  (P&L 1 − cost), 0 = miss (−cost), anything else = void at that price (P&L price − cost); a leg
+  logged without a price (manual) has no per-leg P&L. No void seen yet, so its exact value is
+  [unverified]. Verified live 2026-12-05 on BAL–HOU: a 1 and a 0.
 - **Until Polymarket resolves:** Statz grid, once it has the game. Value present → hit/miss on it
   (`settled_by: statz`). Blank → **stays pending** with "did he play?", never guessed: a blank can
   be a special-teams-only snap, which is a real miss on Polymarket, not a void. Statz-settled picks
   are re-checked on later runs and **Polymarket's result replaces Statz's** once resolved.
-- **By hand:** Hit / Miss / Void buttons on pending picks (void = refund, P&L 0).
-- Results tab: record, hit rate, staked, P&L, P&L per $1 (one contract per pick; voids counted
-  but left out of hit rate, P&L per $1 and calibration), calibration buckets (<80, 80–85, 85–90,
-  90–95, 95–100 %) by p_adj and p_raw, and every pick with how it was settled.
+- **By hand:** Hit / Miss / Void buttons on pending legs (a single pick's void = refund, P&L 0).
+- Single-pick history in Results: record, hit rate, P&L per contract, every pick with how it was
+  settled. Calibration buckets (<80, 80–85, 85–90, 90–95, 95–100 %) by p_adj and p_raw cover hit /
+  miss legs only (voids and pending left out).
 
 ## Repo and stack
 New **public** GitHub repo (Tudor's explicit choice), `nfl-safe-parlay-indicator`. Same stack as the
@@ -295,5 +325,6 @@ NBA app's final state: FastAPI `api.py` + React/Vite/Tailwind frontend, `uv` for
 `.env` and `data/` gitignored, no tokens, no Statz endpoint secrets.
 
 ## Out of scope
-Building or pricing combos. Placing trades. Storing any keys. Fantasy-point, longest-reception and
+A combo builder, combo suggestions or auto-selection (the checker evaluates only ticked legs).
+Placing trades. Storing any keys. Fantasy-point, longest-reception and
 first-TD markets (v1). Weather. Sports other than NFL.

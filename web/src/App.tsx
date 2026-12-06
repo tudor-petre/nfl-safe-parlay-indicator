@@ -1,10 +1,11 @@
 // The page, ported from the NBA app's web/src/App.tsx. Dark theme, ESPN-like layout. The board loads one
 // NFL week game by game (nearest kickoff first) and shows one game day at a time: the next upcoming one
 // by default, ← → between game days (never before today), crossing into the next / previous week at the
-// ends. The page polls until the games are loaded and the shown legs' order books are read.
+// ends. The page polls until the games are loaded. Ticked legs feed the combo checker (only those legs).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { api, type BoardSummary, type Config, type Leg, type LegsResponse, type Params } from './api'
+import { api, type BoardSummary, type Config, type Leg, type LegsResponse, type Params, type Picked } from './api'
 import { BoardTable, Featured, FilterPanel, Games } from './board'
+import { ComboPanel } from './combo'
 import { LegDetailView } from './detail'
 import { etDate, etTime, longDate, todayET } from './format'
 import { ResultsTab, SkippedTab } from './results'
@@ -24,6 +25,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('board')
   const [open, setOpen] = useState<Leg | null>(null)
   const [safer, setSafer] = useState(false)
+  const [picked, setPicked] = useState<Picked[]>([])  // legs ticked or typed in, for the combo checker
   const [settled, setSettled] = useState<{ settled: number; errors: Record<string, string>; at: number } | null>(null)
   const boardSeq = useRef(0)  // only the newest refresh may land
   const pollSeq = useRef(0)
@@ -38,13 +40,14 @@ export default function App() {
     setRefreshing(true)
     setLegs(null)
     setOpen(null)
+    setPicked((old) => old.filter((x) => x.ref.manual))  // a new refresh: board ticks belong to the old one
     api.newBoard(week)
       .then((b) => { if (mine === boardSeq.current) { setBoard(b); setApiError(null) } })
       .catch((e) => { if (mine === boardSeq.current) setApiError(String(e)) })
       .finally(() => { if (mine === boardSeq.current) setRefreshing(false) })
   }, [])
 
-  // Settle logged picks whose games have kicked off (Polymarket first, then Statz), as in the NBA app.
+  // Settle combo legs (and old single picks) whose games have kicked off: Polymarket first, then Statz.
   const settle = useCallback(() => {
     api.settle().then((r) => setSettled({ ...r, at: Date.now() }))
       .catch((e) => setSettled({ settled: 0, errors: { API: String(e) }, at: Date.now() }))
@@ -78,7 +81,7 @@ export default function App() {
     if ((next ?? null) !== p.date) set({ date: next ?? null, game: null })
   }, [board?.id, board?.games_known, board?.week, daysKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Poll the summary (and, once a game day is picked, its legs) while games load and books are read.
+  // Poll the summary (and, once a game day is picked, its legs) while games load.
   const boardId = board?.id
   useEffect(() => {
     if (!boardId || !p) return
@@ -90,7 +93,7 @@ export default function App() {
         if (mine !== pollSeq.current) return
         setBoard(s)
         if (l) setLegs(l)
-        if (!s.done || !p.date || (l && (l.loading || (l.pricing.pending ?? 0) > 0))) t = setTimeout(poll, POLL_MS)
+        if (!s.done || !p.date || (l && l.loading)) t = setTimeout(poll, POLL_MS)
       } catch (e) {
         if (mine === pollSeq.current) setApiError(String(e))
       }
@@ -113,21 +116,26 @@ export default function App() {
   const failed = board ? Object.entries(board.sources).filter(([, e]) => e) : []
   const loaded = dayGames.filter((g) => g.status === 'loaded').length
   const waiting = dayGames.filter((g) => g.status === 'queued' || g.status === 'loading').length
-  const pending = legs?.pricing.pending ?? 0
   const progress = !board?.games_known ? 'Loading the schedule…'
     : waiting > 0 ? `Loading games: ${loaded} of ${loaded + waiting} loaded`
-    : pending > 0 ? `Reading order books: ${legs?.pricing.done ?? 0} of ${legs?.pricing.total ?? 0} legs book-priced`
     : null
   const featuredNote = failed.length ? 'No legs: a source failed (see above).'
-    : progress ? 'Picked once this day\'s games and order books are done.'
-    : 'No positive-edge leg with a book price on this day.'
+    : progress ? 'Picked once this day\'s games are loaded.'
+    : 'No positive-edge leg on this day.'
+  const tickKey = (l: Leg) => `${board?.id}:${l.market_slug}`
+  const tick = (l: Leg) => {
+    if (!board) return
+    const key = tickKey(l)
+    setPicked((old) => old.some((x) => x.key === key) ? old.filter((x) => x.key !== key)
+      : [...old, { key, ref: { board_id: board.id, slug: l.market_slug }, leg: l }])
+  }
 
   return (
     <Shell>
       <header className="flex flex-wrap items-end justify-between gap-3 rounded-lg border border-neutral-800 bg-neutral-900 px-5 py-4">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight text-neutral-50">NFL Safe Parlay Indicator</h1>
-          <p className="mt-1 text-sm text-neutral-400">Player props on Polymarket US · {week ? `Week ${week}` : 'loading week…'}{p.date ? ` · ${longDate(p.date)}` : ''} · research only, single legs</p>
+          <p className="mt-1 text-sm text-neutral-400">Player props on Polymarket US · {week ? `Week ${week}` : 'loading week…'}{p.date ? ` · ${longDate(p.date)}` : ''} · research only · ranks single legs, checks only the combos you pick</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {board && Object.entries(board.sources).map(([name, err]) => {
@@ -142,7 +150,7 @@ export default function App() {
       {apiError && <Banner tone="bad">API error: {apiError}</Banner>}
       {failed.map(([name, err]) => <Banner key={name} tone="bad"><b>{name} failed:</b> {err}</Banner>)}
       {settled && Object.entries(settled.errors).map(([what, err]) => (
-        <Banner key={what} tone="warn">Settlement couldn't check <b>{what}</b>: {err} (those picks stay as they were)</Banner>
+        <Banner key={what} tone="warn">Settlement couldn't check <b>{what}</b>: {err} (those legs stay as they were)</Banner>
       ))}
 
       {open && board ? (
@@ -151,6 +159,9 @@ export default function App() {
         <div className="grid gap-3 lg:grid-cols-[312px_minmax(0,1fr)]">
           <div className="space-y-3">
             <Featured leg={legs?.featured ?? null} p={p} onOpen={setOpen} note={featuredNote} />
+            <ComboPanel picked={picked} p={p} stats={cfg.stats} onClear={() => setPicked([])}
+              onRemove={(k) => setPicked((old) => old.filter((x) => x.key !== k))}
+              onAdd={(x) => setPicked((old) => old.some((y) => y.key === x.key) ? old : [...old, x])} />
             <Games day={p.date} games={dayGames} known={board?.games_known ?? false} selected={p.game}
               onSelect={(g) => set({ game: g })} onPrev={prev} onNext={next} prevDisabled={idx <= 0 && !laterWeek} />
           </div>
@@ -174,17 +185,18 @@ export default function App() {
                     {legs && <span className="ml-2 text-sm font-normal text-neutral-400">of {legs.total_matched} matched props this week{p.game ? ' · one game' : ''}</span>}
                   </h3>
                   {progress ? <Progress>{progress}</Progress>
-                    : <span className="text-xs text-neutral-500">edge = p − (price + fee); price = book fill for ${p.stake} when read, else the event ask · flag icon: click for details · click a row for the leg</span>}
+                    : <span className="text-xs text-neutral-500">edge = p − (best ask + fee) · tick legs to check a combo · flag icon: click for details · click a row for the leg</span>}
                 </div>
                 {!legs ? <p className="p-6 text-center"><Progress>{progress ?? 'Loading…'}</Progress></p>
-                  : legs.legs.length ? <BoardTable legs={legs.legs} p={p} onOpen={setOpen} safer={safer} />
+                  : legs.legs.length ? <BoardTable legs={legs.legs} p={p} onOpen={setOpen} safer={safer}
+                      ticked={new Set(picked.map((x) => x.key))} tickKey={tickKey} onTick={tick} />
                   : <p className="p-6 text-center text-neutral-400">{failed.length ? 'No legs: a source failed (see above).'
                       : waiting > 0 ? 'No legs pass the filters yet; more of this day\'s games are loading.'
                       : dayGames.length > 0 && dayGames.every((g) => g.props === 0) ? 'Polymarket US hasn\'t listed player props for this day\'s games yet. They usually appear about 4 days before kickoff.'
                       : 'No legs pass the current filters on this day.'}</p>}
               </>
             )}
-            {tab === 'results' && <ResultsTab key={settled?.at ?? 0} settledNote={settled?.settled ? `${settled.settled} settled just now` : null} />}
+            {tab === 'results' && <ResultsTab key={settled?.at ?? 0} settledNote={settled?.settled ? `${settled.settled} settled just now` : null} p={p} stats={cfg.stats} />}
             {tab === 'skipped' && <SkippedTab board={board} />}
           </Card>
         </div>

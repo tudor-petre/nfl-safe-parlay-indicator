@@ -1,10 +1,7 @@
-"""Pick log (data/picks.csv, gitignored). SPEC.md "Pick log". Ported from the NBA app's src/spi/picks.py.
+"""Leg settlement, and the old single-pick log (data/picks.csv, gitignored; history only, nothing new is
+logged to it). SPEC.md "Pick log". Combo legs (nfl_spi.combos) settle with the same rules.
 
-A pick freezes one leg exactly as the board showed it when logged: price (the book fill for the stake
-when the order book was read, else the event's best ask, and which one), fee, cost, p_raw / p_adj,
-edges, streak, flags and injury. One pick per market.
-
-Settlement (per contract, cost = price + fee paid at log time):
+Settlement of a leg (per contract, cost = price + fee at log time; a leg without a price has no P&L):
 1. Polymarket's own result, from one event call per game: YES settles 1 -> hit (P&L 1 - cost), 0 -> miss
    (-cost), anything else -> void at that price (he didn't take a snap, or the game moved: P&L price - cost).
 2. Until Polymarket has resolved, Statz's team grid once it has the game: a figure -> hit / miss on it.
@@ -25,7 +22,6 @@ from pathlib import Path
 
 import pandas as pd
 
-from nfl_spi.filters import ET
 from nfl_spi.models import TeamGrid
 from nfl_spi.sources.polymarket_us import fetch_event
 from nfl_spi.sources.statz_nfl import GRID_STATS, GridCache, Statz
@@ -43,59 +39,55 @@ NUMERIC = ["line", "ask", "fill_price", "fee", "cost", "p_raw", "p_adj", "edge_r
 PENDING, HIT, MISS, VOID = "pending", "hit", "miss", "void"
 
 
-def new_pick(row: Mapping, now: datetime) -> dict:
-    """A pick from one board row (after flags and fills), frozen at the moment it was logged."""
-    pick = {c: row.get(c) for c in LOGGED if c in row}
-    kickoff = row["kickoff"]
-    return {**pick, "logged_at": now.isoformat(), "game_date": kickoff.astimezone(ET).date().isoformat(),
-            "kickoff": kickoff.isoformat(), "flags": row.get("flag_text", ""),
-            "status": PENDING, "actual": None, "pnl": None, "settled_at": None, "settled_by": None, "note": ""}
-
-
-def load_picks(path: Path = PICKS_PATH) -> pd.DataFrame:
+def load_csv(path: Path, columns: list[str], numeric: list[str]) -> pd.DataFrame:
     if not path.exists():
-        return pd.DataFrame(columns=COLUMNS)
-    df = pd.read_csv(path, dtype=str, keep_default_na=False)
-    for c in NUMERIC:
+        return pd.DataFrame(columns=columns)
+    df = pd.read_csv(path, dtype=str, keep_default_na=False).reindex(columns=columns, fill_value="")
+    for c in numeric:
         df[c] = pd.to_numeric(df[c].mask(df[c] == ""), errors="coerce")
-    return df.reindex(columns=COLUMNS)
+    return df
 
 
-def save_picks(df: pd.DataFrame, path: Path = PICKS_PATH) -> None:
+def save_csv(df: pd.DataFrame, path: Path, columns: list[str]) -> None:
     """Atomic: write a temp file next to it, then rename, so a crash never leaves a half-written log."""
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
     try:
         with os.fdopen(fd, "w", newline="") as f:
-            df.reindex(columns=COLUMNS).to_csv(f, index=False)
+            df.reindex(columns=columns).to_csv(f, index=False)
         os.replace(tmp, path)
     except BaseException:
         os.unlink(tmp)
         raise
 
 
-def append_pick(pick: dict, path: Path = PICKS_PATH) -> bool:
-    """False (and nothing written) if this market is already in the log."""
-    df = load_picks(path)
-    if pick["market_slug"] in set(df.market_slug):
-        return False
-    save_picks(pd.concat([df, pd.DataFrame([pick])], ignore_index=True), path)
-    return True
+def load_picks(path: Path = PICKS_PATH) -> pd.DataFrame:
+    return load_csv(path, COLUMNS, NUMERIC)
+
+
+def save_picks(df: pd.DataFrame, path: Path = PICKS_PATH) -> None:
+    save_csv(df, path, COLUMNS)
 
 
 # --- settlement (pure) ---
 
 
-def from_polymarket(market: Mapping | None, cost: float) -> dict | None:
-    """Settlement from a market in a Polymarket event payload, or None while it isn't resolved."""
+def _pnl(value: float, cost) -> float | None:
+    """P&L per contract of a leg that paid `value`; None for a leg logged without a price (manual)."""
+    return None if cost is None or pd.isna(cost) else value - cost
+
+
+def from_polymarket(market: Mapping | None, cost: float | None) -> dict | None:
+    """Settlement from a market in a Polymarket event payload, or None while it isn't resolved.
+    settlement_px = what the market paid: 1, 0, or a void's last fair market price."""
     if not market or market.get("status") != "MARKET_STATUS_RESOLVED":
         return None
     yes = float(json.loads(market["outcomePrices"])[0])  # a JSON-encoded string: '["1","0"]'
     if yes == 1:
-        return {"status": HIT, "pnl": 1 - cost, "settled_by": "polymarket", "note": ""}
+        return {"status": HIT, "pnl": _pnl(1, cost), "settled_by": "polymarket", "note": "", "settlement_px": yes}
     if yes == 0:
-        return {"status": MISS, "pnl": -cost, "settled_by": "polymarket", "note": ""}
-    return {"status": VOID, "pnl": yes - cost, "settled_by": "polymarket",
+        return {"status": MISS, "pnl": _pnl(0, cost), "settled_by": "polymarket", "note": "", "settlement_px": yes}
+    return {"status": VOID, "pnl": _pnl(yes, cost), "settled_by": "polymarket", "settlement_px": yes,
             "note": f"settled at {yes:g} (last fair market price: no snap, or the game was moved)"}
 
 
@@ -115,18 +107,19 @@ def from_statz(pick: Mapping, grids: Mapping[str, TeamGrid]) -> dict | None:
         return {"status": PENDING, "note": "no Statz figure for him in this game: did he play? settle by hand"}
     actual = sum(v or 0 for v in values)
     hit = actual >= pick["line"]
-    return {"status": HIT if hit else MISS, "actual": actual, "pnl": (1 - pick["cost"]) if hit else -pick["cost"],
+    return {"status": HIT if hit else MISS, "actual": actual, "pnl": _pnl(1 if hit else 0, pick.get("cost")),
             "settled_by": "statz", "note": "from Statz; Polymarket's result will replace it once resolved"}
 
 
-def manual(result: str, cost: float, price: float | None = None) -> dict:
+def manual(result: str, cost: float | None, price: float | None = None) -> dict:
     """Settle by hand: hit, miss, or void (at `price` if given, else a refund: P&L 0)."""
     if result == HIT:
-        return {"status": HIT, "pnl": 1 - cost, "settled_by": "manual", "note": "settled by hand"}
+        return {"status": HIT, "pnl": _pnl(1, cost), "settled_by": "manual", "note": "settled by hand"}
     if result == MISS:
-        return {"status": MISS, "pnl": -cost, "settled_by": "manual", "note": "settled by hand"}
+        return {"status": MISS, "pnl": _pnl(0, cost), "settled_by": "manual", "note": "settled by hand"}
     if result == VOID:
-        return {"status": VOID, "pnl": (price - cost) if price is not None else 0.0, "settled_by": "manual",
+        return {"status": VOID, "pnl": _pnl(price, cost) if price is not None else (None if _pnl(0, cost) is None else 0.0),
+                "settled_by": "manual", "settlement_px": price,
                 "note": "settled by hand" + (f" at {price:g}" if price is not None else ", refunded")}
     raise ValueError(f"result must be {HIT}, {MISS} or {VOID}")
 
@@ -162,7 +155,8 @@ def _apply(df: pd.DataFrame, i, out: dict, now: datetime) -> bool:
     """Write `out` into row i; True if the row went from unsettled to settled or changed result."""
     before = (df.at[i, "status"], df.at[i, "settled_by"])
     for k, v in out.items():
-        df.at[i, k] = v
+        if k in df.columns:  # e.g. settlement_px is kept for combo legs only
+            df.at[i, k] = v
     if out["status"] != PENDING:
         df.at[i, "settled_at"] = now.isoformat()
     return (out["status"], out.get("settled_by")) != before and out["status"] != PENDING
@@ -189,25 +183,25 @@ async def _statz_grids(picks: pd.DataFrame) -> dict[str, dict[str, TeamGrid] | s
     return out
 
 
-def settle_pending(path: Path = PICKS_PATH, now: datetime | None = None) -> tuple[int, dict[str, str]]:
-    """Settle every pending pick whose game has kicked off, and re-check Statz-settled ones against
-    Polymarket. Returns (picks settled or corrected, errors). Failures leave picks as they were."""
-    now = now or datetime.now(timezone.utc)
-    df = load_picks(path)
+def settle_legs(df: pd.DataFrame, now: datetime) -> tuple[pd.DataFrame, int, dict[str, str]]:
+    """Settle every pending leg (old single pick or combo leg) whose game has kicked off, and re-check
+    Statz-settled ones against Polymarket. A leg without a market (manual leg) skips Polymarket.
+    Returns (the updated frame, legs settled or corrected, errors). Failures leave legs as they were."""
+    df = df.copy()
     started = pd.to_datetime(df.kickoff, utc=True) < now
     due = df[started & ((df.status == PENDING) | (df.settled_by == "statz"))]
     if due.empty:
-        return 0, {}
+        return df, 0, {}
     errors: dict[str, str] = {}
     changed = 0
     events: dict[str, dict] = {}
-    for gid in sorted(set(due.game_id)):
+    for gid in sorted(set(due[due.market_slug != ""].game_id)):
         try:
             events[gid] = {m["slug"]: m for m in fetch_event(gid).get("markets", [])}
         except Exception as e:
             errors[f"Polymarket {gid}"] = _err(e)
     for i, p in due.iterrows():
-        out = from_polymarket(events.get(p.game_id, {}).get(p.market_slug), p.cost)
+        out = from_polymarket(events.get(p.game_id, {}).get(p.market_slug), p.cost) if p.market_slug else None
         if out:
             changed += _apply(df, i, {**out, "actual": df.at[i, "actual"] if p.settled_by == "statz" else None}, now)
     waiting = df.loc[due.index][df.loc[due.index].status == PENDING]
@@ -226,7 +220,15 @@ def settle_pending(path: Path = PICKS_PATH, now: datetime | None = None) -> tupl
             out = from_statz(p, team or {})
             if out:
                 changed += _apply(df, i, out, now)
-    save_picks(df, path)
+    return df, changed, errors
+
+
+def settle_pending(path: Path = PICKS_PATH, now: datetime | None = None) -> tuple[int, dict[str, str]]:
+    """Settle the old single-pick log (history; nothing new is added to it)."""
+    orig = load_picks(path)
+    df, changed, errors = settle_legs(orig, now or datetime.now(timezone.utc))
+    if not df.equals(orig):
+        save_picks(df, path)
     return changed, errors
 
 

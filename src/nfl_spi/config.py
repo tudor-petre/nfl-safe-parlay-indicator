@@ -10,8 +10,8 @@ STATS = ("PASS YDS", "PASS TD", "COMP", "ATT", "INT", "RUSH YDS", "CAR", "REC YD
 # proactively; a 429 still pauses every caller.
 GATEWAY_MIN_INTERVAL = 2.0  # seconds between any two gateway requests
 MAX_RETRY_WAIT = 10.0        # cap on any single Retry-After / backoff wait
-BOOK_TIMEOUT = 5.0           # seconds per /book request
-BOOK_RETRIES = 3             # retries after a 429/5xx/timeout, then the leg is "price unverified"
+BOOK_TIMEOUT = 5.0           # seconds per /book request (the leg opened in the detail panel: order depth)
+BOOK_RETRIES = 3             # retries after a 429/5xx/timeout, then the depth panel shows the error
 
 # Statz NFL MCP server (no key). https://statz.ai/mcp is the soccer server, not NFL.
 STATZ_URL = "https://statz.ai/nfl/mcp"
@@ -36,7 +36,6 @@ FEE_TIERS = {
     "API trader": 0.0695,
 }
 FEE_TIER = "Tier 1 (< $10k 30-day volume)"  # the user's tier
-STAKE = 20.0  # dollars per leg: the fill walks the ask book for this stake
 
 # --- UI defaults (SPEC.md "Filters", always on) ---
 MIN_STREAK = 8          # games played in a row at the line, across seasons
@@ -60,5 +59,3 @@ STAT_GROUPS = {  # the board's pill toggle (SPEC.md "UI"): All / PASS / RUSH / R
     "REC": ("REC YDS", "REC"),
     "TD": ("ANY TD",),
 }
-PRICING_DEADLINE = 120.0  # seconds per pricing run (~one book per 2 s); legs not reached keep the event price
-PRICING_ABANDON = 4.0     # stop pricing a refresh nobody has polled for this long (the UI polls every ~1.5 s)

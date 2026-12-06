@@ -2,12 +2,13 @@
 
 A personal research tool for NFL player props on **Polymarket US**. It finds props where the
 player has hit that exact line in a long run of recent games, then ranks those single legs by
-**edge**: estimated probability minus what the leg really costs (fill price + taker fee).
+**edge**: estimated probability minus what the leg really costs (best ask + taker fee).
 
-It never places orders, never needs a key and never builds combos. You pick the legs.
+It never places orders, never needs a key and never builds or suggests combos. You pick the legs;
+the app can check a combo you are about to place and keep a log of the combos you placed.
 
 > **Research tool, not betting advice.** Streaks are not guarantees, and the edge estimate is
-> unvalidated until enough logged picks have settled (see the Results tab). Polymarket US is
+> unvalidated until enough logged legs have settled (see the Results tab). Polymarket US is
 > available only in some locations and to users above a minimum age; check that you're allowed to
 > use it before trading anything you see here.
 
@@ -231,8 +232,8 @@ with Step 5.
 - **Start it again another day:** open a terminal, do **Step 4** (the `cd` line), then **Step 5**.
   Later starts take a few seconds, not minutes.
 - **Get a newer version:** download the ZIP again (Step 3), replacing the old folder. Your logged
-  picks live in the folder's `data` subfolder: copy `data/picks.csv` into the new folder first if
-  you want to keep them.
+  combos live in the folder's `data` subfolder: copy `data/combos.csv`, `data/combo_legs.csv` (and
+  the old `data/picks.csv`, if you have one) into the new folder first if you want to keep them.
 
 If you already use git: `git clone https://github.com/tudor-petre/nfl-safe-parlay-indicator.git`,
 `cd nfl-safe-parlay-indicator`, then Step 5.
@@ -257,10 +258,7 @@ A few words used below:
    `Loading games: 4 of 12 loaded`.
 3. The first legs appear after a few seconds, and more arrive as each game loads. A full week takes
    about a minute.
-4. Then the app checks each leg's real price in the order book, about one every 2 seconds. The text
-   says `Reading order books: 12 of 40 legs book-priced`. This can take a few minutes; you can use
-   the board meanwhile.
-5. When everything is done, the **Featured** card (top left) shows the best leg of the day.
+4. When every game has loaded, the **Featured** card (top left) shows the best leg of the day.
 
 **Read one leg**
 
@@ -298,20 +296,23 @@ Ticking **Safer** in the Filters panel adds a blue "SAFER" label to legs where a
 **Open a leg**
 
 1. Click anywhere on the row (not on the flag).
-2. The leg page shows the price box (marked **BOOK** when the real order-book price was read), the
-   flag explanations, the order book, a chart of each game against the line, all the numbers, and
-   the market's rules.
+2. The leg page shows the price box (best ask, bid, fee, cost), the flag explanations, the order
+   book, a chart of each game against the line, all the numbers, and the market's rules.
 3. Click **← Board** to go back.
 
-**Log a pick**
+**Check a combo, then log it once placed**
 
-1. Open the leg you want to track.
-2. Click **☆ Log pick** (top right).
-3. **When it worked:** a green line says, for example, `Logged Ezra Hale REC YDS 30+ at 0.742
-   (book price)`.
-4. Pressing it again says `Already in the pick log`; that's fine.
-5. Logging only works **before kickoff**. Logging a pick doesn't place a bet: you place bets on
-   Polymarket US yourself.
+1. Tick the box at the left of each leg you want in the combo. The **Combo checker** card (left)
+   lists them. **+ Add a manual leg** adds a leg that isn't on the board: type the player, stat, line
+   and game day; the app looks him up in Statz and on Polymarket US (about 2 s).
+2. Type the multiplier Polymarket US quotes you. The card shows **P(all hit)** (the product of each
+   leg's p adj), the **fair multiplier** (1 / P) and **EV per $1** (P × multiplier − 1).
+3. When legs share a game, the numbers get a `≈` and a **rough** note: in the NFL a QB and his
+   receivers (and both offenses in a shootout) move together, so the product can be well off. Two
+   legs on the same player get their own note.
+4. After placing the combo on Polymarket US yourself, click **Log as placed**, enter what it cost
+   and the multiplier you got, then **Log N-leg combo**. A green line says, for example,
+   `Logged a 3-leg combo: $10.00 at 2.4x`. Logging doesn't place a bet.
 
 **Check Results the next day**
 
@@ -351,17 +352,17 @@ in `web/` (Vite, TypeScript, Tailwind).
   them; it always fetches live data.
 - Statz team grids are cached in `data/statz_cache/` (gitignored), keyed by team, stat and the
   team's last game, so a grid is fetched again only after that team plays.
-- `NFL_SPI_PICKS_PATH=/tmp/x.csv` points the pick log somewhere else.
+- `NFL_SPI_COMBOS_DIR=/tmp/x` puts `combos.csv` and `combo_legs.csv` somewhere else, and
+  `NFL_SPI_PICKS_PATH=/tmp/x.csv` the old single-pick log.
 
 ### When data is fetched
 
 - On page open and on **Refresh**: the app loads one NFL week (Statz's upcoming week by default),
   one game at a time in kickoff order, and the board fills in as each game arrives. Measured on
   week 13: first legs after about 6 s, all 13 games in about 55 s. A Refresh stops the previous
-  refresh's loading and pricing straight away.
-- Legs are ranked at the event's best ask first. Order books are then read in the background, about
-  one every 2 s, only for the legs that pass the filters on the shown game day (strongest first)
-  and for a leg you open; each one re-prices and re-ranks its leg. 75 books take about 3.5 minutes.
+  refresh's loading straight away.
+- Legs are priced and ranked at the event's best ask. The order book is read only for a leg you
+  open (about 2 s), for its order depth.
 - Filters and Advanced settings re-score the same fetch; they never refetch.
 - The board shows **one game day** at a time: the next day with a game not yet kicked off. The ←
   → arrows in the Games card move between game days, never before today; → past the week's last
@@ -371,13 +372,14 @@ in `web/` (Vite, TypeScript, Tailwind).
 ## Layout
 
 - **Featured** (left, top): the best leg of the shown game day by edge with current filters. Never
-  an Out player, and only a leg with an order-book price and a positive edge. Shown once the
-  week's games have loaded and the shown day's order books have been read.
+  an Out player, and only a leg with a positive edge. Shown once the week's games have loaded.
+- **Combo checker** (left): the legs you ticked or added, the quoted multiplier, P(all hit), fair
+  multiplier, EV per $1, and **Log as placed**.
 - **Games** (left): "← Sunday, December 6 →", then each game's kickoff, load status, teams with
   their colour accent, Statz projected points and win chance. Click a loaded game to show only its
   legs.
 - **Board / Results / Skipped** tabs (right). Board has the All / PASS / RUSH / REC / TD pill, a
-  collapsible Filters panel (min streak, min this season, max price, stake, ranking, stats, flags
+  collapsible Filters panel (min streak, min this season, max price, ranking, stats, flags
   to hide, the **Safer** tick box, Advanced) and the table below.
 
 Dark theme throughout. Teams appear as text with a thin stripe in their colours; no logos.
@@ -413,12 +415,13 @@ least **4 of them this season** (both adjustable in Filters), and the best ask i
 
 | Column | Meaning |
 |---|---|
+| ☐ | Tick to add the leg to the combo checker |
 | Player, Team vs Opp, kickoff | Team colour stripe; the player and his game |
 | Leg | The stat and line: player records **at least** `Line` (e.g. REC YDS 30+). `SAFER` label when the Safer box is ticked and the leg qualifies |
 | Injury | Statz injury report: Healthy (not listed), Questionable, Doubtful, Out, or a reserve list (IR, PUP, NFI). Out players are dimmed and moved to the bottom |
-| Flag | One icon per leg, coloured by its most serious flag: **red** injury-listed, **orange** Statz projection below the line (alone or with usage), **yellow** usage dropping only, **grey** only other flags (short week, blowout risk, team mismatch, thin book) or flags that can't be computed. No icon = no flags. Click it for a plain-words explanation of each flag with its numbers |
+| Flag | One icon per leg, coloured by its most serious flag: **red** injury-listed, **orange** Statz projection below the line (alone or with usage), **yellow** usage dropping only, **grey** only other flags (short week, blowout risk, team mismatch) or flags that can't be computed. No icon = no flags. Click it for a plain-words explanation of each flag with its numbers |
 | Ask | YES best ask on Polymarket US (the max-price filter uses this) |
-| Edge adj (pp) | p_adj − (price + fee), in percentage points, where price is the order-book fill for your stake once read, else the event's ask. Colour deepens with size (green above 0, red below); hover it to see which price was used. Default ranking |
+| Edge adj (pp) | p_adj − (best ask + fee), in percentage points. Colour deepens with size (green above 0, red below); hover it for the ask, fee and cost. Default ranking |
 | Streak | Consecutive most recent games played at or above the line, with how many are this season. "15+" = every game in the 15-game window hit |
 | Last 10 | Last 10 games played: green H = at or above the line, red M = below (oldest left); a thin bar marks the season break |
 | H/G | Games at or above the line / games played in the window |
@@ -431,7 +434,7 @@ Click a row for the **leg detail** page:
 
 | Item | Meaning |
 |---|---|
-| Price (YES), marked BOOK or EVENT | Event best ask, bid, fill for the stake, fee, cost (price + fee), spread, contracts your stake buys, and a warning if the book is thin, empty or couldn't be read |
+| Price (YES) | Best ask, bid, fee, cost (best ask + fee), spread |
 | Flags | The same explanations as the flag icon, or "No flags" |
 | Order depth | Live YES order book: contracts offered at each ask, and bids |
 | Stat minus the line | Bars of (stat − line) per game played: green at or above the line, red below |
@@ -440,15 +443,14 @@ Click a row for the **leg detail** page:
 | If he doesn't play | No snap of any kind → settles at the last fair market price (≈ refund at the pre-news price) |
 | Games played | Every game in the window: date, season, the stat, usage, hit or miss |
 | Market rules | Polymarket's rules text for this market |
-| ☆ Log pick | Saves the leg as it is now (price and fee, p, edges, streak, flags, injury) to the pick log. Refused once the game has kicked off |
 
 Optional filters (Filters panel, off by default, each hides only legs whose flag is definitely on):
 usage dropping (last 3 < 0.75 × window average), short week (≤ 4 days since the team's last game),
 blowout risk (a side ≥ 80% to win), projection below the line (line + 10 yds, + 1 for counts, + 0
 for TDs), injury-listed (statuses you choose).
 
-**Results tab:** logged picks settle automatically on page load and on Refresh, for games that
-have kicked off:
+**Results tab:** logged combo legs (and old single picks) settle automatically on page load and on
+Refresh, for games that have kicked off:
 
 1. **Polymarket's own result** first (one event call per game): YES settled at 1 = hit, 0 = miss,
    any other price = void at that price (he took no snap, or the game moved).
@@ -456,11 +458,17 @@ have kicked off:
    miss. A blank stays pending ("did he play?"), because one special-teams snap counts as playing
    on Polymarket; it is never guessed as a void. Polymarket's result replaces a Statz one once it
    resolves.
-3. **By hand:** Hit / Miss / Void buttons on pending picks.
+3. **By hand:** Hit / Miss / Void buttons on a pending leg whose game has kicked off.
 
-It shows the record, hit rate, staked, P&L and P&L per $1 (one contract per pick; voids left out of
-hit rate, P&L per $1 and calibration), calibration by p_adj and p_raw (<80, 80–85, 85–90, 90–95,
-95–100 %), and every pick with how it was settled. The log is `data/picks.csv` (gitignored).
+A combo is **won** when every leg hits (payout = cost × multiplier), **lost** on any miss. A void leg
+(no snap, or the game postponed more than 48 h) pays its last fair market price: the combo then
+**needs review** until you confirm that price (the market's own price is offered; check it first).
+
+It shows the combo record, cost, payout, P&L and ROI; each combo with its legs, the multiplier you
+got vs the fair one, and the game day it still waits on; Edit (cost, multiplier, note, add or remove a
+leg) and Delete; leg calibration by p_adj and p_raw (<80, 80–85, 85–90, 90–95, 95–100 %) over combo
+legs and old single picks (All / Combo legs / Single picks); and the old single picks as history. The
+logs are `data/combos.csv` and `data/combo_legs.csv` (gitignored).
 
 **Skipped tab:** props with no Statz player match, Polymarket markets that couldn't be used (a
 started game is one line), games that failed to load, and any Statz call that failed.
@@ -477,12 +485,16 @@ started game is one line), games that failed to load, and any Statz call that fa
   fumble-recovery TDs, so those are misses in the history but hits on Polymarket.
 - **Projections exist only for Statz's current week**, so legs of a later week show `projection?`.
 - **Loading is slow by design:** Polymarket allows about one request per 2 s, so a full week takes
-  about a minute and each order book about 2 s. Crossing into another week reloads it.
+  about a minute, a leg's order depth about 2 s, and a manual leg's lookup about 2 s. Crossing into another week reloads it.
 - **Prices are a snapshot** from the refresh; the detail page says if the ask has moved since.
-- **Settlement can lag:** a pick stays pending until Polymarket resolves (usually within about half
+- **No size at the best ask:** the event listing gives none, so a tiny ask (a few cents' worth) shows
+  as the price; open the leg to see the order depth.
+- **The combo checker treats legs as independent.** Same-game legs are marked rough, but the app
+  doesn't model the correlation.
+- **Settlement can lag:** a leg stays pending until Polymarket resolves (usually within about half
   an hour of 11:59 PM ET on game day) or Statz has the game. What Polymarket returns for a void
   hasn't been seen yet.
-- **Local, single-user only.** The pick log is one CSV file and there is no login. Hosting it for
+- **Local, single-user only.** The combo log is two CSV files and there is no login. Hosting it for
   several people would need per-user accounts, a database for picks, scheduled cached refreshes
   instead of one fetch per visitor, and Statz's permission.
 

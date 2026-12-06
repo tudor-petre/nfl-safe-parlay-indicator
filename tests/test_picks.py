@@ -1,4 +1,4 @@
-"""Pick log: freezing a leg, the CSV round trip, no double logging."""
+"""Leg settlement and the old single-pick log (history: nothing new is logged to it)."""
 
 from datetime import datetime, timezone
 
@@ -12,22 +12,18 @@ ROW = {"player": "Ezra Hale", "team": "HOU", "statz_team": "HOU", "opponent": "P
        "line": 4, "ask": 0.82, "price_source": "book", "fill_price": 0.83, "fee": 0.0155, "cost": 0.8455,
        "p_raw": 1.0, "p_adj": 0.905, "edge_raw": 0.1545, "edge_adj": 0.0595, "comfort": 61.0, "streak": 11,
        "streak_season": 9, "hits": 11, "games": 11, "flag_text": "usage", "injury": "Healthy", "dnp_rule": "LFMP",
-       "market_slug": "m1", "market_url": "u", "recent": [1, 2]}
+       "market_slug": "m1", "market_url": "u"}
 
 
-def test_new_pick_freezes_price_and_context():
-    p = pk.new_pick(ROW, NOW)
-    assert (p["cost"], p["price_source"], p["fill_price"], p["p_adj"], p["flags"]) == (0.8455, "book", 0.83, 0.905, "usage")
-    assert p["game_date"] == "2026-12-06"  # 01:20 UTC on the 7th is Sunday night in New York
-    assert p["status"] == pk.PENDING and p["logged_at"] == NOW.isoformat()
-    assert "recent" not in p  # only the logged columns
+def pick_row(**kw):
+    """A row of the old single-pick log, as it was logged."""
+    return {**ROW, "logged_at": NOW.isoformat(), "game_date": "2026-12-06", "kickoff": ROW["kickoff"].isoformat(),
+            "flags": "usage", "status": pk.PENDING, "settled_by": "", "note": "", **kw}
 
 
-def test_csv_round_trip_and_no_duplicates(tmp_path):
+def test_csv_round_trip(tmp_path):
     path = tmp_path / "picks.csv"
-    assert pk.append_pick(pk.new_pick(ROW, NOW), path)
-    assert not pk.append_pick(pk.new_pick(ROW, NOW), path)  # same market: refused, file unchanged
-    assert pk.append_pick(pk.new_pick({**ROW, "market_slug": "m2"}, NOW), path)
+    pk.save_picks(pd.DataFrame([pick_row(), pick_row(market_slug="m2")]), path)
     df = pk.load_picks(path)
     assert len(df) == 2 and list(df.columns) == pk.COLUMNS
     assert df.cost.tolist() == [0.8455, 0.8455] and (df.status == pk.PENDING).all()
@@ -87,6 +83,13 @@ def test_from_statz_blank_stays_pending_and_unknown_game_waits():
     assert pk.from_statz(spick(day="2026-12-06"), GRIDS) is None  # Statz doesn't have the game yet
 
 
+def test_leg_without_a_price_has_no_pnl():
+    assert pk.from_polymarket(market(1), None)["pnl"] is None  # a manual combo leg: no price, no per-leg P&L
+    assert pk.from_polymarket(market(0.37), float("nan"))["settlement_px"] == pytest.approx(0.37)
+    assert pk.from_statz(spick(line=100, cost=float("nan")), GRIDS)["pnl"] is None
+    assert pk.manual("void", None)["pnl"] is None and pk.manual("hit", None)["pnl"] is None
+
+
 def test_manual():
     assert pk.manual("hit", 0.8)["pnl"] == pytest.approx(0.2)
     assert pk.manual("void", 0.8)["pnl"] == 0.0 and pk.manual("void", 0.8, 0.6)["pnl"] == pytest.approx(-0.2)
@@ -110,8 +113,7 @@ def test_summary_and_calibration():
 
 def logged(tmp_path, **kw):
     path = tmp_path / "picks.csv"
-    row = {**ROW, "statz_slug": WR, "kickoff": pd.Timestamp(f"{LATEST}T18:00:00Z"), **kw}
-    pk.append_pick(pk.new_pick(row, NOW), path)
+    pk.save_picks(pd.DataFrame([pick_row(statz_slug=WR, game_date=LATEST, kickoff=f"{LATEST}T18:00:00+00:00", **kw)]), path)
     return path
 
 

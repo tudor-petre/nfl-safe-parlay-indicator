@@ -36,9 +36,9 @@ export function Featured({ leg, p, onOpen, note }: { leg: Leg | null; p: Params;
               <EdgeBadge edge={leg.edge_adj} big />
             </div>
             <dl className="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
-              <Box k="Ask" v={price(leg.ask)} />
-              <Box k={`Fill $${p.stake}`} v={price(leg.fill_price, 3)} />
-              <Box k="+ fee = cost" v={price(leg.cost, 3)} />
+              <Box k="Best ask" v={price(leg.ask)} />
+              <Box k="Fee" v={price(leg.fee, 3)} />
+              <Box k="Cost" v={price(leg.cost, 3)} />
             </dl>
             <div className="mt-3 flex items-center justify-between text-sm text-neutral-300">
               <span>Streak <b className="text-neutral-100">{leg.streak_label}</b></span><span>{leg.hits}/{leg.games} games</span>
@@ -132,7 +132,7 @@ export function FilterPanel({ p, set, cfg, safer, onSafer }: { p: Params; set: (
   return (
     <div className="mx-3 mt-3 rounded-lg border border-neutral-800">
       <button aria-expanded={open} onClick={() => setOpen(!open)} className="flex w-full justify-between px-3 py-2 text-left text-sm hover:bg-neutral-800/40">
-        <span><b>Filters</b> <span className="text-neutral-400">streak ≥ {p.min_streak} (≥ {p.min_season} this season) · ask ≤ {p.max_price.toFixed(2)} · stake ${p.stake}{p.hide.length ? ` · hiding ${p.hide.length} flag${p.hide.length > 1 ? 's' : ''}` : ''}{safer ? ' · Safer on' : ''}</span></span>
+        <span><b>Filters</b> <span className="text-neutral-400">streak ≥ {p.min_streak} (≥ {p.min_season} this season) · ask ≤ {p.max_price.toFixed(2)} {p.hide.length ? ` · hiding ${p.hide.length} flag${p.hide.length > 1 ? 's' : ''}` : ''}{safer ? ' · Safer on' : ''}</span></span>
         <span aria-hidden className="text-neutral-400">{open ? '▴' : '▾'}</span>
       </button>
       {open && (
@@ -140,7 +140,6 @@ export function FilterPanel({ p, set, cfg, safer, onSafer }: { p: Params; set: (
           <NumberField label="Min streak (games)" value={p.min_streak} min={1} max={15} step={1} onChange={(v) => set({ min_streak: v })} />
           <NumberField label="… of which this season, at least" value={p.min_season} min={0} max={15} step={1} onChange={(v) => set({ min_season: v })} />
           <NumberField label="Max price (best ask)" value={p.max_price} min={0.5} max={0.99} step={0.01} onChange={(v) => set({ max_price: v })} />
-          <NumberField label="Stake per leg ($)" value={p.stake} min={1} max={10000} step={5} onChange={(v) => set({ stake: v })} />
           <div className="flex items-center gap-2">
             <span className="text-neutral-300">Rank by</span>
             <Pills options={[{ id: 'edge_adj', label: 'Edge (adj)' }, { id: 'edge_raw', label: 'Edge (raw)' }]} value={p.rank_by} onChange={(v) => set({ rank_by: v })} />
@@ -228,22 +227,22 @@ function SmallNumber({ label, value, onChange }: { label: string; value: number;
 
 // ---------- Board table ----------
 
-/** What a leg's edge was computed from, for the price cells' tooltip. */
+/** What a leg's edge was computed from, for the edge cell's tooltip: the best ask plus the fee. */
 function costTip(l: Leg): string {
-  if (l.unpriced) return `order book has no asks (event ask ${price(l.ask)})`
-  if (l.price_source === 'event') return `event best ask ${price(l.ask)} + fee ${price(l.fee, 3)}${l.book_error ? ` · order book failed: ${l.book_error}` : ' · order book not read yet'}`
-  const thin = l.thin ? ` · thin: only $${(l.fillable ?? 0).toFixed(2)} fillable` : ''
-  return `fill ${price(l.fill_price, 3)} + fee ${price(l.fee, 3)} (event ask ${price(l.ask)})${thin}`
+  return `best ask ${price(l.ask)} + fee ${price(l.fee, 3)} = cost ${price(l.cost, 3)}`
 }
 
-/** Lean ranked table: fill, fee, raw edge and usage live in the leg detail; one flag icon per leg. */
-export function BoardTable({ legs, p, onOpen, safer }: { legs: Leg[]; p: Params; onOpen: (l: Leg) => void; safer: boolean }) {
+/** Lean ranked table: fee, raw edge and usage live in the leg detail; one flag icon per leg. */
+export function BoardTable({ legs, p, onOpen, safer, ticked, tickKey, onTick }: {
+  legs: Leg[]; p: Params; onOpen: (l: Leg) => void; safer: boolean; ticked: Set<string>; tickKey: (l: Leg) => string; onTick: (l: Leg) => void
+}) {
   const c = 'px-2 py-1.5'
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-[13px]">
         <thead className="border-y border-neutral-800 text-left">
           <tr className="whitespace-nowrap">
+            <th className={`${TH} w-8`}><span className="sr-only">Pick for the combo checker</span></th>
             <th className={`${TH} text-right`}>#</th>
             <th className={TH}>Player</th>
             <th className={TH}>Leg</th>
@@ -261,6 +260,10 @@ export function BoardTable({ legs, p, onOpen, safer }: { legs: Leg[]; p: Params;
           {legs.map((l, i) => (
             <tr key={l.market_slug} tabIndex={0} onClick={() => onOpen(l)} onKeyDown={(e) => e.key === 'Enter' && onOpen(l)}
               className={`cursor-pointer hover:bg-neutral-800/50 focus:bg-sky-950/40 focus:outline-none ${l.injury === 'Out' ? 'opacity-50' : ''} ${l.best ? 'bg-emerald-950/30' : ''} ${safer && isSafer(l) ? 'bg-sky-950/50 shadow-[inset_3px_0_0_var(--color-sky-400)]' : ''}`}>
+              <td className={`${c} text-center`} onClick={(e) => e.stopPropagation()}>
+                <input type="checkbox" checked={ticked.has(tickKey(l))} onChange={() => onTick(l)} onKeyDown={(e) => e.stopPropagation()}
+                  aria-label={`Pick ${l.player} ${l.stat} ${l.line}+ for the combo checker`} className="h-4 w-4 cursor-pointer accent-sky-500" />
+              </td>
               <td className={`${c} text-right text-neutral-500`}>{i + 1}</td>
               <td className={`${c} whitespace-nowrap`}>
                 <div className="flex items-center gap-2">

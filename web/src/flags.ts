@@ -10,7 +10,7 @@ export function flagLevel(l: Leg): FlagLevel | null {
   if (l.flag_injury) return 'red'
   if (l.flag_projection) return 'orange'
   if (l.flag_usage) return 'yellow'
-  const others = [l.flag_short_week, l.flag_blowout, l.team_mismatch, l.thin].some(Boolean)
+  const others = [l.flag_short_week, l.flag_blowout, l.team_mismatch].some(Boolean)
     || [l.flag_usage, l.flag_short_week, l.flag_blowout, l.flag_projection].some((f) => f === null)
   return others ? 'grey' : null
 }
@@ -47,7 +47,6 @@ export function flagExplanations(l: Leg, p: Params): Explanation[] {
   if (l.flag_blowout) out.push({ label: 'Blowout risk', tone: 'grey', text: `One side's Statz win chance is ${p.blowout}% or more: starters may sit late in the game.` })
   else if (l.flag_blowout === null) out.push({ label: 'Blowout unknown', tone: 'grey', text: `Statz has no win probabilities for this game, so this check can't run.` })
   if (l.team_mismatch) out.push({ label: 'Team mismatch', tone: 'grey', text: `Polymarket lists him on ${l.team} but Statz has him on ${l.statz_team}: a trade, or a different player with the same name.` })
-  if (l.thin) out.push({ label: 'Thin order book', tone: 'grey', text: `The whole ask book fills only $${(l.fillable ?? 0).toFixed(2)} of your $${p.stake}; the edge is at that fill.` })
   return out
 }
 

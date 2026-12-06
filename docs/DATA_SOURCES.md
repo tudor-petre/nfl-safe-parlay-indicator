@@ -64,8 +64,23 @@ That matches the event's `outcomePrices` and the player's Statz figure for that 
 (last fair price) should return a value between 0 and 1. **Not seen yet**: all 271 player markets in
 that game settled 0 or 1.
 
-Cheaper path for the pick log: one event call for a finished game gives `status` and `outcomePrices`
-for every market in it, instead of one settlement call per pick.
+Cheaper path for settling legs (old single picks and combo legs): one event call for a finished game
+gives `status` and `outcomePrices` for every market in it, instead of one settlement call per leg.
+A void leg's resolved price is kept as `settlement_px` and only offered as the suggested LFMP of a
+combo leg, never applied automatically, until a real NFL void has been seen.
+
+### Combos (Polymarket US Combos FAQ, docs.polymarket.us/faqs/combos-faqs)
+Read for the NBA app on 2026-12-06 (its `docs/DATA_SOURCES.md`); not re-read here. Payout = the full
+potential payout × the value of every leg: a leg that resolves your way = $1.00, against you = $0.00,
+a leg that cannot resolve (e.g. a player who doesn't play) = its last fair market price. A void leg is
+not removed and the combo is not refunded: one miss → $0; all others hit → payout × LFMP. In the NFL a
+leg can't resolve when the player takes no snap or the game is postponed beyond 48 h (SPEC.md). Not
+checked: whether Polymarket US allows same-game NFL combos, and how a real NFL void resolves.
+
+### No size at the best ask in the event listing
+The event payload has only `bestAskQuote` / `bestBidQuote` values, no size (as the NBA app found,
+2026-12-06). Since the app prices at the best ask without reading `/book` (SPEC.md "Pipeline"), a dust
+best ask can't be flagged.
 
 ### Rate limits
 The limit is shared by every gateway endpoint. Measured on repeated `/book` calls (2026-12-05):
