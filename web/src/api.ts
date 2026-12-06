@@ -72,6 +72,13 @@ export type Leg = {
   flag_blowout: boolean | null
   flag_projection: boolean | null
   flag_injury: boolean | null
+  flag_weather: boolean | null
+  weather_roof: 'dome' | 'retractable' | 'open' | null  // home stadium
+  weather_wind: number | null  // kickoff hour: mph
+  weather_precip: number | null  // in/hr
+  weather_snow: number | null  // in/hr
+  weather_temp: number | null  // °F
+  weather_error: string | null  // forecast unavailable (Open-Meteo down, or no data for the kickoff hour yet)
   team_mismatch: boolean
   match_method: string
   dnp_rule: string

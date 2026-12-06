@@ -67,14 +67,17 @@ def row(**kw):
     return {**base, **kw}
 
 
-def flagged(rows):
+def flagged(rows, weather=None):
     return f.add_flags(pd.DataFrame(rows), games=GAMES, usage_min_ratio=config.USAGE_MIN_RATIO,
                        short_week_days=config.SHORT_WEEK_DAYS, blowout_threshold=config.BLOWOUT_WIN_PROB,
-                       projection_margin=config.PROJECTION_MARGIN, injury_hide=config.INJURY_HIDE)
+                       projection_margin=config.PROJECTION_MARGIN, injury_hide=config.INJURY_HIDE, weather=weather)
+
+
+CALM = {"roof": "open", "wind": 5.0, "precip": 0.0, "snow": 0.0, "temp": 40.0, "error": None}
 
 
 def test_add_flags_text_known_unknown_and_team_mismatch():
-    df = flagged([
+    df = flagged(weather={"g1": CALM}, rows=[
         row(),
         row(usage_ratio=0.5, injury="Questionable", team="BUF"),
         row(usage_ratio=None, projection=None, team="NYJ", team_mismatch=True, statz_team="NE"),
@@ -102,3 +105,13 @@ def test_injury_column_is_kept_whatever_the_filter():
 def test_best_leg_per_game():
     df = pd.DataFrame([row(game_id="g1", edge_adj=0.02), row(game_id="g1", edge_adj=0.07), row(game_id="g2", edge_adj=None)])
     assert f.best_leg_per_game(df, "edge_adj").tolist() == [False, True, False]
+
+
+def test_weather_flag_text_columns_and_filter():
+    weather = {"windy": {**CALM, "wind": 22.0}, "roof": {**CALM, "roof": "retractable"}, "calm": CALM}
+    df = flagged([row(game_id="windy"), row(game_id="windy", stat="RUSH YDS", projection=50.0), row(game_id="roof"),
+                  row(game_id="calm"), row(game_id="unknown")], weather)
+    assert df.flag_weather.map(f.flag_state).tolist() == [True, False, None, False, None]
+    assert df.flag_text.tolist() == ["weather", "", "weather?", "", "weather?"]
+    assert df.weather_wind.tolist()[:1] == [22.0]
+    assert f.apply_filters(df, {"weather"}).game_id.tolist() == ["windy", "roof", "calm", "unknown"]

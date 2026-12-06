@@ -177,5 +177,14 @@ Each row: `game_id`, `kickoff` (UTC, **null once final**), and `home` / `away` w
 `score` (null until final), `projected_points`, `win_probability`. Games already played that week
 are included as finals.
 
+## Open-Meteo (`https://api.open-meteo.com/v1/forecast`, free, no key) [verified 2026-12-06]
+`?latitude=a,b&longitude=c,d&hourly=temperature_2m,precipitation,snowfall,wind_speed_10m
+&wind_speed_unit=mph&precipitation_unit=inch&temperature_unit=fahrenheit&timezone=UTC&forecast_days=16`
+- Several comma-separated locations in one call return a **list** (in request order); a single
+  location returns a bare **object**.
+- `hourly.time` holds `YYYY-MM-DDTHH:00` strings in UTC. Units: °F, inch (precipitation **and**
+  snowfall, per hour), mp/h (`wind_speed_10m`, sustained, not gusts).
+- Used for the weather flag only (SPEC.md "Filters"), one call per refresh.
+
 ## Fallback: nflreadpy
 Unchanged from the spec and not tried yet.

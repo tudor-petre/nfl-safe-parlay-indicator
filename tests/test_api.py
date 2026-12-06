@@ -183,3 +183,13 @@ def test_manual_leg_errors_are_shown_to_the_user(client, monkeypatch):
     monkeypatch.setattr(api.combos_mod, "resolve_manual_leg", boom)
     r = client.post("/api/manual-leg", json={"player": "Nobody", "stat": "REC", "line": 3, "date": "2026-12-06"})
     assert r.status_code == 422 and "pick one" in r.json()["detail"]
+
+
+def test_weather_flag_and_hide_toggle(client, monkeypatch):
+    windy = {"roof": "open", "wind": 21.0, "precip": 0.0, "snow": 0.0, "temp": 35.0, "error": None}
+    monkeypatch.setattr(bd, "game_weather", lambda eg: {s: windy for s in eg})
+    b = new(client)
+    shown = legs(client, b)["legs"]
+    assert shown and all(x["flag_weather"] is True and x["weather_wind"] == 21.0 for x in shown)
+    assert all("weather" in x["flag_text"] for x in shown)
+    assert legs(client, b, hide="weather")["passing"] == 0  # every qualifying leg here is passing / catching

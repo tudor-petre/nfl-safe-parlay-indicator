@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
+from nfl_spi import config
 from nfl_spi.models import Game
 
 ET = ZoneInfo("America/New_York")
@@ -51,6 +52,21 @@ def injury_flagged(status: str, reserve: bool, hide: Iterable[str]) -> bool:
     return status in hide or (bool(reserve) and "Reserve" in hide)
 
 
+def weather_flag(stat: str, w: dict | None, *, wind: float = config.WEATHER_WIND_MPH,
+                 precip: float = config.WEATHER_PRECIP_IN) -> bool | None:
+    """Kickoff-hour wind >= `wind` mph, precipitation >= `precip` in/hr or any snow, at an open-air
+    stadium, for passing / catching legs. Domes and other stats: False. Retractable roof or no forecast: None."""
+    if stat not in config.WEATHER_STATS:
+        return False
+    if not w:
+        return None
+    if w.get("roof") == "dome":
+        return False
+    if w.get("roof") != "open" or w.get("error") or w.get("wind") is None:
+        return None
+    return w["wind"] >= wind or w["precip"] >= precip or w["snow"] > 0
+
+
 def best_leg_per_game(df: pd.DataFrame, rank_by: str) -> pd.Series:
     """True for the single highest-`rank_by` row of each game (ties: first row). Display only."""
     if not len(df):
@@ -65,12 +81,14 @@ def flag_state(v) -> bool | None:
 
 
 FLAG_LABELS = {"usage": "usage", "short_week": "short week", "blowout": "blowout",
-               "projection": "proj<line", "injury": "injury"}
+               "projection": "proj<line", "injury": "injury", "weather": "weather"}
 
 
 def add_flags(df: pd.DataFrame, *, games: list[Game] | None, usage_min_ratio: float, short_week_days: int,
-              blowout_threshold: float, projection_margin: dict[str, float], injury_hide: Iterable[str]) -> pd.DataFrame:
-    """Adds flag_<name> columns (True / False / None) and a readable `flag_text` column ("?" = unknown).
+              blowout_threshold: float, projection_margin: dict[str, float], injury_hide: Iterable[str],
+              weather: dict[str, dict] | None = None) -> pd.DataFrame:
+    """Adds flag_<name> columns (True / False / None) and a readable `flag_text` column ("?" = unknown),
+    plus weather_<roof/wind/precip/snow/temp/error> from `weather` (event slug -> game_weather entry).
 
     Needs columns: team, kickoff, stat, line, usage_ratio, previous_game, projection, injury,
     injury_reserve, team_mismatch, statz_team.
@@ -85,6 +103,9 @@ def add_flags(df: pd.DataFrame, *, games: list[Game] | None, usage_min_ratio: fl
         flag_projection=[projection_short(p, ln, margin=projection_margin[s])
                          for p, ln, s in zip(df.projection, df.line, df.stat)],
         flag_injury=[injury_flagged(s, r, hide) for s, r in zip(df.injury, df.injury_reserve)],
+        flag_weather=[weather_flag(s, (weather or {}).get(g)) for s, g in zip(df.stat, df.game_id)],
+        **{f"weather_{k}": [(weather or {}).get(g, {}).get(k) for g in df.game_id]
+           for k in ("roof", "wind", "precip", "snow", "temp", "error")},
     )
 
     def text(r) -> str:

@@ -2,17 +2,18 @@
 // API already sends (flags are computed in nfl_spi.filters; this only words them).
 import type { Leg, Params } from './api'
 
-export type FlagLevel = 'red' | 'orange' | 'yellow' | 'grey'
+export type FlagLevel = 'red' | 'orange' | 'yellow' | 'grey' | 'weather' | 'weatherUnknown'
 
 /** Icon colour: injury (red) > projection below the line (orange) > usage only (yellow) > anything else
- *  set or not computable (grey). null = no flags at all. */
+ *  set or not computable (grey) > weather only (its own blue-greys). null = no flags at all. */
 export function flagLevel(l: Leg): FlagLevel | null {
   if (l.flag_injury) return 'red'
   if (l.flag_projection) return 'orange'
   if (l.flag_usage) return 'yellow'
   const others = [l.flag_short_week, l.flag_blowout, l.team_mismatch].some(Boolean)
     || [l.flag_usage, l.flag_short_week, l.flag_blowout, l.flag_projection].some((f) => f === null)
-  return others ? 'grey' : null
+  if (others) return 'grey'
+  return l.flag_weather ? 'weather' : l.flag_weather === null ? 'weatherUnknown' : null
 }
 
 const YARDS = ['PASS YDS', 'RUSH YDS', 'REC YDS', 'SCRIM YDS']
@@ -21,6 +22,26 @@ const TDS = ['PASS TD', 'ANY TD']
 /** Two decimals, or three when two would read the same as the threshold (0.749 vs 0.75). */
 const ratio = (x: number | null, threshold: number) =>
   x == null ? '—' : x.toFixed(2) === threshold.toFixed(2) ? x.toFixed(3) : x.toFixed(2)
+
+/** Plain words first, numbers in brackets: "Windy (18 mph) and steady rain (0.15 in/hr), 34°F". Wording only:
+ *  the flag thresholds live in the backend config. */
+export function conditions(l: Pick<Leg, 'weather_wind' | 'weather_precip' | 'weather_snow' | 'weather_temp'>) {
+  const mph = Math.round(l.weather_wind ?? 0)
+  const rain = l.weather_precip ?? 0
+  const wind = mph < 10 ? 'light wind' : mph < 15 ? 'breezy' : mph < 25 ? 'windy' : 'very windy'
+  const sky = l.weather_snow ? 'snow'
+    : rain <= 0 ? null
+    : `${rain < 0.1 ? 'light rain' : rain <= 0.3 ? 'steady rain' : 'heavy rain'} (${rain.toFixed(2)} in/hr)`
+  const temp = Math.round(l.weather_temp ?? 0)
+  const words = `${wind} (${mph} mph)${sky ? ` and ${sky}` : ''}, ${temp < 32 ? `freezing (${temp}°F)` : `${temp}°F`}`
+  const effects = [
+    mph >= 25 ? 'affects all passing and kicking' : mph >= 15 ? 'affects deep passes' : null,
+    l.weather_snow || rain >= 0.1 ? 'wet ball' : null,
+  ].filter(Boolean).join('; ')
+  return { words, effects }
+}
+
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
 
 export type Explanation = { label: string; text: string; tone: FlagLevel }
 
@@ -46,10 +67,21 @@ export function flagExplanations(l: Leg, p: Params): Explanation[] {
   else if (l.flag_short_week === null) out.push({ label: 'Short week unknown', tone: 'grey', text: `The team's previous game date isn't known, so this check can't run.` })
   if (l.flag_blowout) out.push({ label: 'Blowout risk', tone: 'grey', text: `One side's Statz win chance is ${p.blowout}% or more: starters may sit late in the game.` })
   else if (l.flag_blowout === null) out.push({ label: 'Blowout unknown', tone: 'grey', text: `Statz has no win probabilities for this game, so this check can't run.` })
+  if (l.flag_weather) {
+    const { words, effects } = conditions(l)
+    out.push({ label: 'Bad weather', tone: 'weather', text: `${cap(words)}, open-air stadium.${effects ? ` ${cap(effects)}.` : ''}` })
+  } else if (l.flag_weather === null) {
+    const text = l.weather_roof === 'retractable'
+      ? `Retractable roof, which may be closed.${l.weather_wind != null ? ` Outside at kickoff: ${conditions(l).words}.` : ''}`
+      : `No kickoff forecast for this stadium${l.weather_error ? ` (${l.weather_error})` : ''}, so this check can't run.`
+    out.push({ label: 'Weather?', tone: 'weatherUnknown', text })
+  }
   if (l.team_mismatch) out.push({ label: 'Team mismatch', tone: 'grey', text: `Polymarket lists him on ${l.team} but Statz has him on ${l.statz_team}: a trade, or a different player with the same name.` })
   return out
 }
 
 export const FLAG_COLOR: Record<FlagLevel, string> = {
   red: 'text-red-400', orange: 'text-orange-400', yellow: 'text-yellow-300', grey: 'text-neutral-400',
+  // Tudor's hues (#4C516D, #436B95), lightened to 4.5:1 on neutral-900 and the neutral-800 hover: readable as icon and text
+  weather: 'text-[#868CAB]', weatherUnknown: 'text-[#6790BB]',
 }

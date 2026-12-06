@@ -123,7 +123,7 @@ export function Games({ day, games, known, selected, onSelect, onPrev, onNext, p
 // ---------- Filters ----------
 
 const HIDES: Record<string, string> = {
-  usage: 'Usage dropping', short_week: 'Short week', blowout: 'Blowout risk', projection: 'Projection below line', injury: 'Injury-listed',
+  usage: 'Usage dropping', short_week: 'Short week', blowout: 'Blowout risk', projection: 'Projection below line', injury: 'Injury-listed', weather: 'Bad weather',
 }
 
 export function FilterPanel({ p, set, cfg, safer, onSafer }: { p: Params; set: (patch: Partial<Params>) => void; cfg: Config; safer: boolean; onSafer: (v: boolean) => void }) {

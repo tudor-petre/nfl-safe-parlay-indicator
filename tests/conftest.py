@@ -95,4 +95,6 @@ def fake_sources(monkeypatch):
         return BOOK
 
     monkeypatch.setattr(bd, "fetch_book", fetch_book)
+    monkeypatch.setattr(bd, "game_weather", lambda event_games: {  # calm everywhere; no network
+        s: {"roof": "open", "wind": 5.0, "precip": 0.0, "snow": 0.0, "temp": 50.0, "error": None} for s in event_games})
     return books_read
