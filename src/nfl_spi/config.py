@@ -60,6 +60,5 @@ STAT_GROUPS = {  # the board's pill toggle (SPEC.md "UI"): All / PASS / RUSH / R
     "REC": ("REC YDS", "REC"),
     "TD": ("ANY TD",),
 }
-DAYS = ("Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed")  # day filter, by New York kickoff date
 PRICING_DEADLINE = 120.0  # seconds per pricing run (~one book per 2 s); legs not reached keep the event price
 PRICING_ABANDON = 4.0     # stop pricing a refresh nobody has polled for this long (the UI polls every ~1.5 s)

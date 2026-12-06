@@ -84,6 +84,7 @@ class Injury(BaseModel):
 
 class TeamLine(BaseModel):
     abbr: str
+    name: str  # e.g. "Houston Texans"
     projected_points: float | None
     win_probability: float | None  # percent, 0-100
 

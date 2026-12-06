@@ -62,6 +62,7 @@ def test_games_week_kickoff_and_win_probability():
     final = [g for g in gs if g.final]
     assert len(final) == 1 and final[0].kickoff is None
     hou = next(g for g in gs if g.away.abbr == "HOU")
+    assert (hou.away.name, hou.home.name) == ("Houston Texans", "Pittsburgh Steelers")
     assert (hou.game_id, hou.home.abbr, hou.kickoff) == (1047, "PIT", datetime(2026, 12, 7, 1, 20, tzinfo=timezone.utc))
     assert (hou.away.win_probability, hou.home.win_probability) == (47.1, 52.9)
 
@@ -74,6 +75,12 @@ def test_projections_in_our_stat_labels_including_comp_att():
     wr = p["Ezra Hale"].values
     assert wr["SCRIM YDS"] == round(wr["RUSH YDS"] + wr["REC YDS"], 1) == 74.1
     assert len(p) == 11  # the team defense row (no slug) is left out
+
+
+def test_projections_only_for_their_own_week_and_teams_with_a_game():
+    assert len(sz.parse_projections(sc("projections_hou"), "HOU", week=13)) == 11
+    assert sz.parse_projections(sc("projections_hou"), "HOU", week=14) == []  # Statz projects week 13 only
+    assert sz.parse_projections({"subtitle": "NFL · Week 13, 2026", "panels": []}, "BAL", week=13) == []  # on a bye
 
 
 def test_search():

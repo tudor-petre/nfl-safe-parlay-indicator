@@ -7,6 +7,7 @@ it. POST /api/boards starts a refresh that loads game by game in the background;
 board summary and legs while it fills in. Re-scoring with other filters never refetches.
 """
 
+import datetime
 import json
 import os
 import subprocess
@@ -70,7 +71,7 @@ class Params(BaseModel):
     max_price: float = config.MAX_PRICE
     group: str = "All"  # the pill: All / PASS / RUSH / REC / TD
     stats: list[str] = list(config.STATS)
-    days: list[str] = list(config.DAYS)
+    date: str | None = None  # game day (New York date, YYYY-MM-DD); None = the whole week
     rank_by: str = "edge_adj"
     hide: list[str] = []  # usage, short_week, blowout, projection, injury
     usage_ratio: float = config.USAGE_MIN_RATIO
@@ -98,7 +99,7 @@ def params(
     nm_yds: int = Params().nm_yds, nm_pass_yds: int = Params().nm_pass_yds, nm_count: int = Params().nm_count,
     nm_td: int = Params().nm_td, min_streak: int = config.MIN_STREAK, min_season: int = config.MIN_STREAK_SEASON,
     max_price: float = config.MAX_PRICE, group: str = "All", stats: Annotated[list[str] | None, Query()] = None,
-    days: Annotated[list[str] | None, Query()] = None, rank_by: str = "edge_adj",
+    date: str | None = None, rank_by: str = "edge_adj",
     hide: Annotated[list[str], Query()] = [], usage_ratio: float = config.USAGE_MIN_RATIO,
     short_days: int = config.SHORT_WEEK_DAYS, blowout: float = config.BLOWOUT_WIN_PROB,
     proj_yds: float = Params().proj_yds, proj_count: float = Params().proj_count, proj_td: float = Params().proj_td,
@@ -106,18 +107,22 @@ def params(
     stake: float = config.STAKE,
 ) -> Params:
     stats = list(config.STATS) if stats is None else stats
-    days = list(config.DAYS) if days is None else days
     if tier not in config.FEE_TIERS:
         raise HTTPException(422, f"unknown fee tier {tier!r}")
     if rank_by not in ("edge_adj", "edge_raw"):
         raise HTTPException(422, "rank_by must be edge_adj or edge_raw")
     if group != "All" and group not in config.STAT_GROUPS:
         raise HTTPException(422, f"group must be All or one of {list(config.STAT_GROUPS)}")
-    if bad := (set(stats) - set(config.STATS)) | (set(days) - set(config.DAYS)) | (set(hide) - set(FLAGS)):
-        raise HTTPException(422, f"unknown stats, days or filters: {sorted(bad)}")
+    if bad := (set(stats) - set(config.STATS)) | (set(hide) - set(FLAGS)):
+        raise HTTPException(422, f"unknown stats or filters: {sorted(bad)}")
+    if date is not None:
+        try:
+            datetime.date.fromisoformat(date)
+        except ValueError:
+            raise HTTPException(422, f"date must be YYYY-MM-DD, got {date!r}")
     return Params(k=k, m=m, tier=tier, nm_yds=nm_yds, nm_pass_yds=nm_pass_yds, nm_count=nm_count, nm_td=nm_td,
                   min_streak=min_streak, min_season=min_season, max_price=max_price, group=group, stats=stats,
-                  days=days, rank_by=rank_by, hide=hide, usage_ratio=usage_ratio, short_days=short_days,
+                  date=date, rank_by=rank_by, hide=hide, usage_ratio=usage_ratio, short_days=short_days,
                   blowout=blowout, proj_yds=proj_yds, proj_count=proj_count, proj_td=proj_td,
                   inj=list(config.INJURY_HIDE) if inj is None else inj, game=game, best=best, stake=stake)
 
@@ -147,7 +152,7 @@ def scored(b: Board, p: Params, wait: float = 0.0) -> tuple[pd.DataFrame, pd.Dat
     if not len(df):
         return df, df, {"done": 0, "total": 0}
     ranked = apply_filters(filter_and_rank(df, min_streak=p.min_streak, min_season=p.min_season, max_price=p.max_price,
-                                           stats=p.stats, days=p.days, rank_by=p.rank_by), p.hide).reset_index(drop=True)
+                                           stats=p.stats, date=p.date, rank_by=p.rank_by), p.hide).reset_index(drop=True)
     b.price(ranked.market_slug, wait=wait)
     pricing = {"done": int(ranked.market_slug.isin(b.books).sum()), "total": len(ranked), "pending": b.pricing_pending}
     if not len(ranked):
@@ -161,7 +166,7 @@ def scored(b: Board, p: Params, wait: float = 0.0) -> tuple[pd.DataFrame, pd.Dat
     return ranked, shown, pricing
 
 
-LEG_FIELDS = ["player", "team", "opponent", "statz_team", "kickoff", "day", "game_id", "stat", "line", "ask", "bid",
+LEG_FIELDS = ["player", "team", "opponent", "statz_team", "kickoff", "date", "game_id", "stat", "line", "ask", "bid",
               "spread", "price_source", "fill_price", "fill_contracts", "fillable", "thin", "book_error", "unpriced",
               "fee", "cost", "edge_adj", "edge_raw", "p_adj", "p_raw", "streak", "streak_season", "streak_label",
               "hits", "games", "games_missed", "hit_rate", "comfort", "min_margin", "avg_margin", "near_misses", "std",
@@ -190,7 +195,7 @@ def _row(b: Board, p: Params, slug: str) -> pd.Series:
 
 @app.get("/api/config")
 def get_config():
-    return {"stats": list(config.STATS), "groups": config.STAT_GROUPS, "days": list(config.DAYS),
+    return {"stats": list(config.STATS), "groups": config.STAT_GROUPS,
             "fee_tiers": config.FEE_TIERS, "defaults": Params().model_dump(), "filters": list(FLAGS),
             "injury_choices": INJURY_CHOICES}
 

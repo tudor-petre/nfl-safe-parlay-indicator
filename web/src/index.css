@@ -1,1 +1,12 @@
 @import "tailwindcss";
+
+/* Dark throughout: native inputs, selects and scrollbars follow it too. */
+:root { color-scheme: dark; --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+html, body { background: var(--color-neutral-950); color: var(--color-neutral-100); }
+body { font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--color-sky-400); outline-offset: 2px; }
+
+/* Press feedback for buttons and clickable rows (emil: scale on :active, fast ease-out). */
+.press { transition: transform 160ms var(--ease-out), background-color 120ms ease, color 120ms ease; }
+.press:active:not(:disabled) { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) { .press { transition: background-color 120ms ease, color 120ms ease; } .press:active:not(:disabled) { transform: none; } }

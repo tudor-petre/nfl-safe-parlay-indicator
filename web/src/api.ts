@@ -1,7 +1,7 @@
 // Typed client for api.py. Every number shown in the UI comes from these responses; nothing is computed
 // or invented client-side beyond formatting. Ported from the NBA app's web/src/api.ts.
 
-export type TeamLine = { abbr: string; projected_points: number | null; win_probability: number | null }
+export type TeamLine = { abbr: string; name: string; projected_points: number | null; win_probability: number | null }
 
 export type Game = {
   slug: string | null  // Polymarket event slug; null when Polymarket lists no props for it
@@ -35,7 +35,7 @@ export type Leg = {
   opponent: string
   statz_team: string
   kickoff: string
-  day: string
+  date: string  // New York game day, YYYY-MM-DD
   game_id: string
   stat: string
   line: number
@@ -115,7 +115,7 @@ export type Params = {
   max_price: number
   group: string
   stats: string[]
-  days: string[]
+  date: string | null  // the game day shown (YYYY-MM-DD)
   rank_by: 'edge_adj' | 'edge_raw'
   hide: string[]
   usage_ratio: number
@@ -133,7 +133,6 @@ export type Params = {
 export type Config = {
   stats: string[]
   groups: Record<string, string[]>
-  days: string[]
   fee_tiers: Record<string, number>
   defaults: Params
   filters: string[]

@@ -9,7 +9,7 @@ from tests.conftest import BEFORE, FakeStatz, HOU_PIT, LEAGUE, parse_games, sc
 from nfl_spi import config
 
 DEFAULTS = dict(min_streak=config.MIN_STREAK, min_season=config.MIN_STREAK_SEASON, max_price=config.MAX_PRICE,
-                stats=config.STATS, days=config.DAYS, rank_by="edge_adj")
+                stats=config.STATS, date=None, rank_by="edge_adj")
 
 
 def ranked(b):
@@ -95,10 +95,10 @@ def test_rows_have_an_injury_status_and_default_filters(fake_sources):
     assert r.edge_adj.tolist() == sorted(r.edge_adj, reverse=True)
 
 
-def test_day_and_this_season_filters(fake_sources):
+def test_game_day_and_this_season_filters(fake_sources):
     b = bd.build_board(background=False, now=BEFORE)
-    assert len(bd.filter_and_rank(b.score(), **{**DEFAULTS, "days": ("Sun",)})) == 3  # HOU-PIT is Sunday night ET
-    assert len(bd.filter_and_rank(b.score(), **{**DEFAULTS, "days": ("Mon",)})) == 0
+    assert len(bd.filter_and_rank(b.score(), **{**DEFAULTS, "date": "2026-12-06"})) == 3  # HOU-PIT: Sunday night ET
+    assert len(bd.filter_and_rank(b.score(), **{**DEFAULTS, "date": "2026-12-07"})) == 0  # 01:20 UTC Monday
     assert len(bd.filter_and_rank(b.score(), **{**DEFAULTS, "min_season": 10})) == 1  # only 11-this-season PASS YDS
 
 

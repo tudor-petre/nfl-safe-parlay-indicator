@@ -84,7 +84,7 @@ def parse_games(sc: dict) -> list[Game]:
     week = int(re.search(r"Week (\d+)", panel["title"]).group(1))
 
     def side(s: dict) -> TeamLine:
-        return TeamLine(abbr=s["abbreviation"], projected_points=s.get("projected_points"),
+        return TeamLine(abbr=s["abbreviation"], name=s["team"], projected_points=s.get("projected_points"),
                         win_probability=s.get("win_probability"))
 
     return [
@@ -95,7 +95,12 @@ def parse_games(sc: dict) -> list[Game]:
     ]
 
 
-def parse_projections(sc: dict, team: str) -> list[Projection]:
+def parse_projections(sc: dict, team: str, week: int | None = None) -> list[Projection]:
+    """Statz only projects its current week. Nothing for a team without a game that week (no panel),
+    or when `week` is given and the projections are for another week (subtitle "Week 13, 2026")."""
+    projected = re.search(r"Week (\d+)", sc.get("subtitle", ""))
+    if not sc.get("panels") or (week is not None and (projected is None or int(projected.group(1)) != week)):
+        return []
     out = []
     for r in sc["panels"][0]["rows"]:
         if not r.get("slug"):
@@ -223,10 +228,10 @@ class Statz:
         """The week's games (default: Statz's upcoming week). Raises: the board needs it whole."""
         return parse_games(await self._call("get_upcoming_games", {} if week is None else {"week": week}))
 
-    async def projections(self, teams: Iterable[str]) -> dict[str, list[Projection] | str]:
+    async def projections(self, teams: Iterable[str], week: int | None = None) -> dict[str, list[Projection] | str]:
         """Per team: one call returns at most 25 players, enough for one team."""
         async def fetch(team: str) -> list[Projection]:
-            return parse_projections(await self._call("get_player_projections", {"team": team, "limit": 25}), team)
+            return parse_projections(await self._call("get_player_projections", {"team": team, "limit": 25}), team, week)
         return await self._batch(teams, fetch)
 
     async def search(self, names: Iterable[str]) -> dict[str, list[StatzPlayer] | str]:

@@ -16,3 +16,9 @@ export const signed = (x: number | null | undefined, d = 1) => (x == null ? '—
 /** Contracts: whole numbers with separators; fractional sizes keep 2 decimals, never round to 0. */
 export const qty = (x: number) =>
   x.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(x) ? 0 : 2, maximumFractionDigits: 2 })
+
+/** New York calendar date of an instant, as YYYY-MM-DD (the API's game-day key). */
+export const etDate = (iso: string | Date) => new Date(iso).toLocaleDateString('en-CA', { timeZone: ET })
+export const todayET = () => etDate(new Date())
+export const longDate = (ymd: string) =>
+  new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })

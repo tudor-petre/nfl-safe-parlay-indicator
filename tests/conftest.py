@@ -60,7 +60,7 @@ class FakeStatz:
         return {t: parse_injuries(sc(f"injuries_{t.lower()}"), t) if (FX / f"statz/injuries_{t.lower()}.json").exists()
                 else [] for t in teams}
 
-    async def projections(self, teams):
+    async def projections(self, teams, week=None):
         return {t: parse_projections(sc("projections_hou"), t) if t == "HOU" else [] for t in teams}
 
     async def team_grids(self, needs, cache):

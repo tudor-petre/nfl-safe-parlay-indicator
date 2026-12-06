@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { api, type GameRow, type LegDetail, type Params } from './api'
 import { etDateTime, price, qty, shortDate, signed } from './format'
-import { Button, Card, EdgeBadge, HitSquares, Injury, PriceSource, Tabs } from './ui'
+import { Button, Card, EdgeBadge, HitSquares, Injury, PriceSource, Tabs, TH } from './ui'
 
 const USAGE_LABEL: Record<string, string> = {
   'PASS YDS': 'Att', 'PASS TD': 'Att', COMP: 'Att', INT: 'Att', ATT: 'Att', 'RUSH YDS': 'Car', CAR: 'Car',
@@ -19,8 +19,8 @@ export function LegDetailView({ boardId, slug, p, onBack }: { boardId: string; s
     api.leg(boardId, slug, p).then(setD).catch((e) => setErr(String(e)))
   }, [boardId, slug, p])
 
-  if (err) return <Card className="p-6 text-center text-red-800">Couldn't load this leg: {err}<div className="mt-3"><Button onClick={onBack}>← Back to board</Button></div></Card>
-  if (!d) return <Card className="p-6 text-center text-gray-600"><span role="status">Loading leg and its order book…</span></Card>
+  if (err) return <Card className="p-6 text-center text-red-300">Couldn't load this leg: {err}<div className="mt-3"><Button onClick={onBack}>← Back to board</Button></div></Card>
+  if (!d) return <Card className="p-6 text-center text-neutral-400"><span role="status">Loading leg and its order book…</span></Card>
 
   const l = d.leg
   return (
@@ -29,17 +29,17 @@ export function LegDetailView({ boardId, slug, p, onBack }: { boardId: string; s
         <div className="flex flex-wrap items-start justify-between gap-3">
           <Button onClick={onBack}>← Board</Button>
           <div className="text-center">
-            <div className="text-lg font-semibold">{l.player} <span className="text-sm font-normal text-gray-600">{l.team} vs {l.opponent}</span></div>
+            <div className="text-lg font-semibold">{l.player} <span className="text-sm font-normal text-neutral-400">{l.team} vs {l.opponent}</span></div>
             <div className="text-3xl font-bold">{l.stat} {l.line}+</div>
-            <div className="mt-1"><EdgeBadge edge={l.edge_adj} big /> <span className="text-xs text-gray-600">edge (adj), points</span></div>
+            <div className="mt-1"><EdgeBadge edge={l.edge_adj} big /> <span className="text-xs text-neutral-400">edge (adj), points</span></div>
           </div>
-          <a href={l.market_url} target="_blank" rel="noreferrer" className="text-sm font-medium text-blue-800 underline">Open on Polymarket US ↗</a>
+          <a href={l.market_url} target="_blank" rel="noreferrer" className="text-sm font-medium text-sky-400 underline">Open on Polymarket US ↗</a>
         </div>
-        <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-gray-700">
+        <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-neutral-300">
           <span>{etDateTime(l.kickoff)} ET</span>
           <span>Injury: <Injury status={l.injury} note={l.injury_note} reserve={l.injury_reserve} />{l.injury_note ? ` — ${l.injury_note}` : ''}</span>
           <span>If he doesn't play: <b>{l.dnp_rule === 'LFMP' ? 'no snap → last fair market price' : 'see rules'}</b></span>
-          {l.flag_text && <span className="rounded bg-amber-100 px-2 text-amber-900">{l.flag_text}</span>}
+          {l.flag_text && <span className="rounded bg-amber-950 px-2 text-amber-300">{l.flag_text}</span>}
         </div>
       </Card>
 
@@ -55,11 +55,11 @@ export function LegDetailView({ boardId, slug, p, onBack }: { boardId: string; s
               <Field k="Spread" v={price(l.spread)} />
             </dl>
             {l.price_source === 'book' && l.fill_contracts != null && !l.thin && (
-              <p className="px-3 pb-3 text-xs text-gray-600">${p.stake} buys {l.fill_contracts.toFixed(2)} contracts at an average {price(l.fill_price, 4)}.</p>
+              <p className="px-3 pb-3 text-xs text-neutral-400">${p.stake} buys {l.fill_contracts.toFixed(2)} contracts at an average {price(l.fill_price, 4)}.</p>
             )}
-            {l.thin && <p className="px-3 pb-3 text-xs text-amber-800">Thin: the whole ask book fills only ${(l.fillable ?? 0).toFixed(2)} of your ${p.stake}. Edge is at that fill.</p>}
-            {l.unpriced && <p className="px-3 pb-3 text-xs text-red-800">The order book has no asks: nothing to buy.</p>}
-            {l.book_error && <p className="px-3 pb-3 text-xs text-red-800">Order book unavailable ({l.book_error}): fee and edge use the event's best ask.</p>}
+            {l.thin && <p className="px-3 pb-3 text-xs text-amber-300">Thin: the whole ask book fills only ${(l.fillable ?? 0).toFixed(2)} of your ${p.stake}. Edge is at that fill.</p>}
+            {l.unpriced && <p className="px-3 pb-3 text-xs text-red-300">The order book has no asks: nothing to buy.</p>}
+            {l.book_error && <p className="px-3 pb-3 text-xs text-red-300">Order book unavailable ({l.book_error}): fee and edge use the event's best ask.</p>}
           </Card>
           <Depth d={d} ask={l.ask} />
           <Card title={`${l.stat} minus the line, per game`}><div className="p-3"><Chart games={d.games} line={l.line} /></div></Card>
@@ -80,7 +80,7 @@ export function LegDetailView({ boardId, slug, p, onBack }: { boardId: string; s
               <Field k="Statz projection" v={l.projection == null ? '—' : `${l.projection.toFixed(1)} (${signed(l.proj_margin)})`} />
               <Field k="Match" v={l.match_method} />
             </dl>
-            {l.team_mismatch && <p className="px-3 pb-3 text-xs text-amber-800">Team check: Polymarket lists {l.team}, Statz has {l.statz_team}.</p>}
+            {l.team_mismatch && <p className="px-3 pb-3 text-xs text-amber-300">Team check: Polymarket lists {l.team}, Statz has {l.statz_team}.</p>}
           </Card>
         </div>
 
@@ -101,17 +101,17 @@ export function LegDetailView({ boardId, slug, p, onBack }: { boardId: string; s
 }
 
 const Field = ({ k, v }: { k: string; v: string }) => (
-  <div className="flex justify-between border-b border-gray-100 py-0.5"><dt className="text-gray-600">{k}</dt><dd className="font-medium tabular-nums">{v}</dd></div>
+  <div className="flex justify-between border-b border-neutral-800 py-0.5"><dt className="text-neutral-400">{k}</dt><dd className="font-medium tabular-nums">{v}</dd></div>
 )
 
 function Depth({ d, ask }: { d: LegDetail; ask: number }) {
   return (
     <Card title="Order depth (YES)">
       <div className="p-3">
-        {d.depth_error ? <p className="text-sm text-red-800">Order book unavailable: {d.depth_error}</p> : !d.depth ? null : (
+        {d.depth_error ? <p className="text-sm text-red-300">Order book unavailable: {d.depth_error}</p> : !d.depth ? null : (
           <>
             {d.depth.asks.length > 0 && Math.abs(d.depth.asks[0][0] - ask) > 1e-9 && (
-              <p className="mb-2 text-xs text-amber-800">The best ask is now {d.depth.asks[0][0].toFixed(2)} (the event showed {ask.toFixed(2)} at this refresh).</p>
+              <p className="mb-2 text-xs text-amber-300">The best ask is now {d.depth.asks[0][0].toFixed(2)} (the event showed {ask.toFixed(2)} at this refresh).</p>
             )}
             <div className="grid grid-cols-2 gap-3 text-sm">
               <Side title="Asks (buy YES)" rows={d.depth.asks} />
@@ -127,10 +127,10 @@ function Depth({ d, ask }: { d: LegDetail; ask: number }) {
 function Side({ title, rows }: { title: string; rows: [number, number][] }) {
   return (
     <div>
-      <div className="mb-1 text-xs text-gray-600">{title}</div>
-      {rows.length === 0 ? <div className="text-gray-500">none</div> : (
+      <div className="mb-1 text-xs text-neutral-400">{title}</div>
+      {rows.length === 0 ? <div className="text-neutral-500">none</div> : (
         <table className="w-full tabular-nums"><tbody>
-          {rows.map(([px, size]) => <tr key={px}><td>{px.toFixed(2)}</td><td className="text-right text-gray-700">{qty(size)}</td></tr>)}
+          {rows.map(([px, size]) => <tr key={px}><td>{px.toFixed(2)}</td><td className="text-right text-neutral-300">{qty(size)}</td></tr>)}
         </tbody></table>
       )}
     </div>
@@ -140,7 +140,7 @@ function Side({ title, rows }: { title: string; rows: [number, number][] }) {
 /** Bars of stat − line per game, oldest left -> newest right; green at or above the line, red below. */
 function Chart({ games, line }: { games: GameRow[]; line: number }) {
   const g = [...games].reverse()
-  if (g.length === 0) return <p className="text-sm text-gray-600">No games played in the window.</p>
+  if (g.length === 0) return <p className="text-sm text-neutral-400">No games played in the window.</p>
   const diffs = g.map((x) => x.value - line)
   const top = Math.max(1, ...diffs), bottom = Math.min(-1, ...diffs)
   const H = 120, W = 300, bw = W / g.length
@@ -151,11 +151,11 @@ function Chart({ games, line }: { games: GameRow[]; line: number }) {
         aria-label={`${g.length} games: ${diffs.filter((d) => d >= 0).length} at or above the line`}>
         {diffs.map((v, i) => (
           <rect key={i} x={i * bw + 1} width={Math.max(1, bw - 2)} y={Math.min(y(v), y(0))} height={Math.max(1, Math.abs(y(v) - y(0)))}
-            className={v >= 0 ? 'fill-green-600' : 'fill-red-600'}><title>{`${g[i].date}: ${g[i].value} (${v >= 0 ? '+' : ''}${v})`}</title></rect>
+            className={v >= 0 ? 'fill-emerald-500' : 'fill-red-500'}><title>{`${g[i].date}: ${g[i].value} (${v >= 0 ? '+' : ''}${v})`}</title></rect>
         ))}
-        <line x1="0" x2={W} y1={y(0)} y2={y(0)} className="stroke-gray-800" strokeDasharray="4 3" />
+        <line x1="0" x2={W} y1={y(0)} y2={y(0)} className="stroke-neutral-300" strokeDasharray="4 3" />
       </svg>
-      <figcaption className="flex justify-between text-xs text-gray-600"><span>{shortDate(g[0].date)}</span><span>line {line}</span><span>{shortDate(g[g.length - 1].date)}</span></figcaption>
+      <figcaption className="flex justify-between text-xs text-neutral-400"><span>{shortDate(g[0].date)}</span><span>line {line}</span><span>{shortDate(g[g.length - 1].date)}</span></figcaption>
     </figure>
   )
 }
@@ -164,17 +164,17 @@ function GameTable({ games, stat }: { games: GameRow[]; stat: string }) {
   const usage = USAGE_LABEL[stat]
   return (
     <table className="m-3 w-[calc(100%-1.5rem)] text-sm tabular-nums">
-      <thead className="border-b border-gray-300 text-left text-xs text-gray-600">
-        <tr><th className="py-1">Date</th><th>Season</th><th className="text-right">{stat}</th>{usage && <th className="text-right">{usage}</th>}<th className="text-right">Hit</th></tr>
+      <thead className="border-b border-neutral-800 text-left">
+        <tr><th className={TH}>Date</th><th className={TH}>Season</th><th className={`${TH} text-right`}>{stat}</th>{usage && <th className={`${TH} text-right`}>{usage}</th>}<th className={`${TH} text-right`}>Hit</th></tr>
       </thead>
       <tbody>
         {games.map((g) => (
-          <tr key={g.date} className="border-t border-gray-100">
-            <td className="py-1">{shortDate(g.date)}</td>
-            <td>{g.season}</td>
+          <tr key={g.date} className="border-t border-neutral-800/70">
+            <td className="px-1.5 py-1">{shortDate(g.date)}</td>
+            <td className="px-1.5 text-neutral-400">{g.season}</td>
             <td className="text-right font-medium">{g.value}</td>
-            {usage && <td className="text-right text-gray-700">{g.usage ?? '—'}</td>}
-            <td className={`text-right font-semibold ${g.hit ? 'text-green-700' : 'text-red-700'}`}>{g.hit ? 'hit' : 'miss'}</td>
+            {usage && <td className="text-right text-neutral-300">{g.usage ?? '—'}</td>}
+            <td className={`text-right font-semibold ${g.hit ? 'text-emerald-400' : 'text-red-400'}`}>{g.hit ? 'hit' : 'miss'}</td>
           </tr>
         ))}
       </tbody>

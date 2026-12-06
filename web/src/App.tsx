@@ -1,15 +1,17 @@
-// The page, ported from the NBA app's web/src/App.tsx with plain styling. NFL: a week picker and day
-// filter instead of a date, and progressive loading: the board fills in game by game while order books
-// are read in the background; the page polls until both are done.
-import { useCallback, useEffect, useRef, useState } from 'react'
+// The page, ported from the NBA app's web/src/App.tsx. Dark theme, ESPN-like layout. The board loads one
+// NFL week game by game (nearest kickoff first) and shows one game day at a time: the next upcoming one
+// by default, ← → between game days (never before today), crossing into the next / previous week at the
+// ends. The page polls until the games are loaded and the shown legs' order books are read.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, type BoardSummary, type Config, type Leg, type LegsResponse, type Params } from './api'
 import { BoardTable, Featured, FilterPanel, Games } from './board'
 import { LegDetailView } from './detail'
-import { etTime } from './format'
+import { etDate, etTime, longDate, todayET } from './format'
 import { ResultsTab, SkippedTab } from './results'
-import { Banner, Button, Card, Chip, Pills, Progress, Tabs, ToggleChips } from './ui'
+import { Banner, Button, Card, Chip, Pills, Progress, Tabs } from './ui'
 
 type Tab = 'board' | 'results' | 'skipped'
+type Want = 'first' | 'last' | 'keep' | null  // which game day to show once a refresh's schedule is known
 const POLL_MS = 1500
 
 export default function App() {
@@ -23,27 +25,51 @@ export default function App() {
   const [open, setOpen] = useState<Leg | null>(null)
   const boardSeq = useRef(0)  // only the newest refresh may land
   const pollSeq = useRef(0)
+  const want = useRef<Want>(null)
+  const startWeek = useRef<number | null>(null)  // the week loaded at page open: ← never goes before it
 
-  const refresh = useCallback((week: number | null) => {
+  const set = useCallback((patch: Partial<Params>) => setP((old) => (old ? { ...old, ...patch } : old)), [])
+
+  const refresh = useCallback((week: number | null, w: Want = null) => {
     const mine = ++boardSeq.current
+    want.current = w
     setRefreshing(true)
     setLegs(null)
     setOpen(null)
-    setP((old) => (old ? { ...old, game: null } : old))
     api.newBoard(week)
       .then((b) => { if (mine === boardSeq.current) { setBoard(b); setApiError(null) } })
       .catch((e) => { if (mine === boardSeq.current) setApiError(String(e)) })
       .finally(() => { if (mine === boardSeq.current) setRefreshing(false) })
   }, [])
 
-  // Page load: config, then the default week (Statz's upcoming week).
+  // Page load: config, then Statz's upcoming week.
   useEffect(() => {
-    api.config().then((c) => { setCfg(c); setP(c.defaults) }).catch((e) => setApiError(String(e)))
+    api.config().then((c) => { setCfg(c); setP({ ...c.defaults, date: null }) }).catch((e) => setApiError(String(e)))
     refresh(null)
   }, [refresh])
 
-  // Poll the board summary and the legs while games load and books are read; re-scores (never refetches)
-  // whenever a filter changes.
+  // Game days of the loaded week, from today on (New York dates).
+  const days = useMemo(() => {
+    const today = todayET()
+    return [...new Set((board?.games ?? []).filter((g) => g.kickoff).map((g) => etDate(g.kickoff!)))].filter((d) => d >= today).sort()
+  }, [board?.games])
+  const daysKey = days.join()
+
+  // Pick the game day once a refresh's schedule is known: the requested end of the week, the same day
+  // (Refresh), or the next day with a game not yet kicked off.
+  useEffect(() => {
+    if (!board?.games_known || !p) return
+    if (startWeek.current == null && board.week != null) startWeek.current = board.week
+    const w = want.current
+    if (w === null && p.date && days.includes(p.date)) return
+    const now = Date.now()
+    const upcoming = days.find((d) => board.games.some((g) => g.kickoff && etDate(g.kickoff) === d && Date.parse(g.kickoff) > now))
+    const next = w === 'first' ? days[0] : w === 'last' ? days.at(-1) : w === 'keep' && p.date && days.includes(p.date) ? p.date : upcoming ?? days[0]
+    want.current = null
+    if ((next ?? null) !== p.date) set({ date: next ?? null, game: null })
+  }, [board?.id, board?.games_known, board?.week, daysKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Poll the summary (and, once a game day is picked, its legs) while games load and books are read.
   const boardId = board?.id
   useEffect(() => {
     if (!boardId || !p) return
@@ -51,11 +77,11 @@ export default function App() {
     let t: ReturnType<typeof setTimeout>
     const poll = async () => {
       try {
-        const [s, l] = await Promise.all([api.summary(boardId), api.legs(boardId, p)])
+        const [s, l] = await Promise.all([api.summary(boardId), p.date ? api.legs(boardId, p) : Promise.resolve(null)])
         if (mine !== pollSeq.current) return
         setBoard(s)
-        setLegs(l)
-        if (!s.done || l.loading || (l.pricing.pending ?? 0) > 0) t = setTimeout(poll, POLL_MS)
+        if (l) setLegs(l)
+        if (!s.done || !p.date || (l && (l.loading || (l.pricing.pending ?? 0) > 0))) t = setTimeout(poll, POLL_MS)
       } catch (e) {
         if (mine === pollSeq.current) setApiError(String(e))
       }
@@ -64,46 +90,45 @@ export default function App() {
     return () => clearTimeout(t)
   }, [boardId, p])
 
-  const set = (patch: Partial<Params>) => setP((old) => (old ? { ...old, ...patch } : old))
-
   if (!cfg || !p) {
-    return <Shell><Card className="p-6 text-center text-gray-700">{apiError ? <span className="text-red-800">API unreachable: {apiError}</span> : 'Loading…'}</Card></Shell>
+    return <Shell><Card className="p-6 text-center text-neutral-300">{apiError ? <span className="text-red-300">API unreachable: {apiError}</span> : 'Loading…'}</Card></Shell>
   }
 
+  const idx = p.date ? days.indexOf(p.date) : -1
+  const week = board?.week ?? null
+  const laterWeek = week != null && startWeek.current != null && week > startWeek.current
+  const prev = () => (idx > 0 ? set({ date: days[idx - 1], game: null }) : laterWeek && refresh(week - 1, 'last'))
+  const next = () => (idx >= 0 && idx < days.length - 1 ? set({ date: days[idx + 1], game: null }) : week != null && refresh(week + 1, 'first'))
+  const dayGames = (board?.games ?? []).filter((g) => g.kickoff && etDate(g.kickoff) === p.date)
+
   const failed = board ? Object.entries(board.sources).filter(([, e]) => e) : []
-  const loadedGames = board?.games.filter((g) => g.status === 'loaded').length ?? 0
-  const loadingGames = board?.games.filter((g) => g.status === 'queued' || g.status === 'loading').length ?? 0
+  const loaded = dayGames.filter((g) => g.status === 'loaded').length
+  const waiting = dayGames.filter((g) => g.status === 'queued' || g.status === 'loading').length
   const pending = legs?.pricing.pending ?? 0
-  const progress = !board ? 'Starting…'
-    : !board.done ? `Loading games: ${loadedGames} loaded, ${loadingGames} to go`
+  const progress = !board?.games_known ? 'Loading the schedule…'
+    : waiting > 0 ? `Loading games: ${loaded} of ${loaded + waiting} loaded`
     : pending > 0 ? `Reading order books: ${legs?.pricing.done ?? 0} of ${legs?.pricing.total ?? 0} legs book-priced`
     : null
   const featuredNote = failed.length ? 'No legs: a source failed (see above).'
-    : progress ? 'Picked once games and order books are done.'
-    : 'No positive-edge leg with a book price this week.'
+    : progress ? 'Picked once this day\'s games and order books are done.'
+    : 'No positive-edge leg with a book price on this day.'
 
   return (
     <Shell>
-      <Card className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <header className="flex flex-wrap items-end justify-between gap-3 rounded-lg border border-neutral-800 bg-neutral-900 px-5 py-4">
         <div>
-          <h1 className="text-lg font-bold">NFL Safe Parlay Indicator</h1>
-          <p className="text-sm text-gray-600">NFL player props on Polymarket US · {board?.week ? `week ${board.week}` : 'loading week…'} · research only, single legs</p>
+          <h1 className="text-3xl font-extrabold tracking-tight text-neutral-50">NFL Safe Parlay Indicator</h1>
+          <p className="mt-1 text-sm text-neutral-400">Player props on Polymarket US · {week ? `Week ${week}` : 'loading week…'}{p.date ? ` · ${longDate(p.date)}` : ''} · research only, single legs</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {board && Object.entries(board.sources).map(([name, err]) => {
             const partial = name === 'Statz' && !err && Object.keys(board.statz_errors).length > 0
             return <Chip key={name} tone={err ? 'bad' : partial ? 'warn' : 'good'}>{err ? '✗' : partial ? '⚠' : '✓'} {name}{partial ? `: ${Object.keys(board.statz_errors).length} failed calls` : ''}</Chip>
           })}
-          {board && <span className="text-sm text-gray-600">refreshed {etTime(board.fetched_at)} ET</span>}
-          <label className="flex items-center gap-1 text-sm">
-            Week
-            <input type="number" min={1} max={22} value={board?.week ?? ''} aria-label="NFL week"
-              onChange={(e) => { const w = Number(e.target.value); if (w >= 1 && w <= 22) refresh(w) }}
-              className="w-14 rounded border border-gray-300 px-1 py-0.5 text-right" />
-          </label>
-          <Button primary onClick={() => refresh(board?.week ?? null)} disabled={refreshing}>{refreshing ? 'Refreshing…' : '↻ Refresh'}</Button>
+          {board && <span className="text-sm text-neutral-400">refreshed {etTime(board.fetched_at)} ET</span>}
+          <Button primary onClick={() => refresh(week, 'keep')} disabled={refreshing}>{refreshing ? 'Refreshing…' : '↻ Refresh'}</Button>
         </div>
-      </Card>
+      </header>
 
       {apiError && <Banner tone="bad">API error: {apiError}</Banner>}
       {failed.map(([name, err]) => <Banner key={name} tone="bad"><b>{name} failed:</b> {err}</Banner>)}
@@ -111,10 +136,11 @@ export default function App() {
       {open && board ? (
         <LegDetailView boardId={board.id} slug={open.market_slug} p={p} onBack={() => setOpen(null)} />
       ) : (
-        <div className="grid gap-3 lg:grid-cols-[300px_minmax(0,1fr)]">
+        <div className="grid gap-3 lg:grid-cols-[272px_minmax(0,1fr)]">
           <div className="space-y-3">
+            <Games day={p.date} games={dayGames} known={board?.games_known ?? false} selected={p.game}
+              onSelect={(g) => set({ game: g })} onPrev={prev} onNext={next} prevDisabled={idx <= 0 && !laterWeek} />
             <Featured leg={legs?.featured ?? null} stake={p.stake} onOpen={setOpen} note={featuredNote} />
-            <Games games={board?.games ?? []} known={board?.games_known ?? false} selected={p.game} onSelect={(g) => set({ game: g })} />
           </div>
 
           <Card className="min-w-0">
@@ -125,28 +151,25 @@ export default function App() {
             ]} />
             {tab === 'board' && (
               <>
-                <div className="flex flex-wrap items-center justify-between gap-2 px-3 pt-3">
+                <div className="px-3 pt-3">
                   <Pills value={p.group} onChange={(v) => set({ group: v })}
                     options={[{ id: 'All', label: 'All' }, ...Object.keys(cfg.groups).map((g) => ({ id: g, label: g }))]} />
-                  <div className="flex items-center gap-2 text-sm">
-                    <span className="text-gray-700">Days</span>
-                    <ToggleChips options={cfg.days.map((d) => ({ id: d, label: d }))} selected={p.days} onChange={(v) => set({ days: v })} />
-                  </div>
                 </div>
                 <FilterPanel p={p} set={set} cfg={cfg} />
-                <div className="flex flex-wrap items-baseline justify-between gap-2 px-3 pb-1 pt-3">
-                  <h3 className="font-semibold">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 px-3 pb-2 pt-3">
+                  <h3 className="text-lg font-bold">
                     {legs ? `${legs.legs.length} leg${legs.legs.length === 1 ? '' : 's'}` : 'Legs'}
-                    {legs && <span className="ml-2 text-sm font-normal text-gray-600">of {legs.total_matched} matched props{p.game ? ' · one game' : ''}</span>}
+                    {legs && <span className="ml-2 text-sm font-normal text-neutral-400">of {legs.total_matched} matched props this week{p.game ? ' · one game' : ''}</span>}
                   </h3>
                   {progress ? <Progress>{progress}</Progress>
-                    : <span className="text-xs text-gray-600">edge = p − (price + fee) · <b>book</b> = fill for ${p.stake} from the order book, <b>event</b> = event best ask · click a row</span>}
+                    : <span className="text-xs text-neutral-500">edge = p − (price + fee) · <b className="text-neutral-300">book</b> = fill for ${p.stake} · <b className="text-neutral-300">event</b> = event best ask · click a row</span>}
                 </div>
-                {!legs ? <p className="p-6 text-center text-gray-600"><Progress>{progress ?? 'Loading…'}</Progress></p>
+                {!legs ? <p className="p-6 text-center"><Progress>{progress ?? 'Loading…'}</Progress></p>
                   : legs.legs.length ? <BoardTable legs={legs.legs} rankBy={p.rank_by} onOpen={setOpen} />
-                  : <p className="p-6 text-center text-gray-600">{failed.length ? 'No legs: a source failed (see above).'
-                      : !board?.done ? 'No legs pass the filters yet; more games are loading.'
-                      : 'No legs pass the current filters.'}</p>}
+                  : <p className="p-6 text-center text-neutral-400">{failed.length ? 'No legs: a source failed (see above).'
+                      : waiting > 0 ? 'No legs pass the filters yet; more of this day\'s games are loading.'
+                      : dayGames.length > 0 && dayGames.every((g) => g.props === 0) ? 'Polymarket US hasn\'t listed player props for this day\'s games yet. They usually appear about 4 days before kickoff.'
+                      : 'No legs pass the current filters on this day.'}</p>}
               </>
             )}
             {tab === 'results' && <ResultsTab />}
@@ -159,5 +182,5 @@ export default function App() {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto max-w-[1400px] space-y-3 p-3 text-gray-900">{children}</div>
+  return <div className="mx-auto max-w-[1440px] space-y-3 p-3 text-neutral-100">{children}</div>
 }

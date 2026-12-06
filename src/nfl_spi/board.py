@@ -144,7 +144,7 @@ def board_rows(matches: list[Match], grids: dict[str, dict[str, TeamGrid]], inju
         injury = inj.get(slug)
         rows.append({
             "player": p.player_name, "team": p.team, "opponent": p.opponent, "kickoff": p.kickoff,
-            "day": p.kickoff.astimezone(ET).strftime("%a"), "game_id": p.game_id,
+            "date": p.kickoff.astimezone(ET).date().isoformat(), "game_id": p.game_id,
             "stat": p.stat, "line": p.line, "ask": p.yes_best_ask, "bid": p.yes_best_bid, "spread": p.spread,
             **prop_metrics(games, window, p.line, p.yes_best_ask, p.stat, season_of(p.kickoff.astimezone(ET).date()),
                            k=k, m=m, theta=theta, near_miss=near_miss, usage_recent=config.USAGE_RECENT),
@@ -165,13 +165,14 @@ def board_rows(matches: list[Match], grids: dict[str, dict[str, TeamGrid]], inju
 
 
 def filter_and_rank(df: pd.DataFrame, *, min_streak: int, min_season: int, max_price: float, stats,
-                    days, rank_by: str) -> pd.DataFrame:
-    """Pure: always-on filters (max price on the ask alone) and the stat / day selection, ranked by
+                    date: str | None, rank_by: str) -> pd.DataFrame:
+    """Pure: always-on filters (max price on the ask alone) and the stat / game-day selection (New York
+    date; None = every day), ranked by
     `rank_by`, Out players last."""
     if not len(df):
         return df
     f = df[(df.streak >= min_streak) & (df.streak_season >= min_season) & (df.ask <= max_price)
-           & df.stat.isin(stats) & df.day.isin(days)]
+           & df.stat.isin(stats) & (df.date == date if date else True)]
     return (f.assign(_out=f.injury.eq("Out")).sort_values(["_out", rank_by], ascending=[True, False])
              .drop(columns="_out").reset_index(drop=True))
 
@@ -266,7 +267,7 @@ async def _load(b: Board, week: int | None, cache: GridCache, now: datetime) -> 
             b.event_games = week_events(events, games, now)
             b.game_status = {slug: "queued" for slug in b.event_games}
             teams = sorted({t for a, h, _ in b.event_games.values() for t in (a, h)})
-            injuries, projections = await s.injuries(teams), await s.projections(teams)
+            injuries, projections = await s.injuries(teams), await s.projections(teams, b.week)
             with b._lock:
                 b.injuries = {t: v for t, v in injuries.items() if not isinstance(v, str)}
                 b.projections = {t: v for t, v in projections.items() if not isinstance(v, str)}

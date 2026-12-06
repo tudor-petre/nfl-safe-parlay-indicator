@@ -67,12 +67,12 @@ def test_pill_day_and_game_selection(client):
     b = new(client)
     assert [l["stat"] for l in legs(client, b, group="REC")["legs"]] == ["REC YDS"]
     assert {l["stat"] for l in legs(client, b, group="PASS")["legs"]} == {"PASS YDS", "PASS TD"}
-    assert len(legs(client, b, days="Mon")["legs"]) == 0
+    assert len(legs(client, b, date="2026-12-07")["legs"]) == 0 and len(legs(client, b, date="2026-12-06")["legs"]) == 3
     assert len(legs(client, b, game=HOU_PIT)["legs"]) == 3 and legs(client, b, game="nfl-gb-no-2026-12-06")["legs"] == []
 
 
 @pytest.mark.parametrize("params", [{"group": "XYZ"}, {"stats": "FOO"}, {"hide": "minutes"}, {"tier": "nope"},
-                                    {"rank_by": "ask"}, {"days": "Funday"}])
+                                    {"rank_by": "ask"}, {"date": "Sunday"}])
 def test_bad_params_are_rejected(client, params):
     b = new(client)
     assert client.get(f"/api/boards/{b['id']}/legs", params=params).status_code == 422

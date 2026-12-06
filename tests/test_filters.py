@@ -13,8 +13,8 @@ MON_NIGHT = datetime(2026, 12, 8, 1, 15, tzinfo=timezone.utc)  # Monday Dec 7, 8
 
 def game(away, home, p_away, p_home):
     return Game(game_id=1, week=13, kickoff=SUN_ET, final=False,
-                away=TeamLine(abbr=away, projected_points=20, win_probability=p_away),
-                home=TeamLine(abbr=home, projected_points=20, win_probability=p_home))
+                away=TeamLine(abbr=away, name=away, projected_points=20, win_probability=p_away),
+                home=TeamLine(abbr=home, name=home, projected_points=20, win_probability=p_home))
 
 
 GAMES = [game("HOU", "PIT", 47.1, 52.9), game("MIA", "BUF", 15.0, 85.0), game("NYJ", "NE", None, None)]

@@ -74,8 +74,9 @@ rules text, and docs.polymarket.us/faqs/sports-faqs.
 
 ## Pipeline (each refresh)
 1. **Props.** Fetch open NFL events from Polymarket US (public market-data API, no key) for one
-   **NFL week**. Default week = the earliest week with a game not yet kicked off. A week picker
-   overrides it, and a **day filter** (Thu / Sat / Sun / Mon, default all) narrows the board.
+   **NFL week** (default: Statz's upcoming week). The board shows **one game day** of that week at a
+   time (New York date): the next day with a game not yet kicked off, then ← / → between game days
+   (see "UI"); moving past a week's last game day loads the next week.
    Games already started are skipped (in-game prices aren't comparable). Games come from
    `GET /v2/leagues/nfl/events?limit=50` (upcoming games only, moneyline market only; no week
    number, so the week comes from Statz `get_upcoming_games`), then one
@@ -224,21 +225,30 @@ Every flag is computed and shown in the Flags column whether or not its filter i
 can't be computed shows as `name?` and never hides a leg.
 
 ## UI
-Same layout as the NBA app, plain functional styling until Tudor directs the look:
-- Header: last refreshed time (New York), **Refresh**, source pills (Polymarket ✓/✗, Statz ✓/✗),
-  **week picker** and **day filter**.
-- Left: **Featured** card and **Games** card (kickoff or status, teams, Statz projected score and
-  win %); clicking a game filters the board.
-- Right: tabs **Board / Results / Skipped**. Board pill toggle **All / PASS / RUSH / REC / TD**,
-  collapsible Filters panel ("Advanced": k, m, near-miss tolerances, fee tier), ranked table: rank,
-  player + team (team vs opp, kickoff), leg, best ask, fill (* = thin) marked **book** or **event**,
-  fee, edge (adj) badge, edge
-  (raw), streak ("9 (6 this yr)"), last 10 games as hit/miss squares (season break marked), hits/games,
-  comfort, usage, injury, flags. Out rows greyed at the bottom.
+**Dark theme** throughout (page, cards, inputs, scrollbars), in the structure of the ESPN pages in
+`design-ref/` (local only, gitignored): a bold page title, card sections with a heading, compact game
+rows with team rows, dense tables with small uppercase column headers and light row dividers. No NFL
+or team logos or branding: teams are text (nickname + abbreviation). Favicon: a plain football icon.
+- Header card: page title, "Week N · game day", source pills (Polymarket ✓/✗, Statz ✓/⚠/✗), last
+  refreshed time (New York), **Refresh** (reloads the week, keeps the day). No week box, no day filter.
+- Left: **Games** card for the shown game day: "← Sunday, December 6 →", one row per game (kickoff
+  time, load status, away / @ home with Statz projected points and win %); clicking a loaded game
+  shows only its legs. ← / → move between game days: never before today; → past the week's last game
+  day loads the next week; ← on the first day of a later week goes back to the previous week's last
+  day. Changing the day changes the board legs (and the order books read). Below it, **Featured**.
+- Right: tabs **Board / Results / Skipped**. Board: pill toggle **All / PASS / RUSH / REC / TD**,
+  collapsible Filters panel ("Advanced": k, m, near-miss tolerances, fee tier), ranked table of the
+  shown day's legs. Columns, in order: rank, player (team vs opp · kickoff), leg, **injury**,
+  **flags**, best ask, fill (* = thin) marked **book** or **event**, fee, edge (adj) badge, edge (raw),
+  streak (with "N this yr"), last 10 as hit/miss squares (season break marked), hits/games, comfort,
+  usage. **Injury and Flags are on screen without horizontal scrolling at 1440 px** (the whole table
+  fits at 1440 px). Out rows dimmed at the bottom.
 - Row click → leg detail (as NBA): price block, order depth, stat-minus-line chart per game, every
   number, his game-by-game for the prop's stat with usage sub-values, market rules.
 - Data loads on page open and fills in game by game (progress shown), books price in the background
-  (progress shown); per-player and per-game errors don't break the page.
+  (progress shown); per-player and per-game errors don't break the page. A day whose games are
+  loaded with no props says Polymarket hasn't listed them yet (about 4 days before kickoff).
+- Projections apply only to Statz's current week; a later week's legs show `projection?`.
 
 ## Pick log (v1.1)
 As the NBA spec (`data/picks.csv`, gitignored; same fields; no double logging), with NFL settlement:
