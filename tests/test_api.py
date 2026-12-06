@@ -89,6 +89,12 @@ def test_opened_leg_is_priced_from_its_book_even_if_filtered_out(client, fake_so
     assert "or more" in d["rules_text"]
 
 
+def test_a_new_refresh_stops_the_old_boards_pricing(client):
+    first = new(client)
+    new(client)
+    assert api._boards[first["id"]]._stopped
+
+
 def test_unknown_board_and_leg(client):
     assert client.get("/api/boards/nope").status_code == 404
     b = new(client)

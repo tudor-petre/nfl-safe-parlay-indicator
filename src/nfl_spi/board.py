@@ -55,6 +55,7 @@ class Board:
     _cv: threading.Condition = field(default_factory=threading.Condition, repr=False)
     _worker: threading.Thread | None = field(default=None, repr=False)
     _last_poll: float = field(default=0.0, repr=False)
+    _stopped: bool = field(default=False, repr=False)  # a newer refresh took over: read no more books
 
     def score(self, *, k: float = config.PRIOR_WEIGHT, m: float = config.PRIOR_MEAN,
               theta: float = config.FEE_TIERS[config.FEE_TIER], near_miss: dict[str, int] = config.NEAR_MISS) -> pd.DataFrame:
@@ -71,6 +72,8 @@ class Board:
         slugs = list(dict.fromkeys(slugs))
         with self._cv:
             self._last_poll = time.monotonic()
+            if self._stopped:
+                return
             for s in slugs:
                 if s not in self.books and s not in self._queue:
                     self._queue.append(s)
@@ -80,6 +83,16 @@ class Board:
                 self._worker.start()
             if wait:
                 self._cv.wait_for(lambda: all(s in self.books for s in slugs), timeout=wait)
+
+    def stop_pricing(self) -> None:
+        """Read no more order books for this refresh (a newer one shares the gateway's rate limit).
+        A book request already in flight still finishes."""
+        with self._cv:
+            self._stopped = True
+            if self._queue:
+                log.info("pricing stopped: a newer refresh started (%d books left)", len(self._queue))
+            self._queue.clear()
+            self._cv.notify_all()
 
     @property
     def pricing_pending(self) -> int:

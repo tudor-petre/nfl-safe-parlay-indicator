@@ -158,6 +158,24 @@ def test_background_pricing_reads_books_best_first(fake_sources):
     assert fake_sources == order and b.pricing_pending == 0
 
 
+def test_stop_pricing_reads_no_more_books(fake_sources, monkeypatch):
+    real = bd.fetch_book
+
+    def slow(slug):
+        time.sleep(0.05)
+        return real(slug)
+
+    monkeypatch.setattr(bd, "fetch_book", slow)
+    b = bd.build_board(background=False, now=BEFORE)
+    slugs = ranked(b).market_slug.tolist()
+    b.price(slugs)
+    b.stop_pricing()
+    b._worker.join(timeout=2)
+    assert len(fake_sources) <= 1 and b.pricing_pending == 0  # at most the book already in flight
+    b.price(slugs, wait=0.2)  # an old tab still polling doesn't restart it
+    assert len(fake_sources) <= 1
+
+
 def test_opened_leg_book_is_read_once(fake_sources):
     b = bd.build_board(background=False, now=BEFORE)
     b.ensure_book("m1")
