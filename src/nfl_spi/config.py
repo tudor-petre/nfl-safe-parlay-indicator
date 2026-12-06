@@ -51,6 +51,12 @@ TD_STATS = ("PASS TD", "ANY TD")
 # hide if projection < line + this: yards +10, TDs 0 (a projection of 2+ TDs is rare), other counts +1
 PROJECTION_MARGIN = {s: 10.0 if s in YARD_STATS else 0.0 if s in TD_STATS else 1.0 for s in STATS}
 INJURY_HIDE = ("Questionable", "Doubtful", "Out", "Reserve")  # "Reserve" = any reserve list (IR, PUP, NFI)
+# weather: kickoff-hour forecast at the home stadium (Open-Meteo, no key); domes never, rushing legs never
+WEATHER_STATS = ("PASS YDS", "PASS TD", "COMP", "ATT", "REC", "REC YDS")
+WEATHER_WIND_MPH = 15.0   # flag at or above this sustained wind
+WEATHER_PRECIP_IN = 0.1   # flag at or above this precipitation, inches per hour (or any snowfall)
+OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
+WEATHER_TIMEOUT = 10.0    # seconds; on failure legs show weather? and the board keeps loading
 
 # --- board ---
 STAT_GROUPS = {  # the board's pill toggle (SPEC.md "UI"): All / PASS / RUSH / REC / TD

@@ -33,7 +33,7 @@ import nfl_spi.picks as picks_mod  # PICKS_PATH read at call time (tests point i
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
 KEEP_BOARDS = 6  # recent refreshes kept in memory (several tabs / weeks)
-FLAGS = ("usage", "short_week", "blowout", "projection", "injury")
+FLAGS = ("usage", "short_week", "blowout", "projection", "injury", "weather")
 INJURY_CHOICES = ["Questionable", "Doubtful", "Out", "Reserve"]
 
 app = FastAPI(title="NFL Safe Parlay Indicator", docs_url="/api/docs", openapi_url="/api/openapi.json")
@@ -85,7 +85,7 @@ class Params(BaseModel):
     stats: list[str] = list(config.STATS)
     date: str | None = None  # game day (New York date, YYYY-MM-DD); None = the whole week
     rank_by: str = "edge_adj"
-    hide: list[str] = []  # usage, short_week, blowout, projection, injury
+    hide: list[str] = []  # usage, short_week, blowout, projection, injury, weather
     usage_ratio: float = config.USAGE_MIN_RATIO
     short_days: int = config.SHORT_WEEK_DAYS
     blowout: float = config.BLOWOUT_WIN_PROB
@@ -145,7 +145,8 @@ def _flagged(b: Board, p: Params) -> pd.DataFrame:
     if not len(df):
         return df
     return add_flags(df, games=b.games, usage_min_ratio=p.usage_ratio, short_week_days=p.short_days,
-                     blowout_threshold=p.blowout, projection_margin=p.projection_margin(), injury_hide=p.inj)
+                     blowout_threshold=p.blowout, projection_margin=p.projection_margin(), injury_hide=p.inj,
+                     weather=b.weather)
 
 
 def _last10(df: pd.DataFrame) -> pd.DataFrame:
@@ -175,7 +176,9 @@ LEG_FIELDS = ["player", "team", "opponent", "statz_team", "kickoff", "date", "ga
               "spread", "fee", "cost", "edge_adj", "edge_raw", "p_adj", "p_raw", "streak", "streak_season", "streak_label",
               "hits", "games", "games_missed", "hit_rate", "comfort", "min_margin", "avg_margin", "near_misses", "std",
               "usage_ratio", "injury", "injury_reserve", "injury_note", "projection", "proj_margin", "flag_text",
-              "flag_usage", "flag_short_week", "flag_blowout", "flag_projection", "flag_injury", "team_mismatch",
+              "flag_usage", "flag_short_week", "flag_blowout", "flag_projection", "flag_injury", "flag_weather",
+              "weather_roof", "weather_wind", "weather_precip", "weather_snow", "weather_temp", "weather_error",
+              "team_mismatch",
               "match_method", "dnp_rule", "market_url", "market_slug", "last10", "last10_seasons"]
 
 

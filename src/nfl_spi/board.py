@@ -23,6 +23,7 @@ from nfl_spi.analytics import history, prop_metrics, season_of
 from nfl_spi.filters import ET
 from nfl_spi.matching import match_props, needs_search, rosters_from_grids
 from nfl_spi.models import Game, Injury, Match, Projection, Skipped, TeamGrid, Unmatched
+from nfl_spi.sources.open_meteo import game_weather
 from nfl_spi.sources.polymarket_us import GATEWAY, fetch_book, fetch_props, list_events, team_abbr
 from nfl_spi.sources.statz_nfl import GRID_STATS, GridCache, Statz
 
@@ -45,6 +46,7 @@ class Board:
     grids: dict[str, dict[str, TeamGrid]] = field(default_factory=lambda: defaultdict(dict))  # team -> stat -> grid
     injuries: dict[str, list[Injury]] = field(default_factory=dict)
     projections: dict[str, list[Projection]] = field(default_factory=dict)
+    weather: dict[str, dict] = field(default_factory=dict)  # slug -> kickoff-hour forecast, fetched once per refresh
     books: dict[str, dict | str] = field(default_factory=dict)  # order books of legs opened in the detail panel
     done: bool = False  # the loader has finished (every game loaded or failed)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
@@ -172,7 +174,8 @@ async def _load(b: Board, week: int | None, cache: GridCache, now: datetime) -> 
             b.event_games = week_events(events, games, now)
             b.game_status = {slug: "queued" for slug in b.event_games}
             teams = sorted({t for a, h, _ in b.event_games.values() for t in (a, h)})
-            injuries, projections = await s.injuries(teams), await s.projections(teams, b.week)
+            injuries, projections, b.weather = await asyncio.gather(
+                s.injuries(teams), s.projections(teams, b.week), asyncio.to_thread(game_weather, b.event_games))
             with b._lock:
                 b.injuries = {t: v for t, v in injuries.items() if not isinstance(v, str)}
                 b.projections = {t: v for t, v in projections.items() if not isinstance(v, str)}

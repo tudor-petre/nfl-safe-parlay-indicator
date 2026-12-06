@@ -121,6 +121,10 @@ rules text, and docs.polymarket.us/faqs/sports-faqs.
      or stat with no projection shows `projection?`.
    - All Statz access lives in `src/nfl_spi/sources/statz_nfl.py`, so a switch to the fallback
      touches one file.
+   - Weather: one Open-Meteo call per refresh (`src/nfl_spi/sources/open_meteo.py`, free, no key),
+     alongside injuries and projections, for every game's home stadium that isn't a dome
+     (`src/nfl_spi/stadiums.py`: coordinates and roof per team). It's kept on the refresh and never
+     refetched when filters change. If it fails, the board keeps loading and affected legs show `weather?`.
 4. **Analytics** per prop (below).
 5. **Filter + rank + render.**
 
@@ -216,6 +220,13 @@ streak rules favour the bottom rungs of each ladder, which are usually priced ab
   which flagged nearly every TD leg (week 13, 2026).
 - **Hide injury-listed players** (statuses editable; default Questionable / Doubtful / Out / reserve
   lists; the injury column itself stays visible).
+- **Weather:** flag/hide PASS YDS, PASS TD, COMP, ATT, REC and REC YDS legs when the forecast for
+  the kickoff hour (the UTC hour that contains kickoff) at the home stadium has wind ≥ 15 mph, or
+  precipitation ≥ 0.1 in/hr, or any snowfall. Rushing and other legs are never flagged. Domes are never
+  flagged; a retractable roof shows `weather?` (it may be closed), as does an open stadium without a
+  forecast (Open-Meteo down, or the kickoff hour not covered yet). Thresholds live in config.
+  Known gap: neutral-site and international games use the home team's stadium, because neither
+  Polymarket nor Statz gives a venue.
 - **One leg per game** (display grouping only): highlight the best-edge leg per game.
 
 Every flag is computed and shown in the Flags column whether or not its filter is on; a flag that
@@ -249,7 +260,7 @@ football icon.
   horizontal scrolling at 1440 px** (the whole table fits at 1440 px). Out rows dimmed at the bottom.
   - **Flag icon:** one per leg, coloured by its most serious flag: **red** = injury-listed (wins over
     everything), **orange** = Statz projection below the line (alone or with usage), **yellow** =
-    usage dropping only, **grey** = only other flags (short week, blowout risk, team mismatch) or flags that can't be computed; no icon without flags. Clicking it opens a popover that
+    usage dropping only, **grey** = only other flags (short week, blowout risk, weather, team mismatch) or flags that can't be computed; no icon without flags. Clicking it opens a popover that
     explains each flag in plain words with the numbers behind it (e.g. usage 0.62× vs the 0.75×
     threshold); the leg detail lists the same explanations in a Flags card.
   - **Edge (adj) badge:** background on a continuous scale by size: dim to saturated green for

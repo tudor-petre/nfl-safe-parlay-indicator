@@ -133,3 +133,20 @@ def test_opened_leg_book_is_read_once(fake_sources):
     b.ensure_book("m1")
     b.ensure_book("m1")
     assert fake_sources == ["m1"]
+
+
+def test_open_meteo_down_still_loads_the_board_with_weather_unknown(fake_sources, monkeypatch):
+    import httpx
+
+    from nfl_spi.filters import weather_flag
+    from nfl_spi.sources import open_meteo
+
+    def down(req):
+        raise httpx.ConnectError("down")
+
+    monkeypatch.setattr(bd, "game_weather", lambda eg: open_meteo.game_weather(
+        eg, httpx.Client(transport=httpx.MockTransport(down))))
+    b = bd.build_board(background=False, now=BEFORE)
+    assert b.done and b.game_status[HOU_PIT] == "loaded" and len(b.matches) == 12
+    assert b.weather[HOU_PIT]["error"].startswith("Open-Meteo")  # PIT: open-air
+    assert weather_flag("PASS YDS", b.weather[HOU_PIT]) is None
