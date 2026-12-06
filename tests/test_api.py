@@ -105,10 +105,27 @@ def test_log_pick_then_results(client):
     assert first["logged"] and "book price" in first["message"]
     assert client.post(url).json() == {"logged": False, "message": "Already in the pick log"}
     r = client.get("/api/results").json()
-    assert (r["count"], r["pending"]) == (1, 1)
+    assert (r["summary"]["pending"], r["summary"]["hits"]) == (1, 0)
     p = r["picks"][0]
     assert (p["market_slug"], p["price_source"], p["status"]) == (leg["market_slug"], "book", "pending")
     assert p["cost"] == pytest.approx(leg["cost"])  # the price the leg showed, fee included
+
+
+def test_settle_by_hand_and_results(client):
+    b = new(client)
+    slug = legs(client, b)["legs"][0]["market_slug"]
+    client.post(f"/api/boards/{b['id']}/legs/{slug}/pick")
+    assert client.post(f"/api/picks/{slug}/settle", json={"result": "push"}).status_code == 422
+    assert client.post(f"/api/picks/{slug}/settle", json={"result": "void", "price": 2}).status_code == 422
+    assert client.post("/api/picks/nope/settle", json={"result": "hit"}).status_code == 404
+    assert client.post(f"/api/picks/{slug}/settle", json={"result": "hit"}).json() == {"ok": True}
+    r = client.get("/api/results").json()
+    assert (r["summary"]["hits"], r["picks"][0]["settled_by"]) == (1, "manual")
+    assert [row["bucket"] for row in r["calibration"]["p_adj"]] == ["<80", "80–85", "85–90", "90–95", "95–100"]
+
+
+def test_settle_endpoint_with_nothing_due(client):
+    assert client.post("/api/settle").json() == {"settled": 0, "errors": {}}
 
 
 def test_no_logging_after_kickoff(client, monkeypatch):

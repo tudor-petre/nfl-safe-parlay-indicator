@@ -22,3 +22,4 @@ export const etDate = (iso: string | Date) => new Date(iso).toLocaleDateString('
 export const todayET = () => etDate(new Date())
 export const longDate = (ymd: string) =>
   new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })
+export const money = (x: number) => `${x < 0 ? '−' : '+'}$${Math.abs(x).toFixed(2)}`

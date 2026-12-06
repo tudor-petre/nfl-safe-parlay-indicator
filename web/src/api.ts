@@ -136,7 +136,10 @@ export type Params = {
 }
 
 export type Pick = Record<string, string | number | null>
-export type Results = { path: string; count: number; pending: number; picks: Pick[] }
+export type CalRow = { bucket: string; picks: number; predicted: number | null; actual: number | null }
+export type Summary = { hits: number; misses: number; voids: number; pending: number; hit_rate: number | null
+  staked: number; pnl: number; pnl_per_dollar: number | null; void_pnl: number }
+export type Results = { path: string; summary: Summary | null; calibration: { p_adj: CalRow[]; p_raw: CalRow[] } | null; picks: Pick[] }
 
 export type Config = {
   stats: string[]
@@ -183,4 +186,7 @@ export const api = {
   logPick: (id: string, slug: string, p: Params) =>
     call<{ logged: boolean; message: string }>(`/api/boards/${id}/legs/${slug}/pick?${query(p)}`, { method: 'POST' }),
   results: () => call<Results>('/api/results'),
+  settle: () => call<{ settled: number; errors: Record<string, string> }>('/api/settle', { method: 'POST' }),
+  settleByHand: (marketSlug: string, result: 'hit' | 'miss' | 'void') =>
+    call<{ ok: boolean }>(`/api/picks/${marketSlug}/settle`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ result }) }),
 }

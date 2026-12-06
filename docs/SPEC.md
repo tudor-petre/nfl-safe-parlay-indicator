@@ -271,15 +271,19 @@ for the stake plus fee when the book was read, else the event's best ask plus fe
 (`price_source`), p_raw, p_adj, both edges, streak (and this season's part), hits/games, comfort, flags
 and injury. Logging is refused once the game has kicked off. The Results tab lists the log.
 Settlement, NFL-specific:
-- **Primary: Polymarket's own settlement** via `GET /v1/markets/{slug}/settlement` (Get Market
-  Settlement), public without a key [verified 2026-12-05: `{"slug", "settlement": 1}` on BAL–HOU].
-  Cheaper: one event call on the finished game gives every market's `status` and `outcomePrices`.
-  No void seen yet, so its exact value is [unverified]. 1.00 = hit, 0.00 = miss, anything
-  else = void at last fair market price (P&L recorded at that price minus cost).
-- **Fallback when that isn't available:** Statz grid. Value present → hit/miss on it. Blank →
-  **stays pending** with "did he play?", never guessed: a blank can be a special-teams-only snap,
-  which is a real miss on Polymarket, not a void. A manual Hit / Miss / Void button resolves it.
-- Results tab: record, hit rate, staked, P&L, P&L per $1, calibration buckets by p_raw and p_adj.
+Runs when the Results tab opens, for picks whose game has kicked off:
+- **Primary: Polymarket's own result**, from one event call per game (every market's `status` and
+  `outcomePrices`; `GET /v1/markets/{slug}/settlement` gives the same). Resolved YES 1 = hit
+  (P&L 1 − cost), 0 = miss (−cost), anything else = void at that price (P&L price − cost). No void
+  seen yet, so its exact value is [unverified]. Verified live 2026-12-05 on BAL–HOU: a 1 and a 0.
+- **Until Polymarket resolves:** Statz grid, once it has the game. Value present → hit/miss on it
+  (`settled_by: statz`). Blank → **stays pending** with "did he play?", never guessed: a blank can
+  be a special-teams-only snap, which is a real miss on Polymarket, not a void. Statz-settled picks
+  are re-checked on later runs and **Polymarket's result replaces Statz's** once resolved.
+- **By hand:** Hit / Miss / Void buttons on pending picks (void = refund, P&L 0).
+- Results tab: record, hit rate, staked, P&L, P&L per $1 (one contract per pick; voids counted
+  but left out of hit rate, P&L per $1 and calibration), calibration buckets (<80, 80–85, 85–90,
+  90–95, 95–100 %) by p_adj and p_raw, and every pick with how it was settled.
 
 ## Repo and stack
 New **public** GitHub repo (Tudor's explicit choice), `nfl-safe-parlay-indicator`. Same stack as the

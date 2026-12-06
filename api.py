@@ -290,12 +290,39 @@ def log_pick(board_id: str, slug: str, p: P):
             if logged else "Already in the pick log"}
 
 
+@app.post("/api/settle")
+def settle():
+    """Settle pending picks whose game has kicked off (Polymarket first, then Statz)."""
+    settled, errors = picks_mod.settle_pending(picks_mod.PICKS_PATH, _now())
+    return {"settled": settled, "errors": errors}
+
+
+class ManualSettle(BaseModel):
+    result: str  # hit / miss / void
+    price: float | None = None  # void at this price; none = refunded
+
+
+@app.post("/api/picks/{market_slug}/settle")
+def settle_by_hand(market_slug: str, req: ManualSettle):
+    if req.result not in (picks_mod.HIT, picks_mod.MISS, picks_mod.VOID):
+        raise HTTPException(422, "result must be hit, miss or void")
+    if req.price is not None and not 0 <= req.price <= 1:
+        raise HTTPException(422, "price must be between 0 and 1")
+    try:
+        picks_mod.settle_by_hand(market_slug, req.result, req.price, picks_mod.PICKS_PATH, _now())
+    except KeyError:
+        raise HTTPException(404, f"no pick for market {market_slug}")
+    return {"ok": True}
+
+
 @app.get("/api/results")
 def results():
     df = picks_mod.load_picks(picks_mod.PICKS_PATH)
-    return {"path": str(picks_mod.PICKS_PATH), "count": len(df),
-            "pending": int((df.status == picks_mod.PENDING).sum()),
-            "picks": _records(df.sort_values("logged_at", ascending=False)) if len(df) else []}
+    if df.empty:
+        return {"path": str(picks_mod.PICKS_PATH), "summary": None, "calibration": None, "picks": []}
+    return {"path": str(picks_mod.PICKS_PATH), "summary": picks_mod.summary(df),
+            "calibration": {c: _records(picks_mod.calibration(df, c).astype({"bucket": str})) for c in ("p_adj", "p_raw")},
+            "picks": _records(df.sort_values("logged_at", ascending=False))}
 
 
 if (WEB / "dist").exists():  # mounted last so /api routes win

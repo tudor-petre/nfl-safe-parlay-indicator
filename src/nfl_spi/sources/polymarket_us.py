@@ -192,6 +192,14 @@ def parse_event(event: dict, now: datetime) -> tuple[list[Prop], list[Skipped]]:
     return props, skipped
 
 
+def fetch_event(slug: str, client: httpx.Client | None = None) -> dict:
+    """One game's event payload (every market, open or resolved). Raises on failure."""
+    if client is None:
+        with httpx.Client(base_url=GATEWAY, timeout=30) as c:
+            return fetch_event(slug, c)
+    return _get(client, f"/v1/events/slug/{slug}")["event"]
+
+
 def fetch_props(slugs: list[str], client: httpx.Client | None = None,
                 now: datetime | None = None) -> tuple[list[Prop], list[Skipped]]:
     """Props for the given games (event slugs). A game that fails to load becomes a Skipped entry."""
@@ -202,7 +210,7 @@ def fetch_props(slugs: list[str], client: httpx.Client | None = None,
     props, skipped = [], []
     for slug in slugs:
         try:
-            event = _get(client, f"/v1/events/slug/{slug}")["event"]
+            event = fetch_event(slug, client)
         except (httpx.HTTPError, KeyError, ValueError) as e:
             skipped.append(Skipped(slug=slug, reason=f"game fetch failed: {e}", game_id=slug))
             continue
