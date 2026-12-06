@@ -10,3 +10,4 @@ __pycache__/
 nfl-backtest/
 scripts/spike/
 design-ref/
+.DS_Store
