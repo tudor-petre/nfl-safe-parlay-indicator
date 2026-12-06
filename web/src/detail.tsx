@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import { api, type GameRow, type LegDetail, type Params } from './api'
 import { etDateTime, price, qty, shortDate, signed } from './format'
-import { Button, Card, EdgeBadge, HitSquares, Injury, PriceSource, Tabs, TH } from './ui'
+import { flagExplanations } from './flags'
+import { Button, Card, EdgeBadge, FlagList, HitSquares, Injury, PriceSource, Tabs, TeamAccent, TH } from './ui'
 
 const USAGE_LABEL: Record<string, string> = {
   'PASS YDS': 'Att', 'PASS TD': 'Att', COMP: 'Att', INT: 'Att', ATT: 'Att', 'RUSH YDS': 'Car', CAR: 'Car',
@@ -23,13 +24,14 @@ export function LegDetailView({ boardId, slug, p, onBack }: { boardId: string; s
   if (!d) return <Card className="p-6 text-center text-neutral-400"><span role="status">Loading leg and its order book…</span></Card>
 
   const l = d.leg
+  const flags = flagExplanations(l, p)
   return (
     <div className="space-y-3">
       <Card className="p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <Button onClick={onBack}>← Board</Button>
           <div className="text-center">
-            <div className="text-lg font-semibold">{l.player} <span className="text-sm font-normal text-neutral-400">{l.team} vs {l.opponent}</span></div>
+            <div className="flex items-center justify-center gap-2 text-lg font-semibold"><TeamAccent abbr={l.team} className="h-6" />{l.player} <span className="text-sm font-normal text-neutral-400">{l.team} vs {l.opponent}</span></div>
             <div className="text-3xl font-bold">{l.stat} {l.line}+</div>
             <div className="mt-1"><EdgeBadge edge={l.edge_adj} big /> <span className="text-xs text-neutral-400">edge (adj), points</span></div>
           </div>
@@ -39,7 +41,6 @@ export function LegDetailView({ boardId, slug, p, onBack }: { boardId: string; s
           <span>{etDateTime(l.kickoff)} ET</span>
           <span>Injury: <Injury status={l.injury} note={l.injury_note} reserve={l.injury_reserve} />{l.injury_note ? ` — ${l.injury_note}` : ''}</span>
           <span>If he doesn't play: <b>{l.dnp_rule === 'LFMP' ? 'no snap → last fair market price' : 'see rules'}</b></span>
-          {l.flag_text && <span className="rounded bg-amber-950 px-2 text-amber-300">{l.flag_text}</span>}
         </div>
       </Card>
 
@@ -60,6 +61,9 @@ export function LegDetailView({ boardId, slug, p, onBack }: { boardId: string; s
             {l.thin && <p className="px-3 pb-3 text-xs text-amber-300">Thin: the whole ask book fills only ${(l.fillable ?? 0).toFixed(2)} of your ${p.stake}. Edge is at that fill.</p>}
             {l.unpriced && <p className="px-3 pb-3 text-xs text-red-300">The order book has no asks: nothing to buy.</p>}
             {l.book_error && <p className="px-3 pb-3 text-xs text-red-300">Order book unavailable ({l.book_error}): fee and edge use the event's best ask.</p>}
+          </Card>
+          <Card title="Flags">
+            <div className="p-3 text-[13px]">{flags.length ? <FlagList items={flags} /> : <p className="text-neutral-400">No flags on this leg.</p>}</div>
           </Card>
           <Depth d={d} ask={l.ask} />
           <Card title={`${l.stat} minus the line, per game`}><div className="p-3"><Chart games={d.games} line={l.line} /></div></Card>

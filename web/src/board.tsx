@@ -4,38 +4,46 @@ import type { ReactNode } from 'react'
 import { useState } from 'react'
 import type { Config, Game, Leg, Params, TeamLine } from './api'
 import { etDateTime, etTime, longDate, price } from './format'
-import { ArrowButton, Card, EdgeBadge, HitSquares, Injury, Pills, PriceSource, TH, ToggleChips } from './ui'
+import { flagExplanations } from './flags'
+import { ArrowButton, Card, EdgeBadge, FlagButton, FlagList, HitSquares, Injury, Pills, TeamAccent, TH, ToggleChips } from './ui'
 
 // ---------- Featured ----------
 
-export function Featured({ leg, stake, onOpen, note }: { leg: Leg | null; stake: number; onOpen: (l: Leg) => void; note: ReactNode }) {
+export function Featured({ leg, p, onOpen, note }: { leg: Leg | null; p: Params; onOpen: (l: Leg) => void; note: ReactNode }) {
+  const flags = leg ? flagExplanations(leg, p) : []
   return (
     <Card title="Featured">
       {!leg ? (
-        <p className="px-4 py-6 text-center text-sm text-neutral-400">{note}</p>
+        <p className="px-4 py-8 text-center text-sm text-neutral-400">{note}</p>
       ) : (
-        <button onClick={() => onOpen(leg)} className="press block w-full px-4 py-3 text-left hover:bg-neutral-800/50">
-          <div className="text-xs text-neutral-400">{etDateTime(leg.kickoff)} ET · {leg.team} vs {leg.opponent}</div>
-          <div className="mt-1 font-semibold">{leg.player}</div>
-          <div className="text-2xl font-bold tracking-tight">{leg.stat} {leg.line}+</div>
-          <div className="mt-2 flex items-center justify-between text-sm">
-            <span className="text-neutral-300">Edge (adj)</span>
-            <EdgeBadge edge={leg.edge_adj} />
-          </div>
-          <dl className="mt-2 grid grid-cols-3 gap-2 text-center text-sm">
-            <Box k="Ask" v={price(leg.ask)} />
-            <Box k={`Fill $${stake}`} v={price(leg.fill_price, 3)} />
-            <Box k="+ fee = cost" v={price(leg.cost, 3)} />
-          </dl>
-          <div className="mt-2 flex items-center justify-between text-sm text-neutral-300">
-            <span>Streak <b className="text-neutral-100">{leg.streak_label}</b></span><span>{leg.hits}/{leg.games} games</span>
-          </div>
-          <div className="mt-1.5"><HitSquares hits={leg.last10} seasons={leg.last10_seasons} /></div>
-          <div className="mt-1.5 flex items-center justify-between gap-2 text-sm">
-            <Injury status={leg.injury} note={leg.injury_note} reserve={leg.injury_reserve} />
-            {leg.flag_text && <span className="text-xs text-amber-300">{leg.flag_text}</span>}
-          </div>
-        </button>
+        <>
+          <button onClick={() => onOpen(leg)} className="press block w-full px-4 pb-3 pt-4 text-left hover:bg-neutral-800/40">
+            <div className="text-xs text-neutral-400">{etDateTime(leg.kickoff)} ET</div>
+            <div className="mt-2 flex items-stretch gap-3">
+              <TeamAccent abbr={leg.team} className="h-auto" />
+              <div className="min-w-0">
+                <div className="truncate text-lg font-semibold">{leg.player}</div>
+                <div className="text-xs text-neutral-400">{leg.team} vs {leg.opponent}</div>
+                <div className="mt-1 text-3xl font-extrabold tracking-tight">{leg.stat} {leg.line}+</div>
+              </div>
+            </div>
+            <div className="mt-3 flex items-center justify-between">
+              <span className="text-sm text-neutral-300">Edge (adj), points</span>
+              <EdgeBadge edge={leg.edge_adj} big />
+            </div>
+            <dl className="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
+              <Box k="Ask" v={price(leg.ask)} />
+              <Box k={`Fill $${p.stake}`} v={price(leg.fill_price, 3)} />
+              <Box k="+ fee = cost" v={price(leg.cost, 3)} />
+            </dl>
+            <div className="mt-3 flex items-center justify-between text-sm text-neutral-300">
+              <span>Streak <b className="text-neutral-100">{leg.streak_label}</b></span><span>{leg.hits}/{leg.games} games</span>
+            </div>
+            <div className="mt-1.5"><HitSquares hits={leg.last10} seasons={leg.last10_seasons} size={16} /></div>
+            <div className="mt-2 text-sm">Injury: <Injury status={leg.injury} note={leg.injury_note} reserve={leg.injury_reserve} /></div>
+          </button>
+          {flags.length > 0 && <div className="border-t border-neutral-800 px-4 py-3 text-[13px]"><FlagList items={flags} /></div>}
+        </>
       )}
     </Card>
   )
@@ -60,8 +68,8 @@ const nickname = (t: TeamLine) => t.name.split(' ').at(-1) ?? t.abbr
 
 function TeamRow({ t, at }: { t: TeamLine; at?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-2">
-      <span className="truncate"><span className="font-semibold text-neutral-100">{at ? '@ ' : ''}{nickname(t)}</span> <span className="text-xs text-neutral-500">{t.abbr}</span></span>
+    <div className="flex items-center justify-between gap-2">
+      <span className="flex min-w-0 items-center gap-2"><TeamAccent abbr={t.abbr} className="h-4" /><span className="truncate"><span className="font-semibold text-neutral-100">{at ? '@ ' : ''}{nickname(t)}</span> <span className="text-xs text-neutral-500">{t.abbr}</span></span></span>
       <span className="shrink-0 text-xs tabular-nums text-neutral-400">{t.projected_points?.toFixed(1) ?? '—'} · <span className={t.win_probability != null && t.win_probability >= 50 ? 'text-neutral-100' : ''}>{t.win_probability?.toFixed(0) ?? '—'}%</span></span>
     </div>
   )
@@ -220,9 +228,9 @@ function costTip(l: Leg): string {
   return `fill ${price(l.fill_price, 3)} + fee ${price(l.fee, 3)} (event ask ${price(l.ask)})${thin}`
 }
 
-/** Column order keeps Injury and Flags next to the leg, so they're on screen at 1440 px. */
-export function BoardTable({ legs, rankBy, onOpen }: { legs: Leg[]; rankBy: string; onOpen: (l: Leg) => void }) {
-  const c = 'px-1.5 py-1.5'
+/** Lean ranked table: fill, fee, raw edge and usage live in the leg detail; one flag icon per leg. */
+export function BoardTable({ legs, p, onOpen }: { legs: Leg[]; p: Params; onOpen: (l: Leg) => void }) {
+  const c = 'px-2 py-1.5'
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-[13px]">
@@ -232,17 +240,13 @@ export function BoardTable({ legs, rankBy, onOpen }: { legs: Leg[]; rankBy: stri
             <th className={TH}>Player</th>
             <th className={TH}>Leg</th>
             <th className={TH}>Injury</th>
-            <th className={TH}>Flags</th>
+            <th className={`${TH} text-center`}><span className="sr-only">Flags</span><span aria-hidden>Flag</span></th>
             <th className={`${TH} text-right`}>Ask</th>
-            <th className={`${TH} text-right`}>Fill</th>
-            <th className={`${TH} text-right`}>Fee</th>
-            <th className={`${TH} text-center ${rankBy === 'edge_adj' ? 'text-sky-400' : ''}`}>Edge adj</th>
-            <th className={`${TH} text-right ${rankBy === 'edge_raw' ? 'text-sky-400' : ''}`}>Raw</th>
+            <th className={`${TH} text-center ${p.rank_by === 'edge_adj' ? 'text-sky-400' : ''}`}>Edge adj</th>
             <th className={TH}>Streak</th>
             <th className={TH}>Last 10</th>
             <th className={`${TH} text-right`}>H/G</th>
-            <th className={`${TH} text-right`} title="Comfort: average margin over the streak, 0-100">Cmf</th>
-            <th className={`${TH} text-right`} title="Last 3 games' attempts / carries / targets vs the window average">Use</th>
+            <th className={`${TH} text-right`} title="Comfort: average margin over the streak, 0-100">Comfort</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-neutral-800/70">
@@ -251,28 +255,26 @@ export function BoardTable({ legs, rankBy, onOpen }: { legs: Leg[]; rankBy: stri
               className={`cursor-pointer hover:bg-neutral-800/50 focus:bg-sky-950/40 focus:outline-none ${l.injury === 'Out' ? 'opacity-50' : ''} ${l.best ? 'bg-emerald-950/30' : ''}`}>
               <td className={`${c} text-right text-neutral-500`}>{i + 1}</td>
               <td className={`${c} whitespace-nowrap`}>
-                <div className="font-medium text-neutral-100">{l.best ? '★ ' : ''}{l.player}</div>
-                <div className="text-[11px] text-neutral-500">{l.team} vs {l.opponent} · {etTime(l.kickoff)}</div>
+                <div className="flex items-center gap-2">
+                  <TeamAccent abbr={l.team} />
+                  <div>
+                    <div className="font-medium text-neutral-100">{l.best ? '★ ' : ''}{l.player}</div>
+                    <div className="text-[11px] text-neutral-500">{l.team} vs {l.opponent} · {etTime(l.kickoff)}</div>
+                  </div>
+                </div>
               </td>
               <td className={`${c} whitespace-nowrap font-semibold`}>{l.stat} {l.line}+</td>
               <td className={`${c} whitespace-nowrap`}><Injury status={l.injury} note={l.injury_note} reserve={l.injury_reserve} /></td>
-              <td className={`${c} max-w-[9rem] text-[11px] leading-tight text-amber-300`}>{l.flag_text}</td>
+              <td className={c}><div className="flex justify-center"><FlagButton leg={l} p={p} /></div></td>
               <td className={`${c} text-right tabular-nums text-neutral-400`}>{price(l.ask)}</td>
-              <td className={`${c} whitespace-nowrap text-right tabular-nums`} title={costTip(l)}>
-                <div>{l.price_source === 'book' ? `${price(l.fill_price, 3)}${l.thin ? '*' : ''}` : price(l.ask)}</div>
-                <PriceSource source={l.price_source} />
-              </td>
-              <td className={`${c} text-right tabular-nums text-neutral-400`}>{price(l.fee, 3)}</td>
               <td className={`${c} text-center`} title={costTip(l)}><EdgeBadge edge={l.edge_adj} /></td>
-              <td className={`${c} text-right tabular-nums text-neutral-300`}>{l.edge_raw == null ? '—' : `${l.edge_raw >= 0 ? '+' : '−'}${Math.abs(l.edge_raw * 100).toFixed(1)}`}</td>
               <td className={`${c} whitespace-nowrap`}>
                 <div className="font-semibold">{l.streak_label.split(' (')[0]}</div>
                 <div className="text-[11px] text-neutral-500">{l.streak_season} this yr</div>
               </td>
-              <td className={c}><HitSquares hits={l.last10} seasons={l.last10_seasons} size={10} /></td>
+              <td className={c}><HitSquares hits={l.last10} seasons={l.last10_seasons} size={13} /></td>
               <td className={`${c} text-right tabular-nums`}>{l.hits}/{l.games}</td>
               <td className={`${c} text-right tabular-nums`}>{l.comfort == null ? '—' : l.comfort.toFixed(0)}</td>
-              <td className={`${c} text-right tabular-nums`}>{l.usage_ratio == null ? '—' : l.usage_ratio.toFixed(2)}</td>
             </tr>
           ))}
         </tbody>

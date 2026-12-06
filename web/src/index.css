@@ -10,3 +10,8 @@ body { font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; 
 .press { transition: transform 160ms var(--ease-out), background-color 120ms ease, color 120ms ease; }
 .press:active:not(:disabled) { transform: scale(0.97); }
 @media (prefers-reduced-motion: reduce) { .press { transition: background-color 120ms ease, color 120ms ease; } .press:active:not(:disabled) { transform: none; } }
+
+/* Flag popover: origin-aware entrance from its trigger (emil: scale from 0.97 + fade, 150ms ease-out). */
+.pop { transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out); }
+@starting-style { .pop { opacity: 0; transform: scale(0.97); } }
+@media (prefers-reduced-motion: reduce) { .pop { transition: opacity 150ms ease; } @starting-style { .pop { transform: none; } } }

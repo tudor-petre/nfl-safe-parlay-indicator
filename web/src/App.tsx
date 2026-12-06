@@ -136,11 +136,11 @@ export default function App() {
       {open && board ? (
         <LegDetailView boardId={board.id} slug={open.market_slug} p={p} onBack={() => setOpen(null)} />
       ) : (
-        <div className="grid gap-3 lg:grid-cols-[272px_minmax(0,1fr)]">
+        <div className="grid gap-3 lg:grid-cols-[312px_minmax(0,1fr)]">
           <div className="space-y-3">
+            <Featured leg={legs?.featured ?? null} p={p} onOpen={setOpen} note={featuredNote} />
             <Games day={p.date} games={dayGames} known={board?.games_known ?? false} selected={p.game}
               onSelect={(g) => set({ game: g })} onPrev={prev} onNext={next} prevDisabled={idx <= 0 && !laterWeek} />
-            <Featured leg={legs?.featured ?? null} stake={p.stake} onOpen={setOpen} note={featuredNote} />
           </div>
 
           <Card className="min-w-0">
@@ -162,10 +162,10 @@ export default function App() {
                     {legs && <span className="ml-2 text-sm font-normal text-neutral-400">of {legs.total_matched} matched props this week{p.game ? ' · one game' : ''}</span>}
                   </h3>
                   {progress ? <Progress>{progress}</Progress>
-                    : <span className="text-xs text-neutral-500">edge = p − (price + fee) · <b className="text-neutral-300">book</b> = fill for ${p.stake} · <b className="text-neutral-300">event</b> = event best ask · click a row</span>}
+                    : <span className="text-xs text-neutral-500">edge = p − (price + fee); price = book fill for ${p.stake} when read, else the event ask · flag icon: click for details · click a row for the leg</span>}
                 </div>
                 {!legs ? <p className="p-6 text-center"><Progress>{progress ?? 'Loading…'}</Progress></p>
-                  : legs.legs.length ? <BoardTable legs={legs.legs} rankBy={p.rank_by} onOpen={setOpen} />
+                  : legs.legs.length ? <BoardTable legs={legs.legs} p={p} onOpen={setOpen} />
                   : <p className="p-6 text-center text-neutral-400">{failed.length ? 'No legs: a source failed (see above).'
                       : waiting > 0 ? 'No legs pass the filters yet; more of this day\'s games are loading.'
                       : dayGames.length > 0 && dayGames.every((g) => g.props === 0) ? 'Polymarket US hasn\'t listed player props for this day\'s games yet. They usually appear about 4 days before kickoff.'

@@ -1,6 +1,11 @@
 // Shared components, ported from the NBA app's web/src/ui.tsx. Dark theme, ESPN-like structure (card
 // sections, small uppercase table headers, light dividers), no logos or branding.
 import type { ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import type { Leg, Params } from './api'
+import { FLAG_COLOR, flagExplanations, flagLevel, type Explanation } from './flags'
+import { teamColors } from './teams'
 
 export function Card({ title, right, children, className = '' }: { title?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
   return (
@@ -60,14 +65,109 @@ export function ToggleChips({ options, selected, onChange }: { options: { id: st
   )
 }
 
+/** Edge background on a continuous scale: green from dim (0) to saturated (+20 pts and up), red from dim
+ *  (0) to deep (−10 and below). Lightness stays ≤ 0.5 so the white signed number stays readable. */
+export function edgeColor(points: number): string {
+  const up = points >= 0
+  const t = Math.min(Math.abs(points) / (up ? 20 : 10), 1)
+  return `oklch(${(0.25 + 0.28 * t).toFixed(3)} ${(0.03 + 0.16 * t).toFixed(3)} ${up ? 150 : 25})`
+}
+
 /** Edge in percentage points; the sign is always written, colour only reinforces it. */
 export function EdgeBadge({ edge, big = false }: { edge: number | null; big?: boolean }) {
   const p = edge == null ? null : edge * 100
-  const tone = p == null ? 'bg-neutral-800 text-neutral-400' : p >= 5 ? 'bg-emerald-600 text-white' : p >= 0 ? 'bg-emerald-950 text-emerald-300' : 'bg-red-950 text-red-300'
   return (
-    <span className={`inline-block rounded px-1.5 font-semibold tabular-nums ${tone} ${big ? 'py-1 text-2xl' : 'text-[13px]'}`}>
+    <span style={p == null ? undefined : { backgroundColor: edgeColor(p) }}
+      className={`inline-block rounded px-1.5 font-semibold tabular-nums ${p == null ? 'bg-neutral-800 text-neutral-400' : 'text-white'} ${big ? 'py-1 text-3xl' : 'text-[13px]'}`}>
       {p == null ? '—' : `${p >= 0 ? '+' : '−'}${Math.abs(p).toFixed(1)}`}
     </span>
+  )
+}
+
+/** Team colour accent: a two-tone stripe (primary over secondary), so dark primaries still show. */
+export function TeamAccent({ abbr, className = 'h-8' }: { abbr: string; className?: string }) {
+  const [a, b] = teamColors(abbr)
+  return <span aria-hidden className={`inline-block w-1 shrink-0 rounded-full ${className}`} style={{ background: `linear-gradient(${a} 0 55%, ${b} 55% 100%)` }} />
+}
+
+export function FlagIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden className={className}>
+      <path d="M3 1.5v13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M3.8 2.2h8.7l-2 3.3 2 3.3H3.8z" fill="currentColor" />
+    </svg>
+  )
+}
+
+export function FlagList({ items }: { items: Explanation[] }) {
+  return (
+    <ul className="space-y-2">
+      {items.map((x) => (
+        <li key={x.label} className="flex gap-2">
+          <FlagIcon className={`mt-0.5 shrink-0 ${FLAG_COLOR[x.tone]}`} />
+          <span><b className="text-neutral-100">{x.label}.</b> <span className="text-neutral-300">{x.text}</span></span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** One flag icon per leg, coloured by its most serious flag; click opens the explanations. */
+export function FlagButton({ leg, p }: { leg: Leg; p: Params }) {
+  const level = flagLevel(leg)
+  const btn = useRef<HTMLButtonElement>(null)
+  const pop = useRef<HTMLDivElement>(null)
+  const [rect, setRect] = useState<DOMRect | null>(null)
+
+  // The board re-ranks while books are read: keep an open popover on its row (setRect only on a move).
+  useLayoutEffect(() => {
+    if (!rect || !btn.current) return
+    const r = btn.current.getBoundingClientRect()
+    if (r.top !== rect.top || r.left !== rect.left) setRect(r)
+  })
+
+  useEffect(() => {
+    if (!rect) return
+    const close = () => setRect(null)
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { close(); btn.current?.focus() } }
+    const onDown = (e: PointerEvent) => {
+      if (!pop.current?.contains(e.target as Node) && !btn.current?.contains(e.target as Node)) close()
+    }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('pointerdown', onDown)
+    window.addEventListener('scroll', close, true)
+    window.addEventListener('resize', close)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('scroll', close, true)
+      window.removeEventListener('resize', close)
+    }
+  }, [rect])
+
+  if (!level) return null
+  const items = flagExplanations(leg, p)
+  const W = 288
+  const up = rect != null && window.innerHeight - rect.bottom < 260  // not enough room below: open upward
+  const left = rect ? Math.max(8, Math.min(rect.left - 12, window.innerWidth - W - 8)) : 0
+  return (
+    <>
+      <button ref={btn} aria-label={`Flags: ${items.map((x) => x.label).join(', ')}`} aria-expanded={rect != null}
+        onClick={(e) => { e.stopPropagation(); setRect(rect ? null : e.currentTarget.getBoundingClientRect()) }}
+        onKeyDown={(e) => e.stopPropagation()}
+        className={`press flex h-7 w-7 items-center justify-center rounded-full hover:bg-neutral-800 ${FLAG_COLOR[level]}`}>
+        <FlagIcon />
+      </button>
+      {rect && createPortal(
+        <div ref={pop} role="dialog" aria-label="Flags on this leg" onClick={(e) => e.stopPropagation()}
+          className="pop fixed z-50 rounded-lg border border-neutral-700 bg-neutral-900 p-3 text-[13px] leading-snug shadow-xl shadow-black/50"
+          style={{ ...(up ? { bottom: window.innerHeight - rect.top + 6 } : { top: rect.bottom + 6 }), left, width: W,
+            transformOrigin: `${rect.left + rect.width / 2 - left}px ${up ? 'bottom' : 'top'}` }}>
+          <FlagList items={items} />
+        </div>,
+        document.body,
+      )}
+    </>
   )
 }
 

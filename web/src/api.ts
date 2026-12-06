@@ -74,6 +74,11 @@ export type Leg = {
   projection: number | null
   proj_margin: number | null
   flag_text: string
+  flag_usage: boolean | null  // each flag: true / false / null = couldn't be computed
+  flag_short_week: boolean | null
+  flag_blowout: boolean | null
+  flag_projection: boolean | null
+  flag_injury: boolean | null
   team_mismatch: boolean
   match_method: string
   dnp_rule: string

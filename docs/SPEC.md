@@ -228,21 +228,35 @@ can't be computed shows as `name?` and never hides a leg.
 **Dark theme** throughout (page, cards, inputs, scrollbars), in the structure of the ESPN pages in
 `design-ref/` (local only, gitignored): a bold page title, card sections with a heading, compact game
 rows with team rows, dense tables with small uppercase column headers and light row dividers. No NFL
-or team logos or branding: teams are text (nickname + abbreviation). Favicon: a plain football icon.
+or team logos or branding: teams are text (nickname + abbreviation), with **team colour accents**: a
+thin two-tone stripe in the team's official primary and secondary colours (plain colour values) on
+each game row's teams, on each leg (its team) and in Featured / the leg detail. Favicon: a plain
+football icon.
 - Header card: page title, "Week N · game day", source pills (Polymarket ✓/✗, Statz ✓/⚠/✗), last
   refreshed time (New York), **Refresh** (reloads the week, keeps the day). No week box, no day filter.
-- Left: **Games** card for the shown game day: "← Sunday, December 6 →", one row per game (kickoff
+- Left: **Featured** on top and larger (team accent, player, leg in large type, big edge badge, price
+  boxes, streak, last 10, injury, and its flag explanations listed). Below it the **Games** card for
+  the shown game day: "← Sunday, December 6 →", one row per game (kickoff
   time, load status, away / @ home with Statz projected points and win %); clicking a loaded game
   shows only its legs. ← / → move between game days: never before today; → past the week's last game
   day loads the next week; ← on the first day of a later week goes back to the previous week's last
-  day. Changing the day changes the board legs (and the order books read). Below it, **Featured**.
+  day. Changing the day changes the board legs (and the order books read).
 - Right: tabs **Board / Results / Skipped**. Board: pill toggle **All / PASS / RUSH / REC / TD**,
   collapsible Filters panel ("Advanced": k, m, near-miss tolerances, fee tier), ranked table of the
-  shown day's legs. Columns, in order: rank, player (team vs opp · kickoff), leg, **injury**,
-  **flags**, best ask, fill (* = thin) marked **book** or **event**, fee, edge (adj) badge, edge (raw),
-  streak (with "N this yr"), last 10 as hit/miss squares (season break marked), hits/games, comfort,
-  usage. **Injury and Flags are on screen without horizontal scrolling at 1440 px** (the whole table
-  fits at 1440 px). Out rows dimmed at the bottom.
+  shown day's legs. Columns, in order: rank, player (team accent; team vs opp · kickoff), leg,
+  **injury**, **flag icon**, best ask, edge (adj) badge, streak (with "N this yr"), last 10 as hit/miss
+  squares (season break marked), hits/games, comfort. Fill (book / event), fee, raw edge, p_raw, p_adj
+  and usage are shown only in the leg detail. **Injury and the flag icon are on screen without
+  horizontal scrolling at 1440 px** (the whole table fits at 1440 px). Out rows dimmed at the bottom.
+  - **Flag icon:** one per leg, coloured by its most serious flag: **red** = injury-listed (wins over
+    everything), **orange** = Statz projection below the line (alone or with usage), **yellow** =
+    usage dropping only, **grey** = only other flags (short week, blowout risk, team mismatch, thin
+    book) or flags that can't be computed; no icon without flags. Clicking it opens a popover that
+    explains each flag in plain words with the numbers behind it (e.g. usage 0.62× vs the 0.75×
+    threshold); the leg detail lists the same explanations in a Flags card.
+  - **Edge (adj) badge:** background on a continuous scale by size: dim to saturated green for
+    0 → +20 points, dim to deep red for 0 → −10; the signed number is always written (white text
+    kept readable).
 - Row click → leg detail (as NBA): price block, order depth, stat-minus-line chart per game, every
   number, his game-by-game for the prop's stat with usage sub-values, market rules.
 - Data loads on page open and fills in game by game (progress shown), books price in the background
