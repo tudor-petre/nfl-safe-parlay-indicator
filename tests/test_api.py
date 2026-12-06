@@ -9,8 +9,10 @@ from tests.conftest import BEFORE, HOU_PIT
 
 
 @pytest.fixture
-def client(fake_sources, monkeypatch):
+def client(fake_sources, monkeypatch, tmp_path):
     monkeypatch.setattr(api, "build_board", lambda week: bd.build_board(week, background=False, now=BEFORE))
+    monkeypatch.setattr(api, "_now", lambda: BEFORE)
+    monkeypatch.setattr(api.picks_mod, "PICKS_PATH", tmp_path / "picks.csv")
     api._boards.clear()
     return TestClient(api.app)
 
@@ -93,6 +95,28 @@ def test_a_new_refresh_stops_the_old_boards_pricing(client):
     first = new(client)
     new(client)
     assert api._boards[first["id"]]._stopped
+
+
+def test_log_pick_then_results(client):
+    b = new(client)
+    leg = legs(client, b)["legs"][0]
+    url = f"/api/boards/{b['id']}/legs/{leg['market_slug']}/pick"
+    first = client.post(url).json()
+    assert first["logged"] and "book price" in first["message"]
+    assert client.post(url).json() == {"logged": False, "message": "Already in the pick log"}
+    r = client.get("/api/results").json()
+    assert (r["count"], r["pending"]) == (1, 1)
+    p = r["picks"][0]
+    assert (p["market_slug"], p["price_source"], p["status"]) == (leg["market_slug"], "book", "pending")
+    assert p["cost"] == pytest.approx(leg["cost"])  # the price the leg showed, fee included
+
+
+def test_no_logging_after_kickoff(client, monkeypatch):
+    from datetime import datetime, timezone
+    b = new(client)
+    slug = legs(client, b)["legs"][0]["market_slug"]
+    monkeypatch.setattr(api, "_now", lambda: datetime(2026, 12, 7, 2, tzinfo=timezone.utc))
+    assert client.post(f"/api/boards/{b['id']}/legs/{slug}/pick").status_code == 409
 
 
 def test_unknown_board_and_leg(client):

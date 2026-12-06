@@ -25,6 +25,7 @@ from pydantic import BaseModel
 from nfl_spi import config
 from nfl_spi.board import Board, build_board, filter_and_rank, skipped_summary, with_fills
 from nfl_spi.filters import add_flags, apply_filters, best_leg_per_game
+import nfl_spi.picks as picks_mod  # PICKS_PATH read at call time (tests point it at a scratch file)
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
@@ -271,6 +272,30 @@ def leg_detail(board_id: str, slug: str, p: P):
         return {"leg": leg, "games": games, "rules_text": r.rules_text, "depth": None, "depth_error": book}
     return {"leg": leg, "games": games, "rules_text": r.rules_text,
             "depth": {"asks": book["asks"][:8], "bids": book["bids"][:8]}, "depth_error": None}
+
+
+def _now() -> datetime.datetime:  # one clock for the pick log, so tests can pin it
+    return datetime.datetime.now(datetime.timezone.utc)
+
+
+@app.post("/api/boards/{board_id}/legs/{slug}/pick")
+def log_pick(board_id: str, slug: str, p: P):
+    """Freeze this leg into the pick log exactly as the leg detail shows it (book fill if read)."""
+    r = _row(_board(board_id), p, slug)
+    now = _now()
+    if r.kickoff <= now:
+        raise HTTPException(409, "This game has already kicked off; picks are logged before kickoff only.")
+    logged = picks_mod.append_pick(picks_mod.new_pick(r, now), picks_mod.PICKS_PATH)
+    return {"logged": logged, "message": f"Logged {r.player} {r.stat} {r.line}+ at {r.cost:.3f} ({r.price_source} price)"
+            if logged else "Already in the pick log"}
+
+
+@app.get("/api/results")
+def results():
+    df = picks_mod.load_picks(picks_mod.PICKS_PATH)
+    return {"path": str(picks_mod.PICKS_PATH), "count": len(df),
+            "pending": int((df.status == picks_mod.PENDING).sum()),
+            "picks": _records(df.sort_values("logged_at", ascending=False)) if len(df) else []}
 
 
 if (WEB / "dist").exists():  # mounted last so /api routes win

@@ -135,6 +135,9 @@ export type Params = {
   stake: number
 }
 
+export type Pick = Record<string, string | number | null>
+export type Results = { path: string; count: number; pending: number; picks: Pick[] }
+
 export type Config = {
   stats: string[]
   groups: Record<string, string[]>
@@ -177,4 +180,7 @@ export const api = {
   // the server answers within ~1 s with the legs loaded and priced so far
   legs: (id: string, p: Params) => call<LegsResponse>(`/api/boards/${id}/legs?${query(p)}`, { signal: AbortSignal.timeout(30_000) }),
   leg: (id: string, slug: string, p: Params) => call<LegDetail>(`/api/boards/${id}/legs/${slug}?${query(p)}`),
+  logPick: (id: string, slug: string, p: Params) =>
+    call<{ logged: boolean; message: string }>(`/api/boards/${id}/legs/${slug}/pick?${query(p)}`, { method: 'POST' }),
+  results: () => call<Results>('/api/results'),
 }

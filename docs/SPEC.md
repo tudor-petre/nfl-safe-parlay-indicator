@@ -265,7 +265,12 @@ football icon.
 - Projections apply only to Statz's current week; a later week's legs show `projection?`.
 
 ## Pick log (v1.1)
-As the NBA spec (`data/picks.csv`, gitignored; same fields; no double logging), with NFL settlement:
+As the NBA spec (`data/picks.csv`, gitignored; same fields; no double logging),
+**Log pick** (leg detail) freezes the leg as shown: the price actually payable (the order-book fill
+for the stake plus fee when the book was read, else the event's best ask plus fee) and which one
+(`price_source`), p_raw, p_adj, both edges, streak (and this season's part), hits/games, comfort, flags
+and injury. Logging is refused once the game has kicked off. The Results tab lists the log.
+Settlement, NFL-specific:
 - **Primary: Polymarket's own settlement** via `GET /v1/markets/{slug}/settlement` (Get Market
   Settlement), public without a key [verified 2026-12-05: `{"slug", "settlement": 1}` on BAL–HOU].
   Cheaper: one event call on the finished game gives every market's `status` and `outcomePrices`.

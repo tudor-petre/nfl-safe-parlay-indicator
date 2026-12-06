@@ -1,8 +1,64 @@
-// Skipped tab (ported from the NBA app's web/src/results.tsx). The Results tab (pick log) comes in step 8.
-import type { BoardSummary } from './api'
+// Results (pick log) and Skipped tabs, ported from the NBA app's web/src/results.tsx.
+import { useEffect, useState } from 'react'
+import { api, type BoardSummary, type Results } from './api'
+import { price, shortDate } from './format'
+import { Chip, EdgeBadge, TeamAccent, TH } from './ui'
+
+const STATUS_TONE: Record<string, 'good' | 'bad' | 'mute' | 'warn'> = { hit: 'good', miss: 'bad', void: 'mute', pending: 'warn' }
 
 export function ResultsTab() {
-  return <p className="p-6 text-center text-sm text-neutral-400">The pick log and results arrive with step 8.</p>
+  const [r, setR] = useState<Results | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+  useEffect(() => { api.results().then(setR).catch((e) => setErr(String(e))) }, [])
+
+  if (err) return <p className="p-6 text-center text-red-300">Couldn't load the pick log: {err}</p>
+  if (!r) return <p className="p-6 text-center text-neutral-400">Loading…</p>
+  return (
+    <div className="pb-3">
+      <p className="px-4 pt-3 text-xs text-neutral-500">
+        Pick log <code className="text-neutral-300">{r.path}</code> · {r.count} pick{r.count === 1 ? '' : 's'}, {r.pending} pending
+      </p>
+      {r.count === 0 ? (
+        <p className="p-8 text-center text-neutral-400">No picks logged yet. Open a leg and press <b className="text-neutral-100">☆ Log pick</b>.</p>
+      ) : (
+        <div className="mt-2 overflow-x-auto">
+          <table className="w-full whitespace-nowrap text-[13px]">
+            <thead className="border-y border-neutral-800 text-left">
+              <tr>
+                <th className={TH}>Game day</th><th className={TH}>Player</th><th className={TH}>Leg</th><th className={TH}>Status</th>
+                <th className={`${TH} text-right`}>Cost</th><th className={TH}>Price</th><th className={`${TH} text-right`}>p adj</th>
+                <th className={`${TH} text-center`}>Edge adj</th><th className={TH}>Streak</th><th className={TH}>Injury</th><th className={TH}>Flags</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-neutral-800/70">
+              {r.picks.map((k) => {
+                const status = String(k.status)
+                return (
+                  <tr key={String(k.market_slug)}>
+                    <td className="px-1.5 py-2 text-neutral-400">{shortDate(String(k.game_date))}</td>
+                    <td className="px-1.5">
+                      <span className="inline-flex items-center gap-2"><TeamAccent abbr={String(k.team)} className="h-5" />{k.player}
+                        <span className="text-xs text-neutral-500">{k.team} vs {k.opponent}</span></span>
+                    </td>
+                    <td className="px-1.5 font-semibold">{k.stat} {k.line}+</td>
+                    <td className="px-1.5"><Chip tone={STATUS_TONE[status.split(' ')[0]] ?? 'mute'}>{status}</Chip></td>
+                    <td className="px-1.5 text-right tabular-nums">{price(k.cost as number, 3)}</td>
+                    <td className="px-1.5 text-xs text-neutral-400">{k.price_source === 'book' ? 'book fill' : 'event ask'}</td>
+                    <td className="px-1.5 text-right tabular-nums">{price(k.p_adj as number, 3)}</td>
+                    <td className="px-1.5 text-center"><EdgeBadge edge={k.edge_adj as number | null} /></td>
+                    <td className="px-1.5">{k.streak} <span className="text-xs text-neutral-500">({k.streak_season} this yr)</span></td>
+                    <td className="px-1.5">{k.injury}</td>
+                    <td className="max-w-48 truncate px-1.5 text-xs text-neutral-400" title={String(k.flags ?? '')}>{k.flags || '—'}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="px-4 pt-3 text-xs text-neutral-500">Settlement (hit / miss / void, P&L, calibration) comes next.</p>
+    </div>
+  )
 }
 
 export function SkippedTab({ board }: { board: BoardSummary | null }) {

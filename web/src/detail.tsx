@@ -15,6 +15,8 @@ export function LegDetailView({ boardId, slug, p, onBack }: { boardId: string; s
   const [d, setD] = useState<LegDetail | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [tab, setTab] = useState<'games' | 'rules'>('games')
+  const [note, setNote] = useState<{ text: string; ok: boolean } | null>(null)
+  const [logging, setLogging] = useState(false)
 
   useEffect(() => {
     api.leg(boardId, slug, p).then(setD).catch((e) => setErr(String(e)))
@@ -35,7 +37,19 @@ export function LegDetailView({ boardId, slug, p, onBack }: { boardId: string; s
             <div className="text-3xl font-bold">{l.stat} {l.line}+</div>
             <div className="mt-1"><EdgeBadge edge={l.edge_adj} big /> <span className="text-xs text-neutral-400">edge (adj), points</span></div>
           </div>
-          <a href={l.market_url} target="_blank" rel="noreferrer" className="text-sm font-medium text-sky-400 underline">Open on Polymarket US ↗</a>
+          <div className="flex flex-col items-end gap-2">
+            <Button primary disabled={logging} onClick={() => {
+              setLogging(true)
+              api.logPick(boardId, slug, p)
+                .then((r) => setNote({ text: r.message, ok: r.logged }))
+                .catch((e) => setNote({ text: `Couldn't log: ${e}`, ok: false }))
+                .finally(() => setLogging(false))
+            }} title="Save this leg as it is now: price (book fill or event ask) with fee, p, edges, streak, flags, injury">
+              {logging ? 'Logging…' : '☆ Log pick'}
+            </Button>
+            {note && <span role="status" className={`max-w-60 text-right text-xs ${note.ok ? 'text-emerald-400' : 'text-neutral-400'}`}>{note.text}</span>}
+            <a href={l.market_url} target="_blank" rel="noreferrer" className="text-sm font-medium text-sky-400 underline">Open on Polymarket US ↗</a>
+          </div>
         </div>
         <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-neutral-300">
           <span>{etDateTime(l.kickoff)} ET</span>
