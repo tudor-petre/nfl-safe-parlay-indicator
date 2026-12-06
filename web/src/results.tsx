@@ -6,17 +6,14 @@ import { Chip, EdgeBadge, TeamAccent, TH } from './ui'
 
 const STATUS_TONE: Record<string, 'good' | 'bad' | 'mute' | 'warn'> = { hit: 'good', miss: 'bad', void: 'mute', pending: 'warn' }
 
-export function ResultsTab() {
+/** The pick log. Settlement runs on page load and on Refresh (App); this tab reloads after each run. */
+export function ResultsTab({ settledNote }: { settledNote: string | null }) {
   const [r, setR] = useState<Results | null>(null)
   const [err, setErr] = useState<string | null>(null)
-  const [settled, setSettled] = useState<{ settled: number; errors: Record<string, string> } | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
 
   const load = () => api.results().then(setR).catch((e) => setErr(String(e)))
-  // Opening the tab settles whatever has finished (Polymarket first, then Statz), then shows the log.
-  useEffect(() => {
-    api.settle().then(setSettled).catch((e) => setSettled({ settled: 0, errors: { API: String(e) } })).finally(load)
-  }, [])
+  useEffect(() => { load() }, [])
 
   const byHand = (slug: string, result: 'hit' | 'miss' | 'void') => {
     setBusy(slug)
@@ -24,17 +21,14 @@ export function ResultsTab() {
   }
 
   if (err) return <p className="p-6 text-center text-red-300">Couldn't load the pick log: {err}</p>
-  if (!r) return <p className="p-6 text-center"><span role="status" className="text-neutral-400">Settling finished games and loading the pick log…</span></p>
+  if (!r) return <p className="p-6 text-center"><span role="status" className="text-neutral-400">Loading the pick log…</span></p>
   const s = r.summary
   return (
     <div className="pb-3">
       <p className="px-4 pt-3 text-xs text-neutral-500">
-        Pick log <code className="text-neutral-300">{r.path}</code> · settled from Polymarket (Statz until Polymarket resolves) when this tab opens
-        {settled?.settled ? ` · ${settled.settled} settled just now` : ''}
+        Pick log <code className="text-neutral-300">{r.path}</code> · settled from Polymarket (Statz until Polymarket resolves) on page load and Refresh
+        {settledNote ? ` · ${settledNote}` : ''}
       </p>
-      {settled && Object.entries(settled.errors).map(([what, e]) => (
-        <p key={what} className="mx-4 mt-2 rounded-lg border border-amber-900 bg-amber-950/60 px-3 py-1.5 text-xs text-amber-200">Couldn't check <b>{what}</b>: {e} (those picks stay as they were)</p>
-      ))}
       {!s ? (
         <p className="p-8 text-center text-neutral-400">No picks logged yet. Open a leg and press <b className="text-neutral-100">☆ Log pick</b>.</p>
       ) : (

@@ -271,7 +271,8 @@ for the stake plus fee when the book was read, else the event's best ask plus fe
 (`price_source`), p_raw, p_adj, both edges, streak (and this season's part), hits/games, comfort, flags
 and injury. Logging is refused once the game has kicked off. The Results tab lists the log.
 Settlement, NFL-specific:
-Runs when the Results tab opens, for picks whose game has kicked off:
+Runs on page load and on Refresh (as in the NBA app), for picks whose game has kicked off; settlement
+errors show as warnings and leave those picks as they were:
 - **Primary: Polymarket's own result**, from one event call per game (every market's `status` and
   `outcomePrices`; `GET /v1/markets/{slug}/settlement` gives the same). Resolved YES 1 = hit
   (P&L 1 − cost), 0 = miss (−cost), anything else = void at that price (P&L price − cost). No void

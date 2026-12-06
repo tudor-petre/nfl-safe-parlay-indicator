@@ -23,6 +23,7 @@ export default function App() {
   const [apiError, setApiError] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('board')
   const [open, setOpen] = useState<Leg | null>(null)
+  const [settled, setSettled] = useState<{ settled: number; errors: Record<string, string>; at: number } | null>(null)
   const boardSeq = useRef(0)  // only the newest refresh may land
   const pollSeq = useRef(0)
   const want = useRef<Want>(null)
@@ -42,11 +43,18 @@ export default function App() {
       .finally(() => { if (mine === boardSeq.current) setRefreshing(false) })
   }, [])
 
-  // Page load: config, then Statz's upcoming week.
+  // Settle logged picks whose games have kicked off (Polymarket first, then Statz), as in the NBA app.
+  const settle = useCallback(() => {
+    api.settle().then((r) => setSettled({ ...r, at: Date.now() }))
+      .catch((e) => setSettled({ settled: 0, errors: { API: String(e) }, at: Date.now() }))
+  }, [])
+
+  // Page load: config, Statz's upcoming week, and settlement.
   useEffect(() => {
     api.config().then((c) => { setCfg(c); setP({ ...c.defaults, date: null }) }).catch((e) => setApiError(String(e)))
     refresh(null)
-  }, [refresh])
+    settle()
+  }, [refresh, settle])
 
   // Game days of the loaded week, from today on (New York dates).
   const days = useMemo(() => {
@@ -126,12 +134,15 @@ export default function App() {
             return <Chip key={name} tone={err ? 'bad' : partial ? 'warn' : 'good'}>{err ? '✗' : partial ? '⚠' : '✓'} {name}{partial ? `: ${Object.keys(board.statz_errors).length} failed calls` : ''}</Chip>
           })}
           {board && <span className="text-sm text-neutral-400">refreshed {etTime(board.fetched_at)} ET</span>}
-          <Button primary onClick={() => refresh(week, 'keep')} disabled={refreshing}>{refreshing ? 'Refreshing…' : '↻ Refresh'}</Button>
+          <Button primary onClick={() => { refresh(week, 'keep'); settle() }} disabled={refreshing}>{refreshing ? 'Refreshing…' : '↻ Refresh'}</Button>
         </div>
       </header>
 
       {apiError && <Banner tone="bad">API error: {apiError}</Banner>}
       {failed.map(([name, err]) => <Banner key={name} tone="bad"><b>{name} failed:</b> {err}</Banner>)}
+      {settled && Object.entries(settled.errors).map(([what, err]) => (
+        <Banner key={what} tone="warn">Settlement couldn't check <b>{what}</b>: {err} (those picks stay as they were)</Banner>
+      ))}
 
       {open && board ? (
         <LegDetailView boardId={board.id} slug={open.market_slug} p={p} onBack={() => setOpen(null)} />
@@ -172,7 +183,7 @@ export default function App() {
                       : 'No legs pass the current filters on this day.'}</p>}
               </>
             )}
-            {tab === 'results' && <ResultsTab />}
+            {tab === 'results' && <ResultsTab key={settled?.at ?? 0} settledNote={settled?.settled ? `${settled.settled} settled just now` : null} />}
             {tab === 'skipped' && <SkippedTab board={board} />}
           </Card>
         </div>
