@@ -61,16 +61,17 @@ def test_injury_flag_covers_reserve_lists():
 
 
 def row(**kw):
-    base = dict(team="HOU", kickoff=SUN_ET, stat="REC", line=3, usage_ratio=1.0, previous_game=date(2026, 11, 29),
+    base = dict(team="HOU", opponent="PIT", kickoff=SUN_ET, stat="REC", line=3, usage_ratio=1.0, previous_game=date(2026, 11, 29),
                 projection=5.0, injury="Healthy", injury_reserve=False, team_mismatch=False, statz_team="HOU",
                 game_id="g1", edge_adj=0.05)
     return {**base, **kw}
 
 
-def flagged(rows, weather=None):
+def flagged(rows, weather=None, defense=None):
     return f.add_flags(pd.DataFrame(rows), games=GAMES, usage_min_ratio=config.USAGE_MIN_RATIO,
                        short_week_days=config.SHORT_WEEK_DAYS, blowout_threshold=config.BLOWOUT_WIN_PROB,
-                       projection_margin=config.PROJECTION_MARGIN, injury_hide=config.INJURY_HIDE, weather=weather)
+                       projection_margin=config.PROJECTION_MARGIN, injury_hide=config.INJURY_HIDE, weather=weather,
+                       defense=defense)
 
 
 CALM = {"roof": "open", "wind": 5.0, "precip": 0.0, "snow": 0.0, "temp": 40.0, "error": None}
@@ -115,3 +116,14 @@ def test_weather_flag_text_columns_and_filter():
     assert df.flag_text.tolist() == ["weather", "", "weather?", "", "weather?"]
     assert df.weather_wind.tolist()[:1] == [22.0]
     assert f.apply_filters(df, {"weather"}).game_id.tolist() == ["windy", "roof", "calm", "unknown"]
+
+
+def test_defense_flag_columns_text_and_filter():
+    defense = {"PIT": {"games": 12, "opp_yards_per_pass_attempt": (1, 5.5), "opp_rushing_yards_per_game": (20, 130.0)},
+               "SEA": {"games": 3, "opp_yards_per_pass_attempt": (2, 5.8)}}
+    df = flagged([row(), row(stat="RUSH YDS", projection=50.0), row(stat="ATT", projection=40.0),
+                  row(opponent="SEA"), row(opponent="NYJ")], weather={"g1": CALM}, defense=defense)
+    assert df.flag_defense.map(f.flag_state).tolist() == [True, False, False, None, None]
+    assert df.def_rank.tolist()[:2] == [1, 20] and pd.isna(df.def_stat.iloc[2])
+    assert df.flag_text.tolist() == ["tough D", "", "", "", ""]  # too early / no ranks: no text
+    assert f.apply_filters(df, {"defense"}).opponent.tolist() == ["PIT", "PIT", "SEA", "NYJ"]

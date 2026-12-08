@@ -296,3 +296,11 @@ def test_resolve_manual_leg_end_to_end(monkeypatch):
     with pytest.raises(cb.ManualLegError, match="stat must be"):
         cb.resolve_manual_leg("ezra hale", "PTS", 10, date(2026, 12, 6))
     json.dumps(l)  # plain JSON for the API
+
+
+def test_old_leg_rows_load_with_empty_defense_columns(tmp_path, monkeypatch):
+    monkeypatch.setattr(cb, "COMBOS_DIR", tmp_path)
+    old = [c for c in cb.LEG_COLS if not c.startswith("opp_def")]
+    pd.DataFrame([{c: "" for c in old} | {"combo_id": "a1", "leg_no": "1"}]).to_csv(cb.legs_path(), index=False)
+    legs = cb.load()[1]
+    assert legs.opp_def_stat.tolist() == [""] and pd.isna(legs.opp_def_rank.iloc[0])

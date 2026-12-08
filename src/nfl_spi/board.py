@@ -47,6 +47,7 @@ class Board:
     injuries: dict[str, list[Injury]] = field(default_factory=dict)
     projections: dict[str, list[Projection]] = field(default_factory=dict)
     weather: dict[str, dict] = field(default_factory=dict)  # slug -> kickoff-hour forecast, fetched once per refresh
+    defense: dict[str, dict] = field(default_factory=dict)  # team -> games + defensive ranks, fetched once per refresh
     books: dict[str, dict | str] = field(default_factory=dict)  # order books of legs opened in the detail panel
     done: bool = False  # the loader has finished (every game loaded or failed)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
@@ -155,6 +156,14 @@ def week_events(events: list[dict], games: list[Game], now: datetime) -> dict[st
     return dict(sorted(out.items(), key=lambda kv: kv[1][2]))
 
 
+async def _defense(s: Statz, season: int) -> dict[str, dict] | str:
+    """Defensive ranks for the tough-D flag, or the error text: a failure never stops the board."""
+    try:
+        return await s.def_ranks(season)
+    except Exception as e:
+        return _err_text(e)
+
+
 async def _load(b: Board, week: int | None, cache: GridCache, now: datetime) -> None:
     """Fill the board one game at a time. Never raises: failures go to sources / game_status / errors."""
     try:
@@ -174,13 +183,18 @@ async def _load(b: Board, week: int | None, cache: GridCache, now: datetime) -> 
             b.event_games = week_events(events, games, now)
             b.game_status = {slug: "queued" for slug in b.event_games}
             teams = sorted({t for a, h, _ in b.event_games.values() for t in (a, h)})
-            injuries, projections, b.weather = await asyncio.gather(
-                s.injuries(teams), s.projections(teams, b.week), asyncio.to_thread(game_weather, b.event_games))
+            injuries, projections, b.weather, defense = await asyncio.gather(
+                s.injuries(teams), s.projections(teams, b.week), asyncio.to_thread(game_weather, b.event_games),
+                _defense(s, season_of(now.astimezone(ET).date())))
             with b._lock:
                 b.injuries = {t: v for t, v in injuries.items() if not isinstance(v, str)}
                 b.projections = {t: v for t, v in projections.items() if not isinstance(v, str)}
                 b.errors |= {f"injuries {t}": v for t, v in injuries.items() if isinstance(v, str)}
                 b.errors |= {f"projections {t}": v for t, v in projections.items() if isinstance(v, str)}
+                if isinstance(defense, str):
+                    b.errors["defense ranks"] = defense
+                else:
+                    b.defense = defense
             for slug in b.event_games:
                 if b._stopped:  # a newer refresh took over: the rest of this week isn't loaded
                     b.game_status[slug] = "stopped (newer refresh)"

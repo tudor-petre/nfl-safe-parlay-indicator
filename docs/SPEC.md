@@ -125,6 +125,9 @@ rules text, and docs.polymarket.us/faqs/sports-faqs.
      alongside injuries and projections, for every game's home stadium that isn't a dome
      (`src/nfl_spi/stadiums.py`: coordinates and roof per team). It's kept on the refresh and never
      refetched when filters change. If it fails, the board keeps loading and affected legs show `weather?`.
+   - Defensive ranks: 5 Statz calls per refresh, alongside injuries and projections
+     (`get_team_stat_leaders`, limit 32, for the 4 stats in `config.DEF_STATS`, plus `get_standings` for
+     games played). Kept on the refresh. If they fail, the board keeps loading and no leg is flagged.
 4. **Analytics** per prop (below).
 5. **Filter + rank + render.**
 
@@ -230,6 +233,15 @@ streak rules favour the bottom rungs of each ladder, which are usually priced ab
   0.1–0.3 steady (wet ball), > 0.3 heavy; snow; below 32°F freezing. Wording only: it doesn't move the thresholds.
   Known gap: neutral-site and international games use the home team's stadium, because neither
   Polymarket nor Statz gives a venue.
+- **Tough defense (informational, default off: "Hide legs vs top-5 D"):** flag when the opponent ranks
+  top 5 (`TOUGH_D_TOP_N`) this season on the defensive stat for the leg: PASS YDS, COMP, PASS TD, REC,
+  REC YDS → yards per pass attempt allowed (not pass yds/game, which game script skews); RUSH YDS →
+  rush yds/game allowed (Statz has no yards per carry allowed); SCRIM YDS → total yds/game allowed;
+  ANY TD → points/game allowed. ATT, CAR, INT: no flag. Rank = 1 + teams with a strictly lower value, so
+  ties (Statz rounds) share a rank. Under 4 games this season (or Statz still answering last season):
+  no flag, "too early". Grey icon; the detail panel always shows the opponent's rank for the leg's stat.
+  Written to the combo log as `opp_def_stat` / `opp_def_rank` (older rows empty). Never touches p, edge
+  or ranking.
 - **One leg per game** (display grouping only): highlight the best-edge leg per game.
 
 Every flag is computed and shown in the Flags column whether or not its filter is on; a flag that

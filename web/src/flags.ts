@@ -10,7 +10,7 @@ export function flagLevel(l: Leg): FlagLevel | null {
   if (l.flag_injury) return 'red'
   if (l.flag_projection) return 'orange'
   if (l.flag_usage) return 'yellow'
-  const others = [l.flag_short_week, l.flag_blowout, l.team_mismatch].some(Boolean)
+  const others = [l.flag_short_week, l.flag_blowout, l.flag_defense, l.team_mismatch].some(Boolean)
     || [l.flag_usage, l.flag_short_week, l.flag_blowout, l.flag_projection].some((f) => f === null)
   if (others) return 'grey'
   return l.flag_weather ? 'weather' : l.flag_weather === null ? 'weatherUnknown' : null
@@ -39,6 +39,23 @@ export function conditions(l: Pick<Leg, 'weather_wind' | 'weather_precip' | 'wea
     l.weather_snow || rain >= 0.1 ? 'wet ball' : null,
   ].filter(Boolean).join('; ')
   return { words, effects }
+}
+
+// Statz defensive stat -> [short name, unit]
+const DEF_WORDS: Record<string, [string, string]> = {
+  opp_yards_per_pass_attempt: ['pass D', 'Y/A'],
+  opp_rushing_yards_per_game: ['rush D', 'rush yds/g'],
+  opp_total_offensive_yards_per_game: ['total D', 'yds/g'],
+  opp_total_points_per_game: ['scoring D', 'pts/g'],
+}
+
+/** Detail panel line for every leg with a mapped defensive stat: "Opp pass D: #13 of 32 (6.9 Y/A)". */
+export function defenseLine(l: Leg): string | null {
+  if (!l.def_stat) return null
+  const [name, unit] = DEF_WORDS[l.def_stat] ?? [l.def_stat, '']
+  if (l.def_games != null && l.def_games < 4) return `Opp ${name}: too early (${l.def_games} game${l.def_games === 1 ? '' : 's'} this season)`
+  if (l.def_rank == null) return `Opp ${name}: no ranking from Statz`
+  return `Opp ${name}: #${l.def_rank} of 32 (${l.def_value} ${unit})`
 }
 
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
@@ -75,6 +92,10 @@ export function flagExplanations(l: Leg, p: Params): Explanation[] {
       ? `Retractable roof, which may be closed.${l.weather_wind != null ? ` Outside at kickoff: ${conditions(l).words}.` : ''}`
       : `No kickoff forecast for this stadium${l.weather_error ? ` (${l.weather_error})` : ''}, so this check can't run.`
     out.push({ label: 'Weather?', tone: 'weatherUnknown', text })
+  }
+  if (l.flag_defense && l.def_stat) {
+    const [name, unit] = DEF_WORDS[l.def_stat] ?? [l.def_stat, '']
+    out.push({ label: 'Tough D', tone: 'grey', text: `vs ${l.opponent}, #${l.def_rank} ${name} (${l.def_value} ${unit} allowed)` })
   }
   if (l.team_mismatch) out.push({ label: 'Team mismatch', tone: 'grey', text: `Polymarket lists him on ${l.team} but Statz has him on ${l.statz_team}: a trade, or a different player with the same name.` })
   return out

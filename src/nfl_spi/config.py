@@ -57,6 +57,17 @@ WEATHER_WIND_MPH = 15.0   # flag at or above this sustained wind
 WEATHER_PRECIP_IN = 0.1   # flag at or above this precipitation, inches per hour (or any snowfall)
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 WEATHER_TIMEOUT = 10.0    # seconds; on failure legs show weather? and the board keeps loading
+# tough defense (informational): opponent's league rank on the defensive stat that matters for the leg.
+# Pass side uses yards per attempt allowed (pass yds/game is skewed by game script). Statz has no rush
+# yards-per-carry allowed, so the rush side is rush yds/game allowed. ATT, CAR, INT: volume stats, no flag.
+DEF_STATS = {
+    "PASS YDS": "opp_yards_per_pass_attempt", "COMP": "opp_yards_per_pass_attempt",
+    "PASS TD": "opp_yards_per_pass_attempt", "REC": "opp_yards_per_pass_attempt",
+    "REC YDS": "opp_yards_per_pass_attempt", "RUSH YDS": "opp_rushing_yards_per_game",
+    "SCRIM YDS": "opp_total_offensive_yards_per_game", "ANY TD": "opp_total_points_per_game",
+}
+TOUGH_D_TOP_N = 5   # flag when the opponent ranks this high or better (1 = fewest allowed)
+DEF_MIN_GAMES = 4   # opponent's games this season before its rank means anything ("too early" below)
 
 # --- board ---
 STAT_GROUPS = {  # the board's pill toggle (SPEC.md "UI"): All / PASS / RUSH / REC / TD

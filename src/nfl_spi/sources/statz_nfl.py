@@ -9,6 +9,7 @@ Ported from the NBA app's src/spi/sources/statz.py. Usage, one MCP session per r
 
 import asyncio
 import json
+import logging
 import re
 from collections.abc import Awaitable, Callable, Iterable
 from contextlib import AsyncExitStack
@@ -21,8 +22,10 @@ from mcp.client.streamable_http import streamable_http_client
 
 from nfl_spi import config
 from nfl_spi.models import Game, GridGame, GridRow, Injury, Projection, StatzPlayer, TeamGrid, TeamLine
+from nfl_spi.stadiums import STADIUMS  # the 32 team codes
 
 T = TypeVar("T")
+log = logging.getLogger(__name__)
 
 # Our stat label -> the Statz grid stat(s) that hold its history (SCRIM YDS is summed per game).
 GRID_STATS = {
@@ -114,6 +117,48 @@ def parse_projections(sc: dict, team: str, week: int | None = None) -> list[Proj
 
 def parse_search(sc: dict) -> list[StatzPlayer]:
     return [StatzPlayer(name=p["name"], slug=p["slug"], team=p["team"]) for p in sc.get("players", [])]
+
+
+def rank_with_ties(values: list[float]) -> list[int]:
+    """1 + number of strictly lower values (fewer allowed = better): Statz rounds, so equal values share a rank."""
+    return [1 + sum(v < x for v in values) for x in values]
+
+
+def _logo_team(row: dict) -> str:
+    """Team code from the ESPN logo URL (.../500/wsh.png -> WSH): the board's codes (Polymarket's, WSH not WAS)."""
+    return row["image"].rsplit("/", 1)[-1].split(".")[0].upper()
+
+
+def _season(sc: dict) -> int | None:
+    m = re.search(r"(\d{4}) regular season", sc.get("subtitle", ""))
+    return int(m.group(1)) if m else None
+
+
+def parse_def_ranks(leaders: dict[str, dict], standings: dict, season: int, teams: Iterable[str]) -> dict[str, dict]:
+    """{team: {"games": n, <stat>: (rank, value), ...}} from get_team_stat_leaders per stat (limit 32) and
+    get_standings(group=league). Statz falls back to last season before any game is played: then every
+    team gets games=0 (too early). Teams not in `teams` (the 32 codes) are logged and dropped."""
+    teams = set(teams)
+    out: dict[str, dict] = {}
+    for r in standings["panels"][0]["rows"]:
+        code = _logo_team(r)
+        if code not in teams:
+            log.error("defense ranks: standings team %r (%s) does not map to a team code", r.get("name"), code)
+            continue
+        out[code] = {"games": sum(int(x) for x in r["record"].split("-"))}
+    for stat, sc in leaders.items():
+        rows = sc["panels"][0]["rows"]
+        stale = _season(sc) != season
+        for r, rank in zip(rows, rank_with_ties([r["value"] for r in rows])):
+            code = _logo_team(r)
+            if code not in teams:
+                log.error("defense ranks: %s team %r (%s) does not map to a team code", stat, r.get("name"), code)
+                continue
+            d = out.setdefault(code, {"games": 0})
+            d[stat] = (rank, r["value"])
+            if stale:
+                d["games"] = 0
+    return out
 
 
 # --- on-disk grid cache ---
@@ -233,6 +278,13 @@ class Statz:
         async def fetch(team: str) -> list[Projection]:
             return parse_projections(await self._call("get_player_projections", {"team": team, "limit": 25}), team, week)
         return await self._batch(teams, fetch)
+
+    async def def_ranks(self, season: int) -> dict[str, dict]:
+        """parse_def_ranks over 4 team-stat rankings + the league standings, 5 calls. Raises on any failure."""
+        stats = sorted(set(config.DEF_STATS.values()))
+        scs = await asyncio.gather(*(self._call("get_team_stat_leaders", {"stat": s, "limit": 32}) for s in stats),
+                                   self._call("get_standings", {"group": "league"}))
+        return parse_def_ranks(dict(zip(stats, scs[:-1])), scs[-1], season, STADIUMS)
 
     async def search(self, names: Iterable[str]) -> dict[str, list[StatzPlayer] | str]:
         async def fetch(name: str) -> list[StatzPlayer]:

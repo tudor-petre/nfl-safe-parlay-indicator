@@ -79,6 +79,11 @@ export type Leg = {
   weather_snow: number | null  // in/hr
   weather_temp: number | null  // °F
   weather_error: string | null  // forecast unavailable (Open-Meteo down, or no data for the kickoff hour yet)
+  flag_defense: boolean | null  // opponent top-5 on def_stat; null = too early or no ranks (informational, never "?")
+  def_stat: string | null  // Statz team stat the leg is matched against (null: ATT, CAR, INT)
+  def_rank: number | null  // opponent's rank, 1 = fewest allowed; tied teams share a rank
+  def_value: number | null
+  def_games: number | null  // opponent's games this season (rank shown from 4)
   team_mismatch: boolean
   match_method: string
   dnp_rule: string

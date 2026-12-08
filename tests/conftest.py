@@ -8,7 +8,8 @@ import pytest
 
 import nfl_spi.board as bd
 from nfl_spi.sources.polymarket_us import parse_book, parse_event
-from nfl_spi.sources.statz_nfl import parse_games, parse_injuries, parse_projections, parse_team_grid
+from nfl_spi.sources.statz_nfl import parse_def_ranks, parse_games, parse_injuries, parse_projections, parse_team_grid
+from nfl_spi.stadiums import STADIUMS
 
 FX = Path(__file__).parent / "fixtures"
 BEFORE = datetime(2026, 12, 6, 12, tzinfo=timezone.utc)  # Sunday morning, before every week-13 kickoff left
@@ -71,6 +72,10 @@ class FakeStatz:
                 out[(team, s)] = (parse_team_grid(sc(name), team, s) if (FX / f"statz/{name}.json").exists()
                                   else f"StatzError: no fixture {name}")
         return out
+
+    async def def_ranks(self, season):
+        d = sc("def_ranks")
+        return parse_def_ranks(d["leaders"], d["standings"], 2026, STADIUMS)  # PIT: #1 pass D, 12 games
 
     async def search(self, names):
         return {n: [] for n in names}

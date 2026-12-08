@@ -67,6 +67,18 @@ def weather_flag(stat: str, w: dict | None, *, wind: float = config.WEATHER_WIND
     return w["wind"] >= wind or w["precip"] >= precip or w["snow"] > 0
 
 
+def defense_flag(stat: str, d: dict | None, *, top_n: int = config.TOUGH_D_TOP_N,
+                 min_games: int = config.DEF_MIN_GAMES) -> bool | None:
+    """Opponent ranks top `top_n` on the defensive stat mapped to `stat` (config.DEF_STATS). Unmapped
+    stats: False. No ranks, or fewer than `min_games` games this season (too early): None. Informational."""
+    key = config.DEF_STATS.get(stat)
+    if key is None:
+        return False
+    if not d or key not in d or d.get("games", 0) < min_games:
+        return None
+    return d[key][0] <= top_n
+
+
 def best_leg_per_game(df: pd.DataFrame, rank_by: str) -> pd.Series:
     """True for the single highest-`rank_by` row of each game (ties: first row). Display only."""
     if not len(df):
@@ -81,21 +93,24 @@ def flag_state(v) -> bool | None:
 
 
 FLAG_LABELS = {"usage": "usage", "short_week": "short week", "blowout": "blowout",
-               "projection": "proj<line", "injury": "injury", "weather": "weather"}
+               "projection": "proj<line", "injury": "injury", "weather": "weather",
+               "defense": "tough D"}
 
 
 def add_flags(df: pd.DataFrame, *, games: list[Game] | None, usage_min_ratio: float, short_week_days: int,
               blowout_threshold: float, projection_margin: dict[str, float], injury_hide: Iterable[str],
-              weather: dict[str, dict] | None = None) -> pd.DataFrame:
+              weather: dict[str, dict] | None = None, defense: dict[str, dict] | None = None) -> pd.DataFrame:
     """Adds flag_<name> columns (True / False / None) and a readable `flag_text` column ("?" = unknown),
-    plus weather_<roof/wind/precip/snow/temp/error> from `weather` (event slug -> game_weather entry).
+    plus weather_<roof/wind/precip/snow/temp/error> from `weather` (event slug -> game_weather entry)
+    and def_<stat/rank/value/games> from `defense` (opponent -> Statz.def_ranks entry).
 
-    Needs columns: team, kickoff, stat, line, usage_ratio, previous_game, projection, injury,
+    Needs columns: team, opponent, kickoff, stat, line, usage_ratio, previous_game, projection, injury,
     injury_reserve, team_mismatch, statz_team.
     """
     if not len(df):
         return df
     hide = list(injury_hide)
+    opp = defense or {}
     out = df.assign(
         flag_usage=[usage_unstable(r, min_ratio=usage_min_ratio) for r in df.usage_ratio],
         flag_short_week=[short_week(p, k, days=short_week_days) for p, k in zip(df.previous_game, df.kickoff)],
@@ -106,11 +121,17 @@ def add_flags(df: pd.DataFrame, *, games: list[Game] | None, usage_min_ratio: fl
         flag_weather=[weather_flag(s, (weather or {}).get(g)) for s, g in zip(df.stat, df.game_id)],
         **{f"weather_{k}": [(weather or {}).get(g, {}).get(k) for g in df.game_id]
            for k in ("roof", "wind", "precip", "snow", "temp", "error")},
+        flag_defense=[defense_flag(s, opp.get(o)) for s, o in zip(df.stat, df.opponent)],
+        def_stat=[config.DEF_STATS.get(s) for s in df.stat],
+        def_rank=[opp.get(o, {}).get(config.DEF_STATS.get(s), (None, None))[0] for s, o in zip(df.stat, df.opponent)],
+        def_value=[opp.get(o, {}).get(config.DEF_STATS.get(s), (None, None))[1] for s, o in zip(df.stat, df.opponent)],
+        def_games=[opp.get(o, {}).get("games") for o in df.opponent],
     )
 
     def text(r) -> str:
         parts = [label if flag_state(r[f"flag_{k}"]) else f"{label}?" for k, label in FLAG_LABELS.items()
-                 if flag_state(r[f"flag_{k}"]) is not False]
+                 if flag_state(r[f"flag_{k}"]) is not False
+                 and not (k == "defense" and flag_state(r[f"flag_{k}"]) is None)]  # unknown D rank: not a warning
         if r.get("team_mismatch"):
             parts.append(f"team? Statz has {r.statz_team}")
         return ", ".join(parts)
