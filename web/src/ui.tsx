@@ -101,11 +101,11 @@ export function FlagIcon({ className = '' }: { className?: string }) {
 
 export function FlagList({ items }: { items: Explanation[] }) {
   return (
-    <ul className="space-y-2">
+    <ul className="divide-y divide-neutral-800">
       {items.map((x) => (
-        <li key={x.label} className="flex gap-2">
+        <li key={x.label} className="flex gap-2 py-2 first:pt-0 last:pb-0">
           <FlagIcon className={`mt-0.5 shrink-0 ${FLAG_COLOR[x.tone]}`} />
-          <span><b className={x.tone.startsWith('weather') ? FLAG_COLOR[x.tone] : 'text-neutral-100'}>{x.label}{x.label.endsWith('?') ? '' : '.'}</b> <span className="text-neutral-300">{x.text}</span></span>
+          <span className="whitespace-pre-line"><b className={x.tone.startsWith('weather') ? FLAG_COLOR[x.tone] : 'text-neutral-100'}>{x.label}{x.label.endsWith('?') ? '' : ':'}</b> <span className="text-neutral-300">{x.text}</span></span>
         </li>
       ))}
     </ul>
@@ -155,8 +155,9 @@ export function FlagButton({ leg, p }: { leg: Leg; p: Params }) {
       <button ref={btn} aria-label={`Flags: ${items.map((x) => x.label).join(', ')}`} aria-expanded={rect != null}
         onClick={(e) => { e.stopPropagation(); setRect(rect ? null : e.currentTarget.getBoundingClientRect()) }}
         onKeyDown={(e) => e.stopPropagation()}
-        className={`press flex h-7 w-7 items-center justify-center rounded-full hover:bg-neutral-800 ${FLAG_COLOR[level]}`}>
+        className={`press relative flex h-7 w-7 items-center justify-center rounded-full hover:bg-neutral-800 ${FLAG_COLOR[level]}`}>
         <FlagIcon />
+        {leg.flag_defense && <span aria-hidden className={`absolute right-0 top-0 text-[9px] font-bold leading-none ${FLAG_COLOR.yellow}`}>D</span>}
       </button>
       {rect && createPortal(
         <div ref={pop} role="dialog" aria-label="Flags on this leg" onClick={(e) => e.stopPropagation()}

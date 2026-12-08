@@ -1,0 +1,310 @@
+{
+ "_note": "synthetic, in the shape of get_team_stat_leaders(limit=32) per stat + get_standings(group=league), recorded 2026-12-08",
+ "structuredContent": {
+  "leaders": {
+   "opp_yards_per_pass_attempt": {
+    "title": "Team Stat Rankings",
+    "subtitle": "NFL · 2026 regular season · fewest first",
+    "panels": [
+     {
+      "key": "opp_yards_per_pass_attempt",
+      "rows": [
+       {
+        "name": "Pittsburgh Steelers",
+        "slug": "pittsburgh-steelers",
+        "value": 5.5,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png"
+       },
+       {
+        "name": "Houston Texans",
+        "slug": "houston-texans",
+        "value": 7.9,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png"
+       },
+       {
+        "name": "Seattle Seahawks",
+        "slug": "seattle-seahawks",
+        "value": 5.8,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/sea.png"
+       },
+       {
+        "name": "Kansas City Chiefs",
+        "slug": "kansas-city-chiefs",
+        "value": 6.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/kc.png"
+       },
+       {
+        "name": "Green Bay Packers",
+        "slug": "green-bay-packers",
+        "value": 6.4,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/gb.png"
+       },
+       {
+        "name": "San Francisco 49ers",
+        "slug": "san-francisco-49ers",
+        "value": 6.4,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/sf.png"
+       },
+       {
+        "name": "Washington Commanders",
+        "slug": "washington-commanders",
+        "value": 7.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/wsh.png"
+       },
+       {
+        "name": "Nowhere Nomads",
+        "slug": "nowhere-nomads",
+        "value": 8.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/xyz.png"
+       }
+      ]
+     }
+    ]
+   },
+   "opp_rushing_yards_per_game": {
+    "title": "Team Stat Rankings",
+    "subtitle": "NFL · 2026 regular season · fewest first",
+    "panels": [
+     {
+      "key": "opp_rushing_yards_per_game",
+      "rows": [
+       {
+        "name": "Pittsburgh Steelers",
+        "slug": "pittsburgh-steelers",
+        "value": 140.2,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png"
+       },
+       {
+        "name": "Houston Texans",
+        "slug": "houston-texans",
+        "value": 90.1,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png"
+       },
+       {
+        "name": "Seattle Seahawks",
+        "slug": "seattle-seahawks",
+        "value": 95.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/sea.png"
+       },
+       {
+        "name": "Kansas City Chiefs",
+        "slug": "kansas-city-chiefs",
+        "value": 101.3,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/kc.png"
+       },
+       {
+        "name": "Green Bay Packers",
+        "slug": "green-bay-packers",
+        "value": 99.9,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/gb.png"
+       },
+       {
+        "name": "San Francisco 49ers",
+        "slug": "san-francisco-49ers",
+        "value": 120.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/sf.png"
+       },
+       {
+        "name": "Washington Commanders",
+        "slug": "washington-commanders",
+        "value": 88.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/wsh.png"
+       },
+       {
+        "name": "Nowhere Nomads",
+        "slug": "nowhere-nomads",
+        "value": 150.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/xyz.png"
+       }
+      ]
+     }
+    ]
+   },
+   "opp_total_offensive_yards_per_game": {
+    "title": "Team Stat Rankings",
+    "subtitle": "NFL · 2026 regular season · fewest first",
+    "panels": [
+     {
+      "key": "opp_total_offensive_yards_per_game",
+      "rows": [
+       {
+        "name": "Pittsburgh Steelers",
+        "slug": "pittsburgh-steelers",
+        "value": 300.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png"
+       },
+       {
+        "name": "Houston Texans",
+        "slug": "houston-texans",
+        "value": 310.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png"
+       },
+       {
+        "name": "Seattle Seahawks",
+        "slug": "seattle-seahawks",
+        "value": 280.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/sea.png"
+       },
+       {
+        "name": "Kansas City Chiefs",
+        "slug": "kansas-city-chiefs",
+        "value": 290.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/kc.png"
+       },
+       {
+        "name": "Green Bay Packers",
+        "slug": "green-bay-packers",
+        "value": 320.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/gb.png"
+       },
+       {
+        "name": "San Francisco 49ers",
+        "slug": "san-francisco-49ers",
+        "value": 295.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/sf.png"
+       },
+       {
+        "name": "Washington Commanders",
+        "slug": "washington-commanders",
+        "value": 330.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/wsh.png"
+       },
+       {
+        "name": "Nowhere Nomads",
+        "slug": "nowhere-nomads",
+        "value": 400.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/xyz.png"
+       }
+      ]
+     }
+    ]
+   },
+   "opp_total_points_per_game": {
+    "title": "Team Stat Rankings",
+    "subtitle": "NFL · 2026 regular season · fewest first",
+    "panels": [
+     {
+      "key": "opp_total_points_per_game",
+      "rows": [
+       {
+        "name": "Pittsburgh Steelers",
+        "slug": "pittsburgh-steelers",
+        "value": 18.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png"
+       },
+       {
+        "name": "Houston Texans",
+        "slug": "houston-texans",
+        "value": 25.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png"
+       },
+       {
+        "name": "Seattle Seahawks",
+        "slug": "seattle-seahawks",
+        "value": 17.5,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/sea.png"
+       },
+       {
+        "name": "Kansas City Chiefs",
+        "slug": "kansas-city-chiefs",
+        "value": 16.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/kc.png"
+       },
+       {
+        "name": "Green Bay Packers",
+        "slug": "green-bay-packers",
+        "value": 22.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/gb.png"
+       },
+       {
+        "name": "San Francisco 49ers",
+        "slug": "san-francisco-49ers",
+        "value": 19.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/sf.png"
+       },
+       {
+        "name": "Washington Commanders",
+        "slug": "washington-commanders",
+        "value": 24.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/wsh.png"
+       },
+       {
+        "name": "Nowhere Nomads",
+        "slug": "nowhere-nomads",
+        "value": 30.0,
+        "image": "https://a.espncdn.com/i/teamlogos/nfl/500/xyz.png"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "standings": {
+   "title": "NFL Standings - by league",
+   "subtitle": "NFL · 2026 regular season",
+   "panels": [
+    {
+     "key": "league",
+     "rows": [
+      {
+       "name": "Pittsburgh Steelers",
+       "slug": "pittsburgh-steelers",
+       "value": 50.0,
+       "image": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+       "record": "8-4"
+      },
+      {
+       "name": "Houston Texans",
+       "slug": "houston-texans",
+       "value": 50.0,
+       "image": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+       "record": "5-7"
+      },
+      {
+       "name": "Seattle Seahawks",
+       "slug": "seattle-seahawks",
+       "value": 50.0,
+       "image": "https://a.espncdn.com/i/teamlogos/nfl/500/sea.png",
+       "record": "2-1"
+      },
+      {
+       "name": "Kansas City Chiefs",
+       "slug": "kansas-city-chiefs",
+       "value": 50.0,
+       "image": "https://a.espncdn.com/i/teamlogos/nfl/500/kc.png",
+       "record": "3-1"
+      },
+      {
+       "name": "Green Bay Packers",
+       "slug": "green-bay-packers",
+       "value": 50.0,
+       "image": "https://a.espncdn.com/i/teamlogos/nfl/500/gb.png",
+       "record": "7-5"
+      },
+      {
+       "name": "San Francisco 49ers",
+       "slug": "san-francisco-49ers",
+       "value": 50.0,
+       "image": "https://a.espncdn.com/i/teamlogos/nfl/500/sf.png",
+       "record": "6-5-1"
+      },
+      {
+       "name": "Washington Commanders",
+       "slug": "washington-commanders",
+       "value": 50.0,
+       "image": "https://a.espncdn.com/i/teamlogos/nfl/500/wsh.png",
+       "record": "5-6-1"
+      },
+      {
+       "name": "Nowhere Nomads",
+       "slug": "nowhere-nomads",
+       "value": 50.0,
+       "image": "https://a.espncdn.com/i/teamlogos/nfl/500/xyz.png",
+       "record": "1-1"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,10 +1,12 @@
 """The JSON API, offline: Polymarket and Statz answered from fixtures (tests/conftest.py)."""
 
+import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
 import api
 import nfl_spi.board as bd
+import nfl_spi.combos as combos_mod
 from tests.conftest import BEFORE, HOU_PIT
 
 
@@ -157,6 +159,9 @@ def test_log_a_combo_of_board_legs_from_the_server_side_rows(client, fake_source
     names = [l["player"] for l in shown[:2]]
     assert c["same_game"] == ["2026-12-06:HOU-PIT"] and c["same_player"] == ([names[0]] if len(set(names)) == 1 else [])
     assert res["summary"]["pending"] == 1
+    logged = pd.read_csv(combos_mod.legs_path(), dtype=str, keep_default_na=False)
+    assert logged.opp_def_stat.tolist() == [l["def_stat"] or "" for l in shown[:2]]  # written at pick time
+    assert logged.opp_def_rank.tolist() == [str(int(l["def_rank"])) if l["def_rank"] else "" for l in shown[:2]]
 
     cid = c["combo_id"]
     assert client.patch(f"/api/combos/{cid}", json={"multiplier": 0.5}).status_code == 422

@@ -1,6 +1,8 @@
 import time
 from datetime import datetime, timezone
 
+import pandas as pd
+
 
 import nfl_spi.board as bd
 from tests.conftest import BEFORE, FakeStatz, HOU_PIT, LEAGUE, parse_games, sc
@@ -150,3 +152,13 @@ def test_open_meteo_down_still_loads_the_board_with_weather_unknown(fake_sources
     assert b.done and b.game_status[HOU_PIT] == "loaded" and len(b.matches) == 12
     assert b.weather[HOU_PIT]["error"].startswith("Open-Meteo")  # PIT: open-air
     assert weather_flag("PASS YDS", b.weather[HOU_PIT]) is None
+
+
+def test_min_hit_rate_filter_boundaries():
+    rates = [0.7, 0.696, 1.0, 14 / 20, None]  # 0.696 shows as "70%" but is below 70%
+    df = pd.DataFrame({"streak": 9, "streak_season": 5, "ask": 0.9, "stat": "REC", "date": "2026-12-13",
+                       "injury": "Healthy", "edge_adj": [0.05, 0.04, 0.03, 0.02, 0.01], "hit_rate": rates})
+    kept = lambda m: bd.filter_and_rank(df, **{**DEFAULTS, "min_hit_rate": m}).hit_rate.tolist()
+    assert len(kept(None)) == 5  # off: hides nothing
+    assert kept(0.7) == [0.7, 1.0, 0.7]  # exactly 70% stays (7/10 and 14/20), 69.6% and no rate go
+    assert kept(1.0) == [1.0]

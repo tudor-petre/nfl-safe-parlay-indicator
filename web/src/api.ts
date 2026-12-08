@@ -79,6 +79,14 @@ export type Leg = {
   weather_snow: number | null  // in/hr
   weather_temp: number | null  // °F
   weather_error: string | null  // forecast unavailable (Open-Meteo down, or no data for the kickoff hour yet)
+  flag_defense: boolean | null  // opponent top-5 on def_stat; null = too early or no ranks (informational, never "?")
+  def_stat: string | null  // Statz team stat the leg is matched against (null: ATT, CAR, INT)
+  def_rank: number | null  // opponent's rank, 1 = fewest allowed; tied teams share a rank
+  def_value: number | null
+  def_avg: number | null  // league mean of the stat
+  def_tied: boolean | null  // rank shared with another team
+  def_games: number | null  // opponent's games this season (rank shown from 4)
+  def_name: string | null  // opponent's full name (Statz)
   team_mismatch: boolean
   match_method: string
   dnp_rule: string
@@ -117,6 +125,7 @@ export type Params = {
   min_streak: number
   min_season: number
   max_price: number
+  min_hit_rate: number | null  // hits/games 0-1; null = toggle off
   group: string
   stats: string[]
   date: string | null  // the game day shown (YYYY-MM-DD)

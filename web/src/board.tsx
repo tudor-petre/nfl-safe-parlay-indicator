@@ -124,6 +124,7 @@ export function Games({ day, games, known, selected, onSelect, onPrev, onNext, p
 
 const HIDES: Record<string, string> = {
   usage: 'Usage dropping', short_week: 'Short week', blowout: 'Blowout risk', projection: 'Projection below line', injury: 'Injury-listed', weather: 'Bad weather',
+  defense: 'Hide legs vs top-5 D',
 }
 
 export function FilterPanel({ p, set, cfg, safer, onSafer }: { p: Params; set: (patch: Partial<Params>) => void; cfg: Config; safer: boolean; onSafer: (v: boolean) => void }) {
@@ -132,7 +133,7 @@ export function FilterPanel({ p, set, cfg, safer, onSafer }: { p: Params; set: (
   return (
     <div className="mx-3 mt-3 rounded-lg border border-neutral-800">
       <button aria-expanded={open} onClick={() => setOpen(!open)} className="flex w-full justify-between px-3 py-2 text-left text-sm hover:bg-neutral-800/40">
-        <span><b>Filters</b> <span className="text-neutral-400">streak ≥ {p.min_streak} (≥ {p.min_season} this season) · ask ≤ {p.max_price.toFixed(2)} {p.hide.length ? ` · hiding ${p.hide.length} flag${p.hide.length > 1 ? 's' : ''}` : ''}{safer ? ' · Safer on' : ''}</span></span>
+        <span><b>Filters</b> <span className="text-neutral-400">streak ≥ {p.min_streak} (≥ {p.min_season} this season) · ask ≤ {p.max_price.toFixed(2)}{p.min_hit_rate != null ? ` · hit rate ≥ ${Math.round(p.min_hit_rate * 100)}%` : ''} {p.hide.length ? ` · hiding ${p.hide.length} flag${p.hide.length > 1 ? 's' : ''}` : ''}{safer ? ' · Safer on' : ''}</span></span>
         <span aria-hidden className="text-neutral-400">{open ? '▴' : '▾'}</span>
       </button>
       {open && (
@@ -140,6 +141,18 @@ export function FilterPanel({ p, set, cfg, safer, onSafer }: { p: Params; set: (
           <NumberField label="Min streak (games)" value={p.min_streak} min={1} max={15} step={1} onChange={(v) => set({ min_streak: v })} />
           <NumberField label="… of which this season, at least" value={p.min_season} min={0} max={15} step={1} onChange={(v) => set({ min_season: v })} />
           <NumberField label="Max price (best ask)" value={p.max_price} min={0.5} max={0.99} step={0.01} onChange={(v) => set({ max_price: v })} />
+          <div className="flex items-center gap-2 text-neutral-300">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={p.min_hit_rate != null} onChange={(e) => set({ min_hit_rate: e.target.checked ? 0.7 : null })} className="accent-sky-500" />
+              Min hit rate <span className="text-neutral-500">(hits / games)</span>
+            </label>
+            {p.min_hit_rate != null && (
+              <select aria-label="Minimum hit rate" value={p.min_hit_rate} onChange={(e) => set({ min_hit_rate: Number(e.target.value) })}
+                className="rounded border border-neutral-700 bg-neutral-900 px-1.5 py-0.5 text-neutral-100">
+                {[0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1].map((v) => <option key={v} value={v}>{Math.round(v * 100)}%</option>)}
+              </select>
+            )}
+          </div>
           <div className="flex items-center gap-2">
             <span className="text-neutral-300">Rank by</span>
             <Pills options={[{ id: 'edge_adj', label: 'Edge (adj)' }, { id: 'edge_raw', label: 'Edge (raw)' }]} value={p.rank_by} onChange={(v) => set({ rank_by: v })} />

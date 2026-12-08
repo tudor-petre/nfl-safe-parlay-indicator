@@ -47,8 +47,9 @@ DONE = (WON, LOST, LFMP_SETTLED)
 COMBO_COLS = ["combo_id", "placed_at", "cost", "multiplier", "status", "payout", "pnl", "settled_at", "note"]
 COMBO_NUM = ["cost", "multiplier", "payout", "pnl"]
 LEG_INFO = [c for c in picks.LOGGED if c not in ("logged_at", "price_source", "fill_price")]  # the leg as logged
-LEG_COLS = ["combo_id", "leg_no", "source", *LEG_INFO, *picks.SETTLED, "settlement_px", "lfmp"]
-LEG_NUM = [c for c in picks.NUMERIC if c in LEG_COLS] + ["leg_no", "settlement_px", "lfmp"]
+LEG_COLS = ["combo_id", "leg_no", "source", *LEG_INFO, *picks.SETTLED, "settlement_px", "lfmp",
+            "opp_def_stat", "opp_def_rank"]  # older rows load with these empty (no backfill)
+LEG_NUM = [c for c in picks.NUMERIC if c in LEG_COLS] + ["leg_no", "settlement_px", "lfmp", "opp_def_rank"]
 
 
 # --- checker and fair multiplier (pure) ---
@@ -353,7 +354,12 @@ def leg_row(leg: Mapping, combo_id: str, leg_no: int, source: str) -> dict:
             "game_date": game_date(leg), "kickoff": ko if isinstance(ko, str) else ko.isoformat(),
             "flags": leg.get("flag_text", leg.get("flags", "")) or "",
             "status": PENDING, "actual": None, "pnl": None, "settled_at": None, "settled_by": None, "note": "",
-            "settlement_px": None, "lfmp": None}
+            "settlement_px": None, "lfmp": None,
+            "opp_def_stat": leg.get("def_stat") or "", "opp_def_rank": _int(leg.get("def_rank"))}
+
+
+def _int(x) -> int | None:
+    return None if x is None or (isinstance(x, float) and math.isnan(x)) else int(x)
 
 
 def _validate(cost: float, multiplier: float) -> None:

@@ -33,7 +33,7 @@ import nfl_spi.picks as picks_mod  # PICKS_PATH read at call time (tests point i
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
 KEEP_BOARDS = 6  # recent refreshes kept in memory (several tabs / weeks)
-FLAGS = ("usage", "short_week", "blowout", "projection", "injury", "weather")
+FLAGS = ("usage", "short_week", "blowout", "projection", "injury", "weather", "defense")
 INJURY_CHOICES = ["Questionable", "Doubtful", "Out", "Reserve"]
 
 app = FastAPI(title="NFL Safe Parlay Indicator", docs_url="/api/docs", openapi_url="/api/openapi.json")
@@ -81,11 +81,12 @@ class Params(BaseModel):
     min_streak: int = config.MIN_STREAK
     min_season: int = config.MIN_STREAK_SEASON
     max_price: float = config.MAX_PRICE
+    min_hit_rate: float | None = None  # hits/games, 0-1; None = toggle off
     group: str = "All"  # the pill: All / PASS / RUSH / REC / TD
     stats: list[str] = list(config.STATS)
     date: str | None = None  # game day (New York date, YYYY-MM-DD); None = the whole week
     rank_by: str = "edge_adj"
-    hide: list[str] = []  # usage, short_week, blowout, projection, injury, weather
+    hide: list[str] = []  # usage, short_week, blowout, projection, injury, weather, defense
     usage_ratio: float = config.USAGE_MIN_RATIO
     short_days: int = config.SHORT_WEEK_DAYS
     blowout: float = config.BLOWOUT_WIN_PROB
@@ -109,7 +110,7 @@ def params(
     k: float = config.PRIOR_WEIGHT, m: float = config.PRIOR_MEAN, tier: str = config.FEE_TIER,
     nm_yds: int = Params().nm_yds, nm_pass_yds: int = Params().nm_pass_yds, nm_count: int = Params().nm_count,
     nm_td: int = Params().nm_td, min_streak: int = config.MIN_STREAK, min_season: int = config.MIN_STREAK_SEASON,
-    max_price: float = config.MAX_PRICE, group: str = "All", stats: Annotated[list[str] | None, Query()] = None,
+    max_price: float = config.MAX_PRICE, min_hit_rate: float | None = None, group: str = "All", stats: Annotated[list[str] | None, Query()] = None,
     date: str | None = None, rank_by: str = "edge_adj",
     hide: Annotated[list[str], Query()] = [], usage_ratio: float = config.USAGE_MIN_RATIO,
     short_days: int = config.SHORT_WEEK_DAYS, blowout: float = config.BLOWOUT_WIN_PROB,
@@ -125,13 +126,16 @@ def params(
         raise HTTPException(422, f"group must be All or one of {list(config.STAT_GROUPS)}")
     if bad := (set(stats) - set(config.STATS)) | (set(hide) - set(FLAGS)):
         raise HTTPException(422, f"unknown stats or filters: {sorted(bad)}")
+    if min_hit_rate is not None and not 0 <= min_hit_rate <= 1:
+        raise HTTPException(422, "min_hit_rate must be between 0 and 1")
     if date is not None:
         try:
             datetime.date.fromisoformat(date)
         except ValueError:
             raise HTTPException(422, f"date must be YYYY-MM-DD, got {date!r}")
     return Params(k=k, m=m, tier=tier, nm_yds=nm_yds, nm_pass_yds=nm_pass_yds, nm_count=nm_count, nm_td=nm_td,
-                  min_streak=min_streak, min_season=min_season, max_price=max_price, group=group, stats=stats,
+                  min_streak=min_streak, min_season=min_season, max_price=max_price, min_hit_rate=min_hit_rate,
+                  group=group, stats=stats,
                   date=date, rank_by=rank_by, hide=hide, usage_ratio=usage_ratio, short_days=short_days,
                   blowout=blowout, proj_yds=proj_yds, proj_count=proj_count, proj_td=proj_td,
                   inj=list(config.INJURY_HIDE) if inj is None else inj, game=game, best=best)
@@ -146,7 +150,7 @@ def _flagged(b: Board, p: Params) -> pd.DataFrame:
         return df
     return add_flags(df, games=b.games, usage_min_ratio=p.usage_ratio, short_week_days=p.short_days,
                      blowout_threshold=p.blowout, projection_margin=p.projection_margin(), injury_hide=p.inj,
-                     weather=b.weather)
+                     weather=b.weather, defense=b.defense)
 
 
 def _last10(df: pd.DataFrame) -> pd.DataFrame:
@@ -160,7 +164,8 @@ def scored(b: Board, p: Params) -> tuple[pd.DataFrame, pd.DataFrame]:
     if not len(df):
         return df, df
     ranked = apply_filters(filter_and_rank(df, min_streak=p.min_streak, min_season=p.min_season, max_price=p.max_price,
-                                           stats=p.stats, date=p.date, rank_by=p.rank_by), p.hide).reset_index(drop=True)
+                                           stats=p.stats, date=p.date, rank_by=p.rank_by,
+                                           min_hit_rate=p.min_hit_rate), p.hide).reset_index(drop=True)
     if not len(ranked):
         return ranked, ranked
     ranked = _last10(ranked)
@@ -178,6 +183,7 @@ LEG_FIELDS = ["player", "team", "opponent", "statz_team", "kickoff", "date", "ga
               "usage_ratio", "injury", "injury_reserve", "injury_note", "projection", "proj_margin", "flag_text",
               "flag_usage", "flag_short_week", "flag_blowout", "flag_projection", "flag_injury", "flag_weather",
               "weather_roof", "weather_wind", "weather_precip", "weather_snow", "weather_temp", "weather_error",
+              "flag_defense", "def_stat", "def_rank", "def_value", "def_avg", "def_tied", "def_games", "def_name",
               "team_mismatch",
               "match_method", "dnp_rule", "market_url", "market_slug", "last10", "last10_seasons"]
 

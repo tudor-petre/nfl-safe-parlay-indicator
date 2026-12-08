@@ -186,5 +186,13 @@ are included as finals.
   snowfall, per hour), mp/h (`wind_speed_10m`, sustained, not gusts).
 - Used for the weather flag only (SPEC.md "Filters"), one call per refresh.
 
+## Statz: team stat rankings and standings [verified 2026-12-08]
+- `get_team_stat_leaders(stat, limit=32)` (omit `season`: the latest season with games played, so last
+  season before week 1) -> `subtitle` "NFL · 2026 regular season · fewest first", `panels[0].rows[]`
+  with `rank, name, slug, value, image`. The `opp_*` stats rank fewest allowed first; values are
+  rounded (6.5 / 6.5), Statz still gives them distinct ranks. No games-played field.
+- `get_standings(group="league")` -> same subtitle, `panels[0].rows[]` with `record` "W-L" or "W-L-T".
+- Team code: the ESPN logo file name in `image` (`.../500/wsh.png`), uppercased = the board's codes.
+
 ## Fallback: nflreadpy
 Unchanged from the spec and not tried yet.

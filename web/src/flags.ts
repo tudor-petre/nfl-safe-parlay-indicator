@@ -4,12 +4,12 @@ import type { Leg, Params } from './api'
 
 export type FlagLevel = 'red' | 'orange' | 'yellow' | 'grey' | 'weather' | 'weatherUnknown'
 
-/** Icon colour: injury (red) > projection below the line (orange) > usage only (yellow) > anything else
+/** Icon colour: injury (red) > projection below the line (orange) > usage or tough defense (yellow) > anything else
  *  set or not computable (grey) > weather only (its own blue-greys). null = no flags at all. */
 export function flagLevel(l: Leg): FlagLevel | null {
   if (l.flag_injury) return 'red'
   if (l.flag_projection) return 'orange'
-  if (l.flag_usage) return 'yellow'
+  if (l.flag_usage || l.flag_defense) return 'yellow'
   const others = [l.flag_short_week, l.flag_blowout, l.team_mismatch].some(Boolean)
     || [l.flag_usage, l.flag_short_week, l.flag_blowout, l.flag_projection].some((f) => f === null)
   if (others) return 'grey'
@@ -41,6 +41,36 @@ export function conditions(l: Pick<Leg, 'weather_wind' | 'weather_precip' | 'wea
   return { words, effects }
 }
 
+// Statz defensive stat -> [defense name, what the value counts]
+const DEF_WORDS: Record<string, [string, string]> = {
+  opp_yards_per_pass_attempt: ['Pass defense', 'yards per pass attempt allowed'],
+  opp_rushing_yards_per_game: ['Run defense', 'rushing yards allowed per game'],
+  opp_total_offensive_yards_per_game: ['Total defense', 'total yards allowed per game'],
+  opp_total_points_per_game: ['Scoring defense', 'points allowed per game'],
+}
+const STAT_NAMES: Record<string, string> = {
+  'PASS YDS': 'Passing Yards', 'PASS TD': 'Passing TDs', COMP: 'Completions', ATT: 'Pass Attempts', INT: 'Interceptions',
+  'RUSH YDS': 'Rushing Yards', CAR: 'Carries', 'REC YDS': 'Receiving Yards', REC: 'Receptions',
+  'SCRIM YDS': 'Scrimmage Yards', 'ANY TD': 'Anytime TD',
+}
+
+/** The opponent's rank on the leg's defensive stat, one line each (the tooltip adds the team name on top).
+ *  null when the leg has no defensive stat (ATT, CAR, INT). Games line left out when unknown. */
+export function defenseLines(l: Pick<Leg, 'stat' | 'def_stat' | 'def_rank' | 'def_value' | 'def_avg' | 'def_tied' | 'def_games'>): string[] | null {
+  if (!l.def_stat) return null
+  const [name, counts] = DEF_WORDS[l.def_stat] ?? [l.def_stat, '']
+  if (l.def_games != null && l.def_games < 4) return [`${name}: too early (${l.def_games} game${l.def_games === 1 ? '' : 's'} this season)`]
+  if (l.def_rank == null || l.def_value == null || l.def_avg == null) return [`${name}: no ranking from Statz`]
+  const diff = l.def_avg - l.def_value
+  return [
+    `${name} #${l.def_rank} of 32${l.def_tied ? ' (tied)' : ''}`,
+    `${l.def_value.toFixed(1)} ${counts}, league avg ${l.def_avg.toFixed(1)} (${Math.abs(diff).toFixed(1)} ${diff >= 0 ? 'better' : 'worse'})`,
+    `Used for: ${STAT_NAMES[l.stat] ?? l.stat} (rated on ${name.toLowerCase()})`,
+    ...(l.def_games != null ? [`Season to date, ${l.def_games} games`] : []),
+    'Info only: does not change edge or p_adj',
+  ]
+}
+
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
 
 export type Explanation = { label: string; text: string; tone: FlagLevel }
@@ -62,6 +92,9 @@ export function flagExplanations(l: Leg, p: Params): Explanation[] {
     out.push({ label: 'Usage dropping', tone: 'yellow', text: `His last 3 games' attempts / carries / targets are ${ratio(l.usage_ratio, p.usage_ratio)}× his window average (flagged below ${p.usage_ratio}×): his role may be shrinking.` })
   } else if (l.flag_usage === null) {
     out.push({ label: 'Usage unknown', tone: 'grey', text: `No usage measure for ${l.stat} (or fewer than 3 games with one), so this check can't run.` })
+  }
+  if (l.flag_defense) {
+    out.push({ label: 'Tough defense', tone: 'yellow', text: [l.def_name ?? l.opponent, ...(defenseLines(l) ?? [])].join('\n') })
   }
   if (l.flag_short_week) out.push({ label: 'Short week', tone: 'grey', text: `His team plays within ${p.short_days} days of its previous game.` })
   else if (l.flag_short_week === null) out.push({ label: 'Short week unknown', tone: 'grey', text: `The team's previous game date isn't known, so this check can't run.` })
