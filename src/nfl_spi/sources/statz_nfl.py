@@ -135,7 +135,7 @@ def _season(sc: dict) -> int | None:
 
 
 def parse_def_ranks(leaders: dict[str, dict], standings: dict, season: int, teams: Iterable[str]) -> dict[str, dict]:
-    """{team: {"games": n, <stat>: (rank, value), ...}} from get_team_stat_leaders per stat (limit 32) and
+    """{team: {"games": n, "name": full name, <stat>: (rank, value, league avg, tied), ...}} from get_team_stat_leaders per stat (limit 32) and
     get_standings(group=league). Statz falls back to last season before any game is played: then every
     team gets games=0 (too early). Teams not in `teams` (the 32 codes) are logged and dropped."""
     teams = set(teams)
@@ -145,17 +145,20 @@ def parse_def_ranks(leaders: dict[str, dict], standings: dict, season: int, team
         if code not in teams:
             log.error("defense ranks: standings team %r (%s) does not map to a team code", r.get("name"), code)
             continue
-        out[code] = {"games": sum(int(x) for x in r["record"].split("-"))}
+        out[code] = {"games": sum(int(x) for x in r["record"].split("-")), "name": r["name"]}
     for stat, sc in leaders.items():
         rows = sc["panels"][0]["rows"]
         stale = _season(sc) != season
-        for r, rank in zip(rows, rank_with_ties([r["value"] for r in rows])):
+        values = [r["value"] for r in rows]
+        avg = sum(values) / len(values)  # plain mean of the teams listed (32 with limit=32)
+        ranks = rank_with_ties(values)
+        for r, rank in zip(rows, ranks):
             code = _logo_team(r)
             if code not in teams:
                 log.error("defense ranks: %s team %r (%s) does not map to a team code", stat, r.get("name"), code)
                 continue
-            d = out.setdefault(code, {"games": 0})
-            d[stat] = (rank, r["value"])
+            d = out.setdefault(code, {"games": 0, "name": r["name"]})
+            d[stat] = (rank, r["value"], avg, ranks.count(rank) > 1)
             if stale:
                 d["games"] = 0
     return out

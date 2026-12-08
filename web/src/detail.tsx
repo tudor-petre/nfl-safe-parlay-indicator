@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { api, type GameRow, type LegDetail, type Params } from './api'
 import { etDateTime, price, qty, shortDate, signed } from './format'
-import { defenseLine, flagExplanations } from './flags'
+import { defenseLines, flagExplanations } from './flags'
 import { Button, Card, EdgeBadge, FlagList, HitSquares, Injury, Tabs, TeamAccent, TH } from './ui'
 
 const USAGE_LABEL: Record<string, string> = {
@@ -60,7 +60,11 @@ export function LegDetailView({ boardId, slug, p, onBack }: { boardId: string; s
           <Card title="Flags">
             <div className="p-3 text-[13px]">
               {flags.length ? <FlagList items={flags} /> : <p className="text-neutral-400">No flags on this leg.</p>}
-              {defenseLine(l) && <p className="mt-2 text-neutral-300">{defenseLine(l)}</p>}
+              {!l.flag_defense && defenseLines(l) && (
+                <p className="mt-2 whitespace-pre-line border-t border-neutral-800 pt-2 text-neutral-300">
+                  <b className="text-neutral-100">Opponent: {l.def_name ?? l.opponent}</b>{'\n'}{defenseLines(l)!.join('\n')}
+                </p>
+              )}
             </div>
           </Card>
           <Depth d={d} ask={l.ask} />

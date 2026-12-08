@@ -52,8 +52,10 @@ def test_parse_def_ranks(caplog):
     with caplog.at_level(logging.ERROR):
         d = parse_def_ranks(SC["leaders"], SC["standings"], 2026, STADIUMS)
     assert "XYZ" not in d and "Nowhere Nomads" in caplog.text  # unmapped team: logged, dropped
-    assert d["PIT"]["games"] == 12 and d["PIT"][YPA] == (1, 5.5)
-    assert d["GB"][YPA] == d["SF"][YPA] == (4, 6.4)  # tie shares a rank
+    avg = sum([5.5, 7.9, 5.8, 6.0, 6.4, 6.4, 7.0, 8.0]) / 8  # every listed team, the unmapped one included
+    assert d["PIT"]["games"] == 12 and d["PIT"][YPA] == (1, 5.5, avg, False)
+    assert d["PIT"]["name"] == "Pittsburgh Steelers"
+    assert d["GB"][YPA] == d["SF"][YPA] == (4, 6.4, avg, True)  # tie shares a rank
     assert d["WSH"]["games"] == 12  # 5-6-1 counts the tie; logo code WSH = the board's code
     assert d["SEA"]["games"] == 3 and defense_flag("PASS YDS", d["SEA"]) is None  # too early
     assert defense_flag("PASS YDS", d["KC"]) is True  # rank 3, 4 games

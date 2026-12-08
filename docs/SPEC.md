@@ -239,7 +239,10 @@ streak rules favour the bottom rungs of each ladder, which are usually priced ab
   rush yds/game allowed (Statz has no yards per carry allowed); SCRIM YDS → total yds/game allowed;
   ANY TD → points/game allowed. ATT, CAR, INT: no flag. Rank = 1 + teams with a strictly lower value, so
   ties (Statz rounds) share a rank. Under 4 games this season (or Statz still answering last season):
-  no flag, "too early". Grey icon; the detail panel always shows the opponent's rank for the leg's stat.
+  no flag, "too early". Yellow icon (like usage; red > orange > yellow > grey) with a small "D" in its
+  corner. The popover gives each reason its own bold label and a divider; tough defense lists the
+  opponent's full name, rank (tied if shared), value vs the plain league mean of the 32 teams, the leg's
+  stat, games played (when known) and "info only". Unflagged legs show the same lines in the detail panel.
   Written to the combo log as `opp_def_stat` / `opp_def_rank` (older rows empty). Never touches p, edge
   or ranking.
 - **One leg per game** (display grouping only): highlight the best-edge leg per game.

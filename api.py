@@ -178,7 +178,7 @@ LEG_FIELDS = ["player", "team", "opponent", "statz_team", "kickoff", "date", "ga
               "usage_ratio", "injury", "injury_reserve", "injury_note", "projection", "proj_margin", "flag_text",
               "flag_usage", "flag_short_week", "flag_blowout", "flag_projection", "flag_injury", "flag_weather",
               "weather_roof", "weather_wind", "weather_precip", "weather_snow", "weather_temp", "weather_error",
-              "flag_defense", "def_stat", "def_rank", "def_value", "def_games",
+              "flag_defense", "def_stat", "def_rank", "def_value", "def_avg", "def_tied", "def_games", "def_name",
               "team_mismatch",
               "match_method", "dnp_rule", "market_url", "market_slug", "last10", "last10_seasons"]
 

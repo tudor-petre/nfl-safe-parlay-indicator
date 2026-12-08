@@ -102,7 +102,7 @@ def add_flags(df: pd.DataFrame, *, games: list[Game] | None, usage_min_ratio: fl
               weather: dict[str, dict] | None = None, defense: dict[str, dict] | None = None) -> pd.DataFrame:
     """Adds flag_<name> columns (True / False / None) and a readable `flag_text` column ("?" = unknown),
     plus weather_<roof/wind/precip/snow/temp/error> from `weather` (event slug -> game_weather entry)
-    and def_<stat/rank/value/games> from `defense` (opponent -> Statz.def_ranks entry).
+    and def_<stat/rank/value/avg/tied/games/name> from `defense` (opponent -> Statz.def_ranks entry).
 
     Needs columns: team, opponent, kickoff, stat, line, usage_ratio, previous_game, projection, injury,
     injury_reserve, team_mismatch, statz_team.
@@ -123,9 +123,10 @@ def add_flags(df: pd.DataFrame, *, games: list[Game] | None, usage_min_ratio: fl
            for k in ("roof", "wind", "precip", "snow", "temp", "error")},
         flag_defense=[defense_flag(s, opp.get(o)) for s, o in zip(df.stat, df.opponent)],
         def_stat=[config.DEF_STATS.get(s) for s in df.stat],
-        def_rank=[opp.get(o, {}).get(config.DEF_STATS.get(s), (None, None))[0] for s, o in zip(df.stat, df.opponent)],
-        def_value=[opp.get(o, {}).get(config.DEF_STATS.get(s), (None, None))[1] for s, o in zip(df.stat, df.opponent)],
+        **{f"def_{k}": [opp.get(o, {}).get(config.DEF_STATS.get(s), (None,) * 4)[i] for s, o in zip(df.stat, df.opponent)]
+           for i, k in enumerate(("rank", "value", "avg", "tied"))},
         def_games=[opp.get(o, {}).get("games") for o in df.opponent],
+        def_name=[opp.get(o, {}).get("name") for o in df.opponent],
     )
 
     def text(r) -> str:

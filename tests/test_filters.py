@@ -119,11 +119,14 @@ def test_weather_flag_text_columns_and_filter():
 
 
 def test_defense_flag_columns_text_and_filter():
-    defense = {"PIT": {"games": 12, "opp_yards_per_pass_attempt": (1, 5.5), "opp_rushing_yards_per_game": (20, 130.0)},
-               "SEA": {"games": 3, "opp_yards_per_pass_attempt": (2, 5.8)}}
+    defense = {"PIT": {"games": 12, "name": "Pittsburgh Steelers", "opp_yards_per_pass_attempt": (1, 5.5, 7.2, False),
+                       "opp_rushing_yards_per_game": (20, 130.0, 115.0, True)},
+               "SEA": {"games": 3, "opp_yards_per_pass_attempt": (2, 5.8, 7.2, False)}}
     df = flagged([row(), row(stat="RUSH YDS", projection=50.0), row(stat="ATT", projection=40.0),
                   row(opponent="SEA"), row(opponent="NYJ")], weather={"g1": CALM}, defense=defense)
     assert df.flag_defense.map(f.flag_state).tolist() == [True, False, False, None, None]
     assert df.def_rank.tolist()[:2] == [1, 20] and pd.isna(df.def_stat.iloc[2])
+    assert df.def_avg.tolist()[:2] == [7.2, 115.0] and df.def_tied.tolist()[:2] == [False, True]
+    assert df.def_name.tolist()[0] == "Pittsburgh Steelers"
     assert df.flag_text.tolist() == ["tough D", "", "", "", ""]  # too early / no ranks: no text
     assert f.apply_filters(df, {"defense"}).opponent.tolist() == ["PIT", "PIT", "SEA", "NYJ"]
