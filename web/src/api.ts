@@ -125,6 +125,7 @@ export type Params = {
   min_streak: number
   min_season: number
   max_price: number
+  min_hit_rate: number | null  // hits/games 0-1; null = toggle off
   group: string
   stats: string[]
   date: string | null  // the game day shown (YYYY-MM-DD)

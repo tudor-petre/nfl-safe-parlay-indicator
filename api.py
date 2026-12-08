@@ -81,6 +81,7 @@ class Params(BaseModel):
     min_streak: int = config.MIN_STREAK
     min_season: int = config.MIN_STREAK_SEASON
     max_price: float = config.MAX_PRICE
+    min_hit_rate: float | None = None  # hits/games, 0-1; None = toggle off
     group: str = "All"  # the pill: All / PASS / RUSH / REC / TD
     stats: list[str] = list(config.STATS)
     date: str | None = None  # game day (New York date, YYYY-MM-DD); None = the whole week
@@ -109,7 +110,7 @@ def params(
     k: float = config.PRIOR_WEIGHT, m: float = config.PRIOR_MEAN, tier: str = config.FEE_TIER,
     nm_yds: int = Params().nm_yds, nm_pass_yds: int = Params().nm_pass_yds, nm_count: int = Params().nm_count,
     nm_td: int = Params().nm_td, min_streak: int = config.MIN_STREAK, min_season: int = config.MIN_STREAK_SEASON,
-    max_price: float = config.MAX_PRICE, group: str = "All", stats: Annotated[list[str] | None, Query()] = None,
+    max_price: float = config.MAX_PRICE, min_hit_rate: float | None = None, group: str = "All", stats: Annotated[list[str] | None, Query()] = None,
     date: str | None = None, rank_by: str = "edge_adj",
     hide: Annotated[list[str], Query()] = [], usage_ratio: float = config.USAGE_MIN_RATIO,
     short_days: int = config.SHORT_WEEK_DAYS, blowout: float = config.BLOWOUT_WIN_PROB,
@@ -125,13 +126,16 @@ def params(
         raise HTTPException(422, f"group must be All or one of {list(config.STAT_GROUPS)}")
     if bad := (set(stats) - set(config.STATS)) | (set(hide) - set(FLAGS)):
         raise HTTPException(422, f"unknown stats or filters: {sorted(bad)}")
+    if min_hit_rate is not None and not 0 <= min_hit_rate <= 1:
+        raise HTTPException(422, "min_hit_rate must be between 0 and 1")
     if date is not None:
         try:
             datetime.date.fromisoformat(date)
         except ValueError:
             raise HTTPException(422, f"date must be YYYY-MM-DD, got {date!r}")
     return Params(k=k, m=m, tier=tier, nm_yds=nm_yds, nm_pass_yds=nm_pass_yds, nm_count=nm_count, nm_td=nm_td,
-                  min_streak=min_streak, min_season=min_season, max_price=max_price, group=group, stats=stats,
+                  min_streak=min_streak, min_season=min_season, max_price=max_price, min_hit_rate=min_hit_rate,
+                  group=group, stats=stats,
                   date=date, rank_by=rank_by, hide=hide, usage_ratio=usage_ratio, short_days=short_days,
                   blowout=blowout, proj_yds=proj_yds, proj_count=proj_count, proj_td=proj_td,
                   inj=list(config.INJURY_HIDE) if inj is None else inj, game=game, best=best)
@@ -160,7 +164,8 @@ def scored(b: Board, p: Params) -> tuple[pd.DataFrame, pd.DataFrame]:
     if not len(df):
         return df, df
     ranked = apply_filters(filter_and_rank(df, min_streak=p.min_streak, min_season=p.min_season, max_price=p.max_price,
-                                           stats=p.stats, date=p.date, rank_by=p.rank_by), p.hide).reset_index(drop=True)
+                                           stats=p.stats, date=p.date, rank_by=p.rank_by,
+                                           min_hit_rate=p.min_hit_rate), p.hide).reset_index(drop=True)
     if not len(ranked):
         return ranked, ranked
     ranked = _last10(ranked)

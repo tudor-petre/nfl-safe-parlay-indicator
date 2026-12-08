@@ -233,6 +233,10 @@ streak rules favour the bottom rungs of each ladder, which are usually priced ab
   0.1–0.3 steady (wet ball), > 0.3 heavy; snow; below 32°F freezing. Wording only: it doesn't move the thresholds.
   Known gap: neutral-site and international games use the home team's stadium, because neither
   Polymarket nor Statz gives a venue.
+- **Min hit rate (toggle, default off; 70–100% in 5-point steps, 70% when switched on):** hide legs whose
+  hits / games (`hit_rate`: his games played within the team's last 15, across seasons, the "11/13" on the
+  board) is below the value. Compared unrounded, so 69.6% is hidden at 70%; a leg without a hit rate is
+  hidden while it is on. Not p_raw (always 100% on the board) and not p_adj.
 - **Tough defense (informational, default off: "Hide legs vs top-5 D"):** flag when the opponent ranks
   top 5 (`TOUGH_D_TOP_N`) this season on the defensive stat for the leg: PASS YDS, COMP, PASS TD, REC,
   REC YDS → yards per pass attempt allowed (not pass yds/game, which game script skews); RUSH YDS →

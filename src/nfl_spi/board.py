@@ -117,14 +117,15 @@ def board_rows(matches: list[Match], grids: dict[str, dict[str, TeamGrid]], inju
 
 
 def filter_and_rank(df: pd.DataFrame, *, min_streak: int, min_season: int, max_price: float, stats,
-                    date: str | None, rank_by: str) -> pd.DataFrame:
-    """Pure: always-on filters (max price on the ask alone) and the stat / game-day selection (New York
-    date; None = every day), ranked by
-    `rank_by`, Out players last."""
+                    date: str | None, rank_by: str, min_hit_rate: float | None = None) -> pd.DataFrame:
+    """Pure: always-on filters (max price on the ask alone), the optional min hit rate (hits/games; None =
+    off) and the stat / game-day selection (New York date; None = every day), ranked by `rank_by`, Out players last."""
     if not len(df):
         return df
     f = df[(df.streak >= min_streak) & (df.streak_season >= min_season) & (df.ask <= max_price)
-           & df.stat.isin(stats) & (df.date == date if date else True)]
+           & df.stat.isin(stats) & (df.date == date if date else True)
+           # unrounded: 0.696 shows as "70%" but is hidden at 70%; no hit rate (NaN) is hidden too
+           & (df.hit_rate >= min_hit_rate - 1e-9 if min_hit_rate is not None else True)]
     return (f.assign(_out=f.injury.eq("Out")).sort_values(["_out", rank_by], ascending=[True, False])
              .drop(columns="_out").reset_index(drop=True))
 
